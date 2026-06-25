@@ -51,7 +51,7 @@ The full reference for all **31 actions**, with the exact descriptions printed b
 | Command | What it does |
 |---|---|
 | `upgrade-all` | Upgrade every installed package that has a newer revision — honouring priority (no migration, no downgrade). |
-| `install-new [REPO...]` | Install packages whose **name** is newly added to a repo since the last update (new to the distribution) — **not** packages you removed or never installed (use `install NAME` for those). Default: official repo(s) only; name repos to use those instead. |
+| `install-new [REPO...]` | Install every package the selected repos provide that you don't already have — the "fill what's missing" counterpart to `install @repo`. Catches both packages newly added to the distribution and ones you removed, and stays correct across any number of updates. Honours source/tag priority and the blacklist (frozen packages are skipped); a new build/version of an installed package is an upgrade (use `upgrade-all`), not new. Default: official repo(s) only; name repos to use those instead. |
 | `clean-system` | Remove installed packages no longer in the official baseline — the official repo plus any `immutable` repo. slackpkg-style: a package the distribution dropped is removed even if a third-party repo still ships the name. Kept by the blacklist, an `IGNORE_TAGS` build tag, or an immutable repo. See [[Common Workflows]]. |
 | `clean-cache [REPO...]` | Delete downloaded package files from the cache. Repo metadata and GPG keys are never touched. Optionally limit to named repos. |
 | `new-config` | Handle leftover `*.new` configuration files. |
@@ -118,7 +118,7 @@ Commands:
   remove             Remove installed packages
   download           Download package files without installing. Saved to the cache by default, or to a directory given with -o/--output
   upgrade-all        Upgrade every installed package that has a newer revision
-  install-new        Install packages whose name is newly added to a repo since the last update (new to the distribution) — NOT packages you removed or never installed (use `install NAME` for those). Default: official repo(s) only; name repos to use those instead
+  install-new        Install every package the selected repos provide that isn't already installed — the "fill what's missing" counterpart to `install @repo`: catches packages new to the distribution and ones you removed, correct across any number of updates. Honours source/tag priority and the blacklist (frozen packages are skipped); a newer build/version of an installed package is an upgrade (use `upgrade-all`), not new. Default: official repo(s) only; name repos to use those instead
   clean-system       Remove installed packages no longer in the official baseline — the official repo plus any `immutable` repo. slackpkg-style: a package the distribution dropped is removed even if a third-party repo still ships the name. Kept by the blacklist, an `IGNORE_TAGS` build tag, or an immutable repo
   clean-cache        Delete downloaded package files from the cache. Repo metadata and GPG keys are never touched. Optionally limit to named repos
   new-config         Handle leftover *.new configuration files

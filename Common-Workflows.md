@@ -8,7 +8,7 @@ The recipes you will actually use. All mutating commands need root.
 
 ```sh
 slacker update            # refresh metadata (verifies GPG), pick which repos
-slacker install-new       # adopt packages newly added to the distribution
+slacker install-new       # install repo packages you don't have (new or removed)
 slacker upgrade-all       # upgrade everything with a newer revision
 slacker clean-system      # drop packages the distro no longer ships
 slacker new-config        # reconcile any leftover *.new config files
