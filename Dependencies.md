@@ -1,8 +1,8 @@
 # Dependencies
 
 slacker resolves dependencies the **Slackware way**: there is **no dependency
-guessing**. It pulls in dependencies only from a package's own `.dep` file when a
-repository provides one — exactly like `slackpkg+`.
+guessing** for official repos and packages. It pulls in dependencies only from a 3rd package's own `.dep` file when a
+repository provides one.
 
 If a package has a `.dep` file next to it in the repository (one dependency
 package name per line), slacker reads it and pulls in the missing dependencies
@@ -62,6 +62,6 @@ Dependency resolution applies to every command that installs packages:
 ## Notes
 
 - One small `.dep` request is made per package at install time. A `404` simply
-  means "no deps" and slacker proceeds normally — same as `slackpkg+`.
+  means "no deps" and slacker proceeds normally.
 - Dependencies are only ever pulled from the **same repository** as the package
   that declares them, never guessed or cross-resolved.
