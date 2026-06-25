@@ -6,7 +6,7 @@ the source repository or build tag slacker attributes it to.
 
 It is reconstructed from the pkgtools **administrative directories** under
 `ADM_DIR` (`packages/` + `removed_packages/`), so it reflects every change on the
-system — including those made by **other tools** (`slackpkg`, `sbopkg`, plain
+system — including those made by **other tools** (`slackpkg`, `sbopkg`, `slpkg`, `sbotools`, plain
 `installpkg`/`upgradepkg`/`removepkg`), not just slacker.
 
 ```mermaid
