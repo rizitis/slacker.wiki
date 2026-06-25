@@ -5,7 +5,7 @@
 On Slackware you install the **binary package** built from the SlackBuild. It
 puts everything in place for you:
 
-- the `slacker` executable (`/usr/sbin/slacker`),
+- the `slacker` executable (`/usr/local/sbin/slacker`),
 - the man page (`man slacker`),
 - the plain-text config files under `/etc/slacker/`.
 
@@ -27,13 +27,17 @@ is what sets the 1.85.1 floor — not slacker's own code.)
 cargo build --release
 install -m0755 target/release/slacker /usr/sbin/slacker
 install -m0644 slacker.8 /usr/man/man8/slacker.8
+mkdir -p /etc/slacker/templates
+for f in slacker.conf mirrors repos blacklist; do
+  install -m0644 examples/etc-slacker/current/$f /etc/slacker/$f
+done
 ```
 
 No root is needed to build or to run the test suite; only the mutating commands
 need root.
 
 ```sh
-cargo build --release
+cargo build
 cargo test            # all tests pass; the build is warning-clean
 ```
 
