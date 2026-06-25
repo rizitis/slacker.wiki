@@ -11,7 +11,8 @@ puts everything in place for you:
 
 **You do not copy anything.** After installing the package, the only setup is to
 edit two files — pick a mirror in `mirrors` and set your repo priorities in
-`repos` — then run `slacker update gpg` and `slacker update`. See [[Quick Start]].
+`repos` — then run `slacker status` (it checks the setup and tells you what to do
+next), `slacker update gpg`, and `slacker update`. See [[Quick Start]].
 
 > On upgrades, Slackware delivers changed config files as `*.new` so your edits
 > are never clobbered; `slacker new-config` helps you reconcile them.

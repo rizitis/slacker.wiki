@@ -61,7 +61,7 @@ flowchart LR
 
 ## Quick start
 
-After installing the package, you edit **two files** and run **two commands**:
+After installing the package, you edit **two files** and run **a few commands**:
 
 ```sh
 # 1) pick exactly one mirror
@@ -70,10 +70,12 @@ $EDITOR /etc/slacker/mirrors
 # 2) set your repo priorities
 $EDITOR /etc/slacker/repos
 
-# 3) import keys once, then refresh and check
+# 3) check the setup — works even before update, and lists what to do next
+slacker status
+
+# 4) import keys once, then refresh
 slacker update gpg
 slacker update
-slacker status
 ```
 
 Full walkthrough: [[Quick Start]].

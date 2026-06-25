@@ -42,12 +42,16 @@ The full meaning of every flag, the `subtree` rule, and the priority model are i
 [[Repositories and Priority]]. The four distribution subtrees — `extra`,
 `patches`, `testing`, `pasture` — **must always carry the `subtree` flag**.
 
-## 3. Import keys, refresh, check
+## 3. Check, then import keys and refresh
+
+Run the doctor first: `slacker status` works even on a fresh or broken config,
+validates the environment and your `mirrors`/`repos`, and prints the exact next
+steps. Follow them, then re-run `status` anytime to confirm all is green.
 
 ```sh
+slacker status            # diagnose the setup; lists what to do next
 slacker update gpg        # once: import + pin each repo's GPG key
 slacker update            # verify GPG, fetch metadata
-slacker status            # confirms the setup is healthy and flags anything to fix
 ```
 
 `update gpg` pins each repo's key (trust on first use). For a `subtree` repo it

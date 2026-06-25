@@ -99,3 +99,65 @@ until you act.
 A freshly added or as-yet-untrusted repo is **light-vetted** on the next
 `update`; `add-repo` and `vet-repo` run a thorough vet. Quarantine state is shown
 by `list-repos` and `status`.
+
+---
+
+## Confirm it all works: `status`
+
+Verification, key pinning, and quarantine are only worth their *current state on
+the box*. `slacker status` is how you check that the machinery on this page is
+actually intact and **active**, not merely configured. The security-relevant rows
+it prints (see [[Commands]] for the full report):
+
+| Row | What it proves |
+|---|---|
+| **Verify** | every repo verifies packages, or it names the ones where `verify=none` has switched it off |
+| **Transport** | every repo uses `https`/`file`, or it names a plaintext-`http` repo a MITM could tamper with |
+| **Repo trust** | which repos are **frozen** — *hard* (failed vetting, needs `trust-repo`) or *soft* (unreachable, auto-retried) — each with its reason |
+| **GPG keys** | the keyring is actually **exercised**: every repo's cached `CHECKSUMS.md5` signature is re-verified, reporting a **BAD signature** (tampering), `no imported key verifies`, or how many repos verify (`+N via md5`). Root only. |
+
+> A repo verifies under **any** pinned key, so `extra`/`testing`/`patches` show as
+> verified off the single official key they share — exactly as pinning intends.
+
+### The integrity audit — guarding the trust state itself
+
+The pinned fingerprints and the `trusted`/`quarantine` markers are **files under
+`CACHE_DIR`**. Anyone who could rewrite them would defeat key pinning and the
+quarantine model *before a single signature was checked*. So `status` audits
+slacker's **own** config + cache, not just the repos:
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#161b22','primaryBorderColor':'#1f6feb','primaryTextColor':'#e6edf3','lineColor':'#6e7781','fontFamily':'monospace'}}}%%
+flowchart TB
+  C["CACHE_DIR holds the trust state:<br/>pinned fingerprints + trusted/quarantine markers"]:::blue --> T{"tampered?<br/>world-writable / stray symlink"}
+  T -->|"yes, undetected"| BAD["pinning &amp; quarantine defeated<br/>before any check runs"]:::grey
+  T -->|"status audit"| DET["lstat walk, never follows a link —<br/>flagged with the exact chown/chmod fix"]:::green
+  classDef grey fill:#0d1117,stroke:#6e7781,color:#8b949e;
+  classDef blue fill:#0d1117,stroke:#1f6feb,color:#e6edf3;
+  classDef green fill:#0d1117,stroke:#2ea043,color:#e6edf3;
+```
+
+```text
+✗ Symlinks    1 unexpected symlink(s) — slacker plants none here; investigate
+              before trusting the cache: /var/cache/slacker/gpg/slackware.fpr -> /tmp/x.fpr
+✗ Writable    1 world-writable path(s) — anyone can tamper (e.g. /var/cache/slacker/gpg);
+              fix: sudo chmod -R go-w /etc/slacker /var/cache/slacker
+```
+
+It flags **world-writable**, **group-writable**, and **not-root-owned** paths, and
+any **unexpected symlink** (slacker creates none under these paths). The walk uses
+`lstat` and **never follows a symlink**, so a planted link cannot lure the audit
+outside the tree — only the roots themselves are followed. Every finding carries
+the exact `chown`/`chmod` to fix it.
+
+### Why it matters
+
+`status` turns *"configured to be secure"* into *"verified secure, right now."* It
+is the one command that proves the fail-closed checks are **live**, surfaces a bad
+signature as an explicit advisory (*"do NOT install from it until resolved"*), and
+protects the integrity of the very state — pinned keys, trust markers — that
+everything above depends on.
+
+Run `slacker status` after every `update`, and **`sudo slacker status`** for the
+full GPG verification and integrity audit (the keyring and markers are root-only
+to read).
