@@ -28,6 +28,6 @@
 - [[Building and Releasing]]
 
 ---
-[Sources](https://forge.slackware.nl/rizitis/slacker) ·
-[Releases](https://forge.slackware.nl/rizitis/slacker/releases) ·
+[Sources](https://forge.slackware.nl/rizitis/slacker) -
+[Releases](https://forge.slackware.nl/rizitis/slacker/releases) -
 [Issues](https://forge.slackware.nl/rizitis/slacker/issues)

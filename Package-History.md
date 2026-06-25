@@ -14,7 +14,7 @@ system - including those made by **other tools** (`slackpkg`, `sbopkg`, `slpkg`,
 flowchart LR
   P["ADM_DIR/packages/<br/>(current installs)"]:::green --> H
   R["ADM_DIR/removed_packages/<br/>(removed + -upgraded- records)"]:::grey --> H
-  H{{"slacker history"}}:::blue --> T["chronological timeline<br/>install · upgrade · reinstall · remove"]:::green
+  H{{"slacker history"}}:::blue --> T["chronological timeline<br/>install - upgrade - reinstall - remove"]:::green
   classDef grey fill:#0d1117,stroke:#6e7781,color:#8b949e;
   classDef blue fill:#0d1117,stroke:#1f6feb,color:#e6edf3;
   classDef green fill:#0d1117,stroke:#2ea043,color:#e6edf3;
@@ -41,7 +41,7 @@ paged on a terminal (press `q` to quit).
 
 ```
 2026-06-24 06:54  ↑ upgraded     emacs   30.2-3 -> 30.2-4   [slackware]
-2026-06-22 17:52  − removed      vlc     3.0.23-3alien     [extras]
+2026-06-22 17:52  - removed      vlc     3.0.23-3alien     [extras]
 2026-06-22 17:49  + installed    aircrack-ng  1.7-7cf      [conraid]
 2026-06-24 06:49  ↻ reinstalled  emacs   30.2-4            [slackware]
 ```
