@@ -40,14 +40,14 @@ paged on a terminal (press `q` to quit).
 ### What a line looks like
 
 ```
-2026-06-24 06:54  ↑ upgraded     emacs   30.2-3 → 30.2-4   [slackware]
+2026-06-24 06:54  ↑ upgraded     emacs   30.2-3 -> 30.2-4   [slackware]
 2026-06-22 17:52  − removed      vlc     3.0.23-3alien     [extras]
 2026-06-22 17:49  + installed    aircrack-ng  1.7-7cf      [conraid]
 2026-06-24 06:49  ↻ reinstalled  emacs   30.2-4            [slackware]
 ```
 
 Each row: local date, the change, the package, the version (an upgrade reads
-`old → new`), and the attributed source repo/tag.
+`old -> new`), and the attributed source repo/tag.
 
 ---
 
@@ -65,7 +65,7 @@ Plain `removepkg` records share **one filename per package id**, so a later
 removal **overwrites** an earlier one - some history is genuinely lost by the
 package tools themselves. When an upgrade's successor record was overwritten this
 way, slacker shows the new version **inferred from that package's next known
-entry** (`old → new`) rather than a bare `old → ?`. The `-upgraded-` records carry
+entry** (`old -> new`) rather than a bare `old -> ?`. The `-upgraded-` records carry
 a unique timestamp and are never lost, so true upgrade chains are reconstructed
 exactly.
 
