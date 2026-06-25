@@ -34,7 +34,7 @@ The full reference for all **31 actions**, with the exact descriptions printed b
 | `file-search FILE` | Find which package ships a file (uses MANIFEST). |
 | `info PACKAGE` | Show details and per-repo candidates for a package. |
 | `list-repos` | List configured repositories with priority, verify policy and how many installed packages came from each. |
-| `status` | Health-check the whole setup: mirror, repos, priorities, verification, GPG keys, metadata freshness, blacklist, installed-package sources, and (if online) reachability and pending updates. Reports whether slacker is correctly set up and what to do next. |
+| `status` | The setup **doctor** — checks the whole setup and says what to do next, and runs even when the config is broken (diagnosing that is its job). Verifies the environment (pkgtools and helper tools on `PATH`, config-file syntax), then mirror, repos, priorities, verification, GPG keys (verified empirically against the keyring), metadata freshness, blacklist, an **integrity audit** of slacker's own config + cache (root ownership, world-writable paths, stray symlinks), installed-package sources, pending `.new` configs, and — if online — reachability and pending updates. Ends with the exact commands to run next, in order. |
 
 ## Installing and removing
 
@@ -67,7 +67,7 @@ The full reference for all **31 actions**, with the exact descriptions printed b
 | Command | What it does |
 |---|---|
 | `list-repos` | List configured repositories with priority, verify policy and installed counts. |
-| `status` | Health-check the whole setup and say what to do next. |
+| `status` | The setup doctor: health-checks the whole setup — environment and config sanity, repos, GPG keys, metadata, an integrity audit of config + cache, and online reachability — and says what to do next. |
 | `add-repo PRIORITY NAME URL [flags]` | Add a binary repository to the `repos` file. URL must be `http://` or `https://` and unique. Flags (separate words, no quotes): `official`, `immutable` (keeps its packages out of clean-system), `subtree` (a Slackware distribution subtree — `extra/`, `patches/`, … — whose packages download from the parent/root URL), `verify=...`. See [[Repositories and Priority]]. |
 | `del-repo NAME` | Remove a binary repository (by name) from the `repos` file. |
 | `add-tag PRIORITY NAME TAG` | Add a build-tag priority line to the `repos` file (e.g. `add-tag 100 SBo _SBo`; no quotes). |
@@ -111,7 +111,7 @@ Commands:
   file-search        Find which package ships a file (uses MANIFEST)
   info               Show details and per-repo candidates for a package
   list-repos         List configured repositories with priority, verify policy and how many installed packages came from each
-  status             Health-check the whole setup: mirror, repos, priorities, verification, GPG keys, metadata freshness, blacklist, installed-package sources, and (if online) reachability and pending updates. Reports whether slacker is correctly set up and what to do next
+  status             Health-check the whole setup and report what to do next — the setup doctor
   install            Install new packages (refuses already-installed ones)
   upgrade            Upgrade installed packages to the newest available revision
   reinstall          Reinstall the currently installed version
