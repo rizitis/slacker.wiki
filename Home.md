@@ -9,12 +9,12 @@
 
 # slacker
 
-**`slackpkg` + `slackpkg+` in one — a Slackware package manager written in Rust.**
+**`slackpkg` + `slackpkg+` in one - a Slackware package manager written in Rust.**
 
 slacker gives you full `slackpkg` action parity and `slackpkg+`-style multi-repo
 priority resolution in a single, fast, dependency-light binary. The official
 mirror is just one repository whose priority *you* choose, so it can sit anywhere
-in your stack — and a distinct, high priority *locks* a repository's packages so
+in your stack - and a distinct, high priority *locks* a repository's packages so
 nothing of lower priority can ever silently replace or downgrade them.
 
 ```mermaid
@@ -41,19 +41,19 @@ flowchart LR
 ## Why slacker
 
 - **One tool, many repositories.** The official mirror, `extra`/`testing`/`patches`,
-  alienbob, conraid, ktown, your own — all in a single priority-ordered model.
+  alienbob, conraid, ktown, your own - all in a single priority-ordered model.
 - **Priority above all.** An installed package is never silently migrated to a
   different repository or downgraded. Give a repo a high priority and its packages
-  are protected — only an explicit `repo:name` pin overrides it. See
+  are protected - only an explicit `repo:name` pin overrides it. See
   [[Repositories and Priority]].
 - **Honest verification.** GPG on every `update`, per-package signatures at
   install, **trust-on-first-use key pinning**, and a **quarantine** model for
   misbehaving repos. See [[Security]].
 - **A real history command.** A newest-first timeline of every package change on
-  the box — installed, upgraded, reinstalled, removed — even changes made by other
+  the box - installed, upgraded, reinstalled, removed - even changes made by other
   tools. See [[Package History]].
 - **Thin by design.** It never reimplements `installpkg`/`upgradepkg`/`removepkg`,
-  `gpg`, or `bzip2` — it calls the tools Slackware already ships.
+  `gpg`, or `bzip2` - it calls the tools Slackware already ships.
 - **Plain text, everywhere.** Everything you edit is a plain-text file under
   `/etc/slacker/`.
 
@@ -70,7 +70,7 @@ $EDITOR /etc/slacker/mirrors
 # 2) set your repo priorities
 $EDITOR /etc/slacker/repos
 
-# 3) check the setup — works even before update, and lists what to do next
+# 3) check the setup - works even before update, and lists what to do next
 slacker status
 
 # 4) import keys once, then refresh

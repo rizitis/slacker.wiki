@@ -7,7 +7,7 @@ already in place.
 ```
 /etc/slacker/
 ├── slacker.conf   KEY=value global settings
-├── mirrors        catalogue of official mirrors — uncomment exactly ONE
+├── mirrors        catalogue of official mirrors - uncomment exactly ONE
 ├── repos          repo priorities/names + external repos + tag-priority lines
 ├── blacklist      blacklist rules: [@repo] REGEX | [@repo] series/
 └── templates/     generated and user-created templates
@@ -22,15 +22,15 @@ already in place.
 | Key | Default | Meaning |
 |---|---|---|
 | `ARCH` | auto | Architecture, auto-detected from the installed `aaa_base`. Set only to force a specific arch (e.g. cross). |
-| `ADM_DIR` | `/var/adm` | Slackware pkgtools administrative root — holds `packages/`, `removed_packages/`, `scripts/`, `setup/`. The [[Package History]] command reads it. |
+| `ADM_DIR` | `/var/adm` | Slackware pkgtools administrative root - holds `packages/`, `removed_packages/`, `scripts/`, `setup/`. The [[Package History]] command reads it. |
 | `CACHE_DIR` | `/var/cache/slacker` | Downloaded metadata, GPG keyring, and package files. |
 | `PKG_DB_DIR` | `ADM_DIR/packages` | The installed-package database. Set explicitly only to override the derived location. |
 | `RESOLVE_DEPS` | `yes` | Whether `.dep` files are read to pull in dependencies. See [[Dependencies]]. |
 | `IGNORE_TAGS` | *(empty)* | Space-separated build tags (e.g. `_SBo cf alien`) that `clean-system` must not treat as foreign. |
 | `VERIFY` | `all` | Package verification policy. See [[Security]]. |
-| `MAX_PARALLEL` | `4` | How many packages download concurrently during install/upgrade/download (clamped to 1–16; `1` = serial). A failed download or verification is skipped and reported, never aborting the rest; a package that fails GPG/checksum is never installed. |
+| `MAX_PARALLEL` | `4` | How many packages download concurrently during install/upgrade/download (clamped to 1-16; `1` = serial). A failed download or verification is skipped and reported, never aborting the rest; a package that fails GPG/checksum is never installed. |
 | `REVERT` | `on` | Enables the `revert-pkg` rollback command. Set to `off` to disable it. |
-| `CUMULATIVE_URL` | `https://slackware.uk/cumulative/slackware64-current` | The cumulative -current archive `revert-pkg` fetches superseded official packages from — a **revert-only** source, never consulted by `update`/`upgrade`/`install`/`check-updates`, so its historical packages never enter the priority model. |
+| `CUMULATIVE_URL` | `https://slackware.uk/cumulative/slackware64-current` | The cumulative -current archive `revert-pkg` fetches superseded official packages from - a **revert-only** source, never consulted by `update`/`upgrade`/`install`/`check-updates`, so its historical packages never enter the priority model. |
 
 > `ADM_DIR` defaults to `/var/adm` rather than `/var/lib/pkgtools` on purpose: on
 > a real box `removed_packages/` lives under `/var/adm/pkgtools/...` and is not
@@ -67,11 +67,11 @@ Two kinds of line.
 priority  name  url|mirror|mirror/<subpath>  [official] [immutable] [subtree] [verify=...]
 ```
 
-- **priority** — higher wins; must be **distinct** across binary repos (a
+- **priority** - higher wins; must be **distinct** across binary repos (a
   duplicate is a fail-fast error).
-- **url** — a literal URL, the keyword `mirror` (the active mirror, for the
+- **url** - a literal URL, the keyword `mirror` (the active mirror, for the
   official repo), or `mirror/<subpath>` (the active mirror with a subpath
-  appended, e.g. `mirror/extra` — tracks a subtree on whichever mirror you
+  appended, e.g. `mirror/extra` - tracks a subtree on whichever mirror you
   picked, without hardcoding the host).
 - **flags** (any order): `official`, `immutable`, `subtree`, `verify=...`.
 

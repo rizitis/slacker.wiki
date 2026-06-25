@@ -2,7 +2,7 @@
 
 slacker is built to feel familiar to anyone who uses `slackpkg` and `slackpkg+`,
 while folding both into one tool and adding a few things of its own. This page is
-about positioning, not putting other tools down — `slackpkg` and `slackpkg+` are
+about positioning, not putting other tools down - `slackpkg` and `slackpkg+` are
 excellent and slacker borrows their best ideas on purpose.
 
 ---
@@ -12,7 +12,7 @@ excellent and slacker borrows their best ideas on purpose.
 | | `slackpkg` | `slackpkg` + `slackpkg+` | **slacker** |
 |---|---|---|---|
 | Language | Bash | Bash | **Rust** (single binary) |
-| Official mirror | yes | yes | yes — and it is just **one repo whose priority you choose** |
+| Official mirror | yes | yes | yes - and it is just **one repo whose priority you choose** |
 | Multiple repositories | no | yes (via `slackpkg+`) | **yes, first-class** |
 | Repo precedence | n/a | priority list | **priority model with no silent migration or downgrade** |
 | `.dep` dependencies | no | no | **yes** when a repo ships them (same-repo, recursive) |
@@ -34,13 +34,13 @@ excellent and slacker borrows their best ideas on purpose.
 Action parity and muscle memory: `update`, `install`, `upgrade`, `remove`,
 `clean-system`, `file-search`, templates, ChangeLog tracking, `.new` config
 handling, the numbered multi-match chooser, and the same exit-code conventions.
-It is a **thin layer** over `installpkg`/`upgradepkg`/`removepkg` — it never
+It is a **thin layer** over `installpkg`/`upgradepkg`/`removepkg` - it never
 reimplements them.
 
 ## What slacker keeps from `slackpkg+`
 
 Many repositories in one priority-ordered model, with the official mirror sitting
-in that order as just another repo — and selecting a package's source by the build
+in that order as just another repo - and selecting a package's source by the build
 tag of the installed version (`slackpkg+`'s `TAG_PRIORITY`, which slacker
 generalises into its tag-priority lines). `slackpkg+` ignores `.dep` files
 entirely; slacker only *honours* them when a repo provides them (below).
@@ -48,10 +48,10 @@ entirely; slacker only *honours* them when a repo provides them (below).
 ## What slacker adds
 
 - **A strict priority guarantee.** A distinct, high priority *locks* a repo's
-  packages — nothing lower can replace or "upgrade" them, only an explicit
+  packages - nothing lower can replace or "upgrade" them, only an explicit
   `repo:name` pin. See [[Repositories and Priority]].
 - **It honours `.dep` files when a repo ships them.** slacker neither defines nor
-  requires the `.dep` convention, and never *guesses* — but where a repo places a
+  requires the `.dep` convention, and never *guesses* - but where a repo places a
   package's `.dep` file beside it, slacker reads it and pulls in the missing deps
   from the *same* repo, recursively. Neither `slackpkg` nor `slackpkg+` does even
   this; they ignore `.dep` files. See [[Dependencies]].
@@ -59,13 +59,13 @@ entirely; slacker only *honours* them when a repo provides them (below).
   track whichever mirror you picked, correctly.
 - **Trust-on-first-use key pinning** and a **quarantine** model for repos. See
   [[Security]].
-- **`history`** — a real, newest-first package-change timeline reconstructed from
+- **`history`** - a real, newest-first package-change timeline reconstructed from
   the pkgtools admin dirs, covering changes made by *any* tool. See
   [[Package History]].
 - **Rollback.** `revert-pkg` rolls an official package back to a previous -current
-  version from the cumulative archive, GPG-verified — a safety net for a bad
+  version from the cumulative archive, GPG-verified - a safety net for a bad
   upgrade. See [[Common Workflows]].
-- **Honest verification labels** — it tells you exactly which checks passed
+- **Honest verification labels** - it tells you exactly which checks passed
   (`verified: gpg (signer) + md5`).
 
 ---
@@ -75,6 +75,6 @@ entirely; slacker only *honours* them when a repo provides them (below).
 - It is **not** a source builder. It installs **binary** packages and resolves
   declared `.dep` dependencies; it does not build from SlackBuilds. Pair it with
   SBo tooling for that (and protect those builds with a tag priority).
-- It does **not** guess dependencies. No `.dep`, no automatic deps — by design.
+- It does **not** guess dependencies. No `.dep`, no automatic deps - by design.
 - It is **beta / WIP**: built for Slackware64-current, for testers. See
   [[Status and Roadmap]].

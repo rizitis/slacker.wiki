@@ -1,7 +1,7 @@
 # Contributing
 
 slacker is a small, synchronous Rust program with no async runtime and no error
-crates — errors are plain `Result<_, String>` for simple, greppable messages.
+crates - errors are plain `Result<_, String>` for simple, greppable messages.
 This page is the map for forking, fixing, or extending it.
 
 ---
@@ -60,7 +60,7 @@ cargo build --release
 cargo test            # 110+ unit tests, no root and no network needed
 ```
 
-The build is **warning-clean** — keep it that way. Tests use in-memory/temp
+The build is **warning-clean** - keep it that way. Tests use in-memory/temp
 fixtures; add a unit test next to any matching/priority change (that family of
 tests is the project's safety net). Live bare-metal testing on a real -current box
 still catches things sandboxes miss (encoding, paging, arch edge cases).
@@ -74,13 +74,13 @@ still catches things sandboxes miss (encoding, paging, arch edge cases).
   `installed_priority`/`upgrades_for` must be checked against the upgrade tests.
 - **Tags carry meaning.** `build_tag()` is load-bearing for upgrade protection,
   `@_tag`, `IGNORE_TAGS`, and `clean-system`. Treat it as a stable contract.
-- **Stay a thin layer.** Don't reimplement pkgtools, `gpg`, or `bzip2` — Slackware
+- **Stay a thin layer.** Don't reimplement pkgtools, `gpg`, or `bzip2` - Slackware
   ships them.
 - **Fail-closed** on GPG and checksums. Security checks stop the run, never
   warn-and-continue.
 - **Model data correctly, never mask it.** Prefer a correct model over a heuristic
   that papers over a structural data issue.
-- **Errors are strings** — short, specific, actionable.
+- **Errors are strings** - short, specific, actionable.
 
 ---
 
@@ -96,6 +96,6 @@ chooser for free. Then update the docs that don't auto-generate: `slacker.8`,
 ## Toolchain and dependencies
 
 Edition 2021, but the **effective MSRV is 1.85.1** (a transitive dep, `clap_lex`,
-is edition 2024). Direct crates: `clap`, `ureq`, `native-tls`, `md-5`, `regex` —
+is edition 2024). Direct crates: `clap`, `ureq`, `native-tls`, `md-5`, `regex` -
 think hard before adding a sixth. When you cut a distributable package, freeze the
 dependency set first: see [[Building and Releasing]].

@@ -24,7 +24,7 @@ from a lower repo can replace them, even with a newer version number.
 flowchart TB
   I["installed package<br/>(its build tag = its source)"] --> D{"candidate repo's priority<br/>vs the installed source"}
   D -->|higher or equal| U["may upgrade / replace"]
-  D -->|lower| K["kept — never downgraded<br/>never migrated"]
+  D -->|lower| K["kept - never downgraded<br/>never migrated"]
   PIN["repo:name pin"] -. "forces a repo,<br/>overriding priority" .-> U
   classDef grey fill:#0d1117,stroke:#6e7781,color:#8b949e;
   classDef blue fill:#0d1117,stroke:#1f6feb,color:#e6edf3;
@@ -36,7 +36,7 @@ flowchart TB
 ```
 
 How does slacker know an installed package's "source" without a database? From
-its **build tag** — the build field minus the leading digits (`1_SBo` → `_SBo`,
+its **build tag** - the build field minus the leading digits (`1_SBo` → `_SBo`,
 `7cf` → `cf`, `1` → official). A user tag-priority line, or the highest-priority
 binary repo that ships that tag (`cf` → conraid, `alien` → alienbob,
 auto-detected), decides its owning priority.
@@ -61,9 +61,9 @@ auto-detected), decides its owning priority.
 
 | Form | Meaning |
 |---|---|
-| a literal URL | `https://`, `http://`, or `file://` (the last for a local clone / NFS / mounted media — three slashes for an absolute path) |
-| `mirror` | the active line from `mirrors`, as-is — use it for the official repo |
-| `mirror/<subpath>` | the active mirror with a subpath appended (`mirror/extra`, `mirror/testing`, `mirror/patches`) — a subtree that follows whichever mirror you picked |
+| a literal URL | `https://`, `http://`, or `file://` (the last for a local clone / NFS / mounted media - three slashes for an absolute path) |
+| `mirror` | the active line from `mirrors`, as-is - use it for the official repo |
+| `mirror/<subpath>` | the active mirror with a subpath appended (`mirror/extra`, `mirror/testing`, `mirror/patches`) - a subtree that follows whichever mirror you picked |
 
 A URL points at the repo **root** containing `PACKAGES.TXT`; for official mirrors,
 `MANIFEST.bz2` lives in a per-arch subdir slacker finds automatically.
@@ -72,7 +72,7 @@ A URL points at the repo **root** containing `PACKAGES.TXT`; for official mirror
 
 | Flag | What it does |
 |---|---|
-| `official` | Marks the tracked repo: it powers `show-changelog` and is the default for `install-new`. **Placement is still by priority only** — the official repo can sit anywhere. |
+| `official` | Marks the tracked repo: it powers `show-changelog` and is the default for `install-new`. **Placement is still by priority only** - the official repo can sit anywhere. |
 | `immutable` | Every package attributed to this repo is kept out of `clean-system`. Use it for `extra`/`testing`/`patches` you keep installed, instead of blacklisting each one. |
 | `subtree` | This URL is a Slackware distribution subtree (`extra`, `patches`, `testing`, `pasture`). Their `PACKAGES.TXT` lists package locations relative to the distribution **root**, so packages and `GPG-KEY` are fetched from the parent (root) URL while metadata comes from the URL itself. **Without it, those packages 404 with a doubled path segment.** The four subtrees must always carry this flag. |
 | `verify=...` | Per-repo verification override (see [[Security]]). |
@@ -89,10 +89,10 @@ A **PATTERN** on the command line may be:
 | Form | Matches |
 |---|---|
 | `firefox` | exact package name |
-| `python` | a name **substring** — all `python-*` |
-| `kde` | a Slackware **series** (`a`, `ap`, `d`, `k`, `kde`, `l`, `n`, `t`, `x`, `xap`, `xfce`, `y`, …) — that series only, never substrings |
-| `repo:name` | a **pin** — force one repository regardless of priority (e.g. `alienbob:vlc`) |
-| `@repo` | a **set selector** — every package in that repo (`install @gnome`, `remove @gnome`) |
+| `python` | a name **substring** - all `python-*` |
+| `kde` | a Slackware **series** (`a`, `ap`, `d`, `k`, `kde`, `l`, `n`, `t`, `x`, `xap`, `xfce`, `y`, …) - that series only, never substrings |
+| `repo:name` | a **pin** - force one repository regardless of priority (e.g. `alienbob:vlc`) |
+| `@repo` | a **set selector** - every package in that repo (`install @gnome`, `remove @gnome`) |
 | `@_tag` | every package with that build tag (`remove @_SBo`) |
 
 > The `@` is required, so a bare word is never mistaken for a repo. An unknown
@@ -100,7 +100,7 @@ A **PATTERN** on the command line may be:
 > and tags.
 
 When a pattern matches more than one package, `install`/`upgrade`/`reinstall`/
-`remove` show a numbered list — Enter for all, numbers/ranges like `1 3 5` or
+`remove` show a numbered list - Enter for all, numbers/ranges like `1 3 5` or
 `2-4`, `n` to cancel.
 
 ---

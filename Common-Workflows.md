@@ -52,14 +52,14 @@ slacker remove  @_SBo             # every installed SlackBuilds.org package
 
 Two complementary tools:
 
-1. **Tag priority** — give your source tag a high priority so `upgrade-all` never
+1. **Tag priority** - give your source tag a high priority so `upgrade-all` never
    migrates or downgrades it:
    ```
    # in /etc/slacker/repos
    100  SBo    _SBo
    100  local  _rtz
    ```
-2. **Blacklist (`frozen`)** — freeze a specific package or pattern outright:
+2. **Blacklist (`frozen`)** - freeze a specific package or pattern outright:
    ```sh
    slacker frozen "@alienbob vlc-[0-9]"     # freeze alienbob's vlc only
    slacker frozen kde/                       # freeze the whole kde series
@@ -72,7 +72,7 @@ See [[Repositories and Priority]] and [[Blacklist]].
 ## Keep `extra` / `testing` / `patches` without them being "cleaned"
 
 Mark those repos `immutable` (and `subtree`) in `repos`, and `clean-system` will
-leave their installed packages alone — no per-package blacklisting needed:
+leave their installed packages alone - no per-package blacklisting needed:
 
 ```
 90  extras   mirror/extra    subtree immutable
@@ -124,7 +124,7 @@ slacker --dry-run revert-pkg emacs         # show the exact build/URL, change no
 After a successful revert it offers to **freeze** the package so the next
 `upgrade-all` won't pull it forward again; lift that later with
 `slacker unfrozen emacs` when a fixed version lands. Official packages only (the
-cumulative archive carries no third-party repos), and **only on `-current`** — the
+cumulative archive carries no third-party repos), and **only on `-current`** - the
 command reads `VERSION_CODENAME` and **refuses to run on a stable release**, since
 mixing -current packages into a stable system would break it. Toggle the feature
 with `REVERT` in `slacker.conf`. See [[Commands]] and [[Blacklist]].

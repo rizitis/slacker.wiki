@@ -10,8 +10,8 @@ puts everything in place for you:
 - the plain-text config files under `/etc/slacker/`.
 
 **You do not copy anything.** After installing the package, the only setup is to
-edit two files — pick a mirror in `mirrors` and set your repo priorities in
-`repos` — then run `slacker status` (it checks the setup and tells you what to do
+edit two files - pick a mirror in `mirrors` and set your repo priorities in
+`repos` - then run `slacker status` (it checks the setup and tells you what to do
 next), `slacker update gpg`, and `slacker update`. See [[Quick Start]].
 
 > On upgrades, Slackware delivers changed config files as `*.new` so your edits
@@ -19,10 +19,10 @@ next), `slacker update gpg`, and `slacker update`. See [[Quick Start]].
 
 ## Building from source (for developers)
 
-Building needs **Rust 1.85.1 or newer** — the *effective* minimum supported Rust
+Building needs **Rust 1.85.1 or newer** - the *effective* minimum supported Rust
 version. Current Slackware ships Rust 1.96, which is fine. (The crate itself is
 edition 2021, but a dependency, `clap_lex`, is written in edition 2024, and that
-is what sets the 1.85.1 floor — not slacker's own code.)
+is what sets the 1.85.1 floor - not slacker's own code.)
 
 ```sh
 cargo build --release

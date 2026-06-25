@@ -2,7 +2,7 @@
 
 This is the whole first-time setup. Configuration lives in `/etc/slacker/`
 (override the directory with `--config-dir`). After installing the package the
-files are already there — you only edit `mirrors` and `repos`.
+files are already there - you only edit `mirrors` and `repos`.
 
 ## 1. Pick a mirror
 
@@ -39,8 +39,8 @@ or downgraded by `upgrade-all`:
 ```
 
 The full meaning of every flag, the `subtree` rule, and the priority model are in
-[[Repositories and Priority]]. The four distribution subtrees — `extra`,
-`patches`, `testing`, `pasture` — **must always carry the `subtree` flag**.
+[[Repositories and Priority]]. The four distribution subtrees - `extra`,
+`patches`, `testing`, `pasture` - **must always carry the `subtree` flag**.
 
 ## 3. Check, then import keys and refresh
 
@@ -70,6 +70,6 @@ slacker history --last 20
 
 From here:
 
-- [[Commands]] — every action, with options.
-- [[Common Workflows]] — the recipes you will actually use day to day.
-- [[Configuration]] — every `slacker.conf` key.
+- [[Commands]] - every action, with options.
+- [[Common Workflows]] - the recipes you will actually use day to day.
+- [[Configuration]] - every `slacker.conf` key.

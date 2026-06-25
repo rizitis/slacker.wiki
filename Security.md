@@ -29,7 +29,7 @@ Once a repo's key is imported, slacker verifies its `CHECKSUMS.md5` against the
 detached signature on **every** `update`. If that signature is bad or the key is
 missing, the repo is not aborted wholesale: slacker **warns, discards that repo's
 freshly-fetched metadata** so it is never used unverified, and continues with the
-others — then tells you how to proceed if you trust the repo anyway.
+others - then tells you how to proceed if you trust the repo anyway.
 
 ### On install
 
@@ -51,9 +51,9 @@ Set globally in `slacker.conf` and overridable per repo with a `verify=` flag in
 |---|---|
 | `all` *(default)* | GPG verified when present (a bad signature always fails); at least one integrity checksum (md5 or sha) must match. If neither is available, install stops. |
 | `gpg,md5,sha` *(a required list)* | Requires every listed method; if one is absent slacker stops and explains how to relax it. |
-| `none` | Disables verification — slacker prints a **warning** after `update` and in `check-updates` naming that repo. Applies to `file://` repos too. |
+| `none` | Disables verification - slacker prints a **warning** after `update` and in `check-updates` naming that repo. Applies to `file://` repos too. |
 
-The **official repo gets no exemption** — `official` only affects `install-new`
+The **official repo gets no exemption** - `official` only affects `install-new`
 scope and ChangeLog tracking, never verification.
 
 ---
@@ -66,7 +66,7 @@ flowchart LR
   F["first GPG-KEY import"]:::green --> PIN["fingerprint pinned"]:::blue
   PIN --> L{"later import:<br/>same fingerprint?"}
   L -->|yes| OK["accepted"]:::green
-  L -->|no| REJ["refused —<br/>possible key substitution"]:::grey
+  L -->|no| REJ["refused -<br/>possible key substitution"]:::grey
   classDef grey fill:#0d1117,stroke:#6e7781,color:#8b949e;
   classDef blue fill:#0d1117,stroke:#1f6feb,color:#e6edf3;
   classDef green fill:#0d1117,stroke:#2ea043,color:#e6edf3;
@@ -77,7 +77,7 @@ On every later import the fetched key must match the pinned one; a changed or
 substituted key is **refused as a possible attack** rather than trusted silently.
 
 For a `subtree` repo the key is fetched from the **parent/root** URL, where
-Slackware keeps the one key that signs the whole tree — so `extra`/`testing`/
+Slackware keeps the one key that signs the whole tree - so `extra`/`testing`/
 `patches` pin the same fingerprint as the official repo.
 
 Run `slacker update gpg` once before trusting a mirror.
@@ -86,8 +86,8 @@ Run `slacker update gpg` once before trusting a mirror.
 
 ## Quarantine and trust
 
-A repository that fails vetting — unreachable, or serving metadata that looks
-malformed or hostile — is put into **quarantine** and provides **no packages**
+A repository that fails vetting - unreachable, or serving metadata that looks
+malformed or hostile - is put into **quarantine** and provides **no packages**
 until you act.
 
 | Command | What it does |
@@ -113,13 +113,13 @@ it prints (see [[Commands]] for the full report):
 |---|---|
 | **Verify** | every repo verifies packages, or it names the ones where `verify=none` has switched it off |
 | **Transport** | every repo uses `https`/`file`, or it names a plaintext-`http` repo a MITM could tamper with |
-| **Repo trust** | which repos are **frozen** — *hard* (failed vetting, needs `trust-repo`) or *soft* (unreachable, auto-retried) — each with its reason |
+| **Repo trust** | which repos are **frozen** - *hard* (failed vetting, needs `trust-repo`) or *soft* (unreachable, auto-retried) - each with its reason |
 | **GPG keys** | the keyring is actually **exercised**: every repo's cached `CHECKSUMS.md5` signature is re-verified, reporting a **BAD signature** (tampering), `no imported key verifies`, or how many repos verify (`+N via md5`). Root only. |
 
 > A repo verifies under **any** pinned key, so `extra`/`testing`/`patches` show as
-> verified off the single official key they share — exactly as pinning intends.
+> verified off the single official key they share - exactly as pinning intends.
 
-### The integrity audit — guarding the trust state itself
+### The integrity audit - guarding the trust state itself
 
 The pinned fingerprints and the `trusted`/`quarantine` markers are **files under
 `CACHE_DIR`**. Anyone who could rewrite them would defeat key pinning and the
@@ -131,23 +131,23 @@ slacker's **own** config + cache, not just the repos:
 flowchart TB
   C["CACHE_DIR holds the trust state:<br/>pinned fingerprints + trusted/quarantine markers"]:::blue --> T{"tampered?<br/>world-writable / stray symlink"}
   T -->|"yes, undetected"| BAD["pinning &amp; quarantine defeated<br/>before any check runs"]:::grey
-  T -->|"status audit"| DET["lstat walk, never follows a link —<br/>flagged with the exact chown/chmod fix"]:::green
+  T -->|"status audit"| DET["lstat walk, never follows a link -<br/>flagged with the exact chown/chmod fix"]:::green
   classDef grey fill:#0d1117,stroke:#6e7781,color:#8b949e;
   classDef blue fill:#0d1117,stroke:#1f6feb,color:#e6edf3;
   classDef green fill:#0d1117,stroke:#2ea043,color:#e6edf3;
 ```
 
 ```text
-✗ Symlinks    1 unexpected symlink(s) — slacker plants none here; investigate
+✗ Symlinks    1 unexpected symlink(s) - slacker plants none here; investigate
               before trusting the cache: /var/cache/slacker/gpg/slackware.fpr -> /tmp/x.fpr
-✗ Writable    1 world-writable path(s) — anyone can tamper (e.g. /var/cache/slacker/gpg);
+✗ Writable    1 world-writable path(s) - anyone can tamper (e.g. /var/cache/slacker/gpg);
               fix: sudo chmod -R go-w /etc/slacker /var/cache/slacker
 ```
 
 It flags **world-writable**, **group-writable**, and **not-root-owned** paths, and
 any **unexpected symlink** (slacker creates none under these paths). The walk uses
 `lstat` and **never follows a symlink**, so a planted link cannot lure the audit
-outside the tree — only the roots themselves are followed. Every finding carries
+outside the tree - only the roots themselves are followed. Every finding carries
 the exact `chown`/`chmod` to fix it.
 
 ### Why it matters
@@ -155,7 +155,7 @@ the exact `chown`/`chmod` to fix it.
 `status` turns *"configured to be secure"* into *"verified secure, right now."* It
 is the one command that proves the fail-closed checks are **live**, surfaces a bad
 signature as an explicit advisory (*"do NOT install from it until resolved"*), and
-protects the integrity of the very state — pinned keys, trust markers — that
+protects the integrity of the very state - pinned keys, trust markers - that
 everything above depends on.
 
 Run `slacker status` after every `update`, and **`sudo slacker status`** for the

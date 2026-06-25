@@ -29,7 +29,7 @@ commands.
 
 | The match is… | Effect |
 |---|---|
-| **installed** | **frozen** — never installed, upgraded, reinstalled, or removed, and never listed by `clean-system` |
+| **installed** | **frozen** - never installed, upgraded, reinstalled, or removed, and never listed by `clean-system` |
 | **not installed** | **hidden** from `install-new`, upgrades, and `check-updates`, but still shown by `search`/`info` marked `[blacklisted]` |
 
 The blacklist is honoured by **every mutating command** (including `reinstall`).
@@ -49,9 +49,9 @@ slacker frozen "@conraid ^ffmpeg-"        # exact-ish, scoped to conraid
 
 - Each argument is **one rule**; quote any rule that contains spaces (an `@repo`
   rule, for instance).
-- slacker flags a likely mistake — an `@repo` that names no active repo, or a
+- slacker flags a likely mistake - an `@repo` that names no active repo, or a
   regex containing whitespace (no package id has spaces, so that is usually a
-  forgotten `@` or a quoting slip) — and asks whether to declare it anyway.
+  forgotten `@` or a quoting slip) - and asks whether to declare it anyway.
 - It prints what each rule will freeze and asks for confirmation. `--yes` skips
   the prompts. Rules already present are skipped.
 
@@ -68,7 +68,7 @@ slacker unfrozen "@alienbob vlc-[0-9]"     # remove a scoped rule (quote it)
 slacker unfrozen "xf86-.*-202.*"           # special characters matched literally
 ```
 
-The match is **exact and literal** — never a pattern. Each argument must equal an
+The match is **exact and literal** - never a pattern. Each argument must equal an
 existing rule character-for-character; the regex metacharacters in a rule
 (`.*`, `*`, `-`, `[`, `]`, `/`) are compared verbatim, **not** interpreted. So
 `unfrozen "fcitx5*"` removes only the rule `fcitx5*` and never touches
@@ -85,7 +85,7 @@ line.
 - Quote any rule that contains spaces or shell-special characters (an `@repo`
   rule, a trailing `*`), exactly as you would for `frozen`.
 
-> Removing a rule from the file by hand works too — `unfrozen` just does it
+> Removing a rule from the file by hand works too - `unfrozen` just does it
 > safely, with the exact-match guarantee and the current-rules listing.
 
 ---

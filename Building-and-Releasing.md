@@ -8,7 +8,7 @@ crates.io does later.
 
 ## What actually breaks (and what doesn't)
 
-Your own code never breaks on its own — Rust guarantees backwards compatibility,
+Your own code never breaks on its own - Rust guarantees backwards compatibility,
 so a **newer** rustc builds old code fine. The danger is one thing only: the open
 version ranges in `Cargo.toml` (`regex = "1"`, `clap = "4"`, …) mean "take
 whatever is newest." One day a newer crate either raises its minimum rustc or
@@ -30,8 +30,8 @@ flowchart LR
 
 ## The effective MSRV is 1.85.1
 
-slacker's crate is **edition 2021**, but a transitive dependency — `clap_lex`
-(pulled in by `clap`) — is written in **edition 2024**, which only stabilised in
+slacker's crate is **edition 2021**, but a transitive dependency - `clap_lex`
+(pulled in by `clap`) - is written in **edition 2024**, which only stabilised in
 **Rust 1.85**. So the effective MSRV is **1.85.1**. Current Slackware ships 1.96,
 which covers it. Find the exact number on your box with `cargo msrv find`
 (requires `rustup`).
@@ -42,7 +42,7 @@ which covers it. Find the exact number on your box with `cargo msrv find`
 
 Run this when you finalise a release against the target Slackware's rustc.
 
-1. **Target toolchain** — confirm you're building with the rustc the target ships:
+1. **Target toolchain** - confirm you're building with the rustc the target ships:
    ```sh
    rustc --version
    ```
@@ -60,7 +60,7 @@ Run this when you finalise a release against the target Slackware's rustc.
 4. **Lock and verify**:
    ```sh
    cargo build --release --locked
-   git add -f Cargo.lock        # slacker is a binary — commit the lock
+   git add -f Cargo.lock        # slacker is a binary - commit the lock
    ```
 5. **Vendor the sources**:
    ```sh
@@ -88,14 +88,14 @@ Run this when you finalise a release against the target Slackware's rustc.
 
 ## Tips and pitfalls
 
-- **Don't** vendor OpenSSL with its `vendored` feature — link the **system**
+- **Don't** vendor OpenSSL with its `vendored` feature - link the **system**
   OpenSSL so Slackware's security updates reach slacker automatically.
 - The danger is one-way: only **newer crates** threaten you, never a newer rustc.
   Lock + vendor → builds with the same or newer toolchain indefinitely.
 - **Unfreezing** is deliberate: `cargo update` → `cargo vendor` again → re-test →
   bump slacker's version.
 - One snapshot per release: tie `Cargo.lock` and `vendor/` to each git tag.
-- The frozen `Cargo.toml` you ship is your own, on the target's rustc — never a
+- The frozen `Cargo.toml` you ship is your own, on the target's rustc - never a
   `Cargo.toml` tweaked for an older rustc.
 
 ---
@@ -103,5 +103,5 @@ Run this when you finalise a release against the target Slackware's rustc.
 ## In one line
 
 Find the minimum rustc with `rustup` + `cargo msrv`, declare it in
-`rust-version`, commit `Cargo.lock`, and distribute vendored dependencies — and
+`rust-version`, commit `Cargo.lock`, and distribute vendored dependencies - and
 slacker builds reproducibly for as long as the target Slackware lives.

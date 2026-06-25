@@ -13,7 +13,7 @@ together. Templates live under `/etc/slacker/templates/`.
 | `generate-template NAME` | Snapshot the installed package set into `NAME.template`. |
 | `install-template NAME` | Install every package the template lists (following `include` lines). |
 | `remove-template NAME` | **Uninstall** every package the template lists (removes them from the system). |
-| `delete-template NAME` | Delete the **template file only** — installed packages are untouched. |
+| `delete-template NAME` | Delete the **template file only** - installed packages are untouched. |
 
 > Mind the difference: **`remove-template`** uninstalls packages (this is
 > `slackpkg` behaviour); **`delete-template`** just removes the file.
@@ -49,5 +49,5 @@ loaded.
 
 - `generate-template` snapshots installed package **names** that are known to a
   repository (orphans with no repo are skipped).
-- Templates are plain text — you can edit them by hand, add comments, and keep
+- Templates are plain text - you can edit them by hand, add comments, and keep
   them in version control alongside the rest of your `/etc/slacker/` setup.

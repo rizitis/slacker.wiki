@@ -1,12 +1,12 @@
 # Package History
 
 `slacker history` prints a **newest-first timeline of every package change on the
-box** — installed, upgraded, reinstalled, removed — each with its local date and
+box** - installed, upgraded, reinstalled, removed - each with its local date and
 the source repository or build tag slacker attributes it to.
 
 It is reconstructed from the pkgtools **administrative directories** under
 `ADM_DIR` (`packages/` + `removed_packages/`), so it reflects every change on the
-system — including those made by **other tools** (`slackpkg`, `sbopkg`, `slpkg`, `sbotools`, plain
+system - including those made by **other tools** (`slackpkg`, `sbopkg`, `slpkg`, `sbotools`, plain
 `installpkg`/`upgradepkg`/`removepkg`), not just slacker.
 
 ```mermaid
@@ -62,7 +62,7 @@ Each row: local date, the change, the package, the version (an upgrade reads
 ### About the inferred upgrade target
 
 Plain `removepkg` records share **one filename per package id**, so a later
-removal **overwrites** an earlier one — some history is genuinely lost by the
+removal **overwrites** an earlier one - some history is genuinely lost by the
 package tools themselves. When an upgrade's successor record was overwritten this
 way, slacker shows the new version **inferred from that package's next known
 entry** (`old → new`) rather than a bare `old → ?`. The `-upgraded-` records carry

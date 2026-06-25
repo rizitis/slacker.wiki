@@ -24,7 +24,7 @@ The full reference for all **33 actions**, with the exact descriptions printed b
 | `update [gpg]` | Refresh metadata from every repo. `update gpg` imports repo GPG keys. |
 | `check-updates` | Check every configured repo for pending updates (**exit 100** if any). |
 | `show-changelog [REPO]` | Print a repo's cached ChangeLog. With no argument, the official (tracked) repo; name a repo to fetch and show that one instead. |
-| `history [NAME]` | Show a chronological log of package changes — installed, upgraded and removed, and when — newest first. Derived from the pkgtools admin directories, so it also reflects changes made outside slacker. See [[Package History]]. |
+| `history [NAME]` | Show a chronological log of package changes - installed, upgraded and removed, and when - newest first. Derived from the pkgtools admin directories, so it also reflects changes made outside slacker. See [[Package History]]. |
 
 ## Querying (read-only, no root)
 
@@ -34,7 +34,7 @@ The full reference for all **33 actions**, with the exact descriptions printed b
 | `file-search FILE` | Find which package ships a file (uses MANIFEST). |
 | `info PACKAGE` | Show details and per-repo candidates for a package. |
 | `list-repos` | List configured repositories with priority, verify policy and how many installed packages came from each. |
-| `status` | The setup **doctor** — checks the whole setup and says what to do next, and runs even when the config is broken (diagnosing that is its job). Verifies the environment (pkgtools and helper tools on `PATH`, config-file syntax), then mirror, repos, priorities, verification, GPG keys (verified empirically against the keyring), metadata freshness, blacklist, an **integrity audit** of slacker's own config + cache (root ownership, world-writable paths, stray symlinks), installed-package sources, pending `.new` configs, and — if online — reachability and pending updates. Ends with the exact commands to run next, in order. |
+| `status` | The setup **doctor** - checks the whole setup and says what to do next, and runs even when the config is broken (diagnosing that is its job). Verifies the environment (pkgtools and helper tools on `PATH`, config-file syntax), then mirror, repos, priorities, verification, GPG keys (verified empirically against the keyring), metadata freshness, blacklist, an **integrity audit** of slacker's own config + cache (root ownership, world-writable paths, stray symlinks), installed-package sources, pending `.new` configs, and - if online - reachability and pending updates. Ends with the exact commands to run next, in order. |
 
 ## Installing and removing
 
@@ -45,15 +45,15 @@ The full reference for all **33 actions**, with the exact descriptions printed b
 | `reinstall PATTERN...` | Reinstall the currently installed version. |
 | `remove PATTERN...` | Remove installed packages. |
 | `download [-o DIR] PATTERN...` | Download package files without installing. Saved to the cache by default, or to a directory given with `-o`/`--output`. |
-| `revert-pkg NAME` | Roll an official package back to a previous **-current** version (rollback). Lists its earlier versions from `removed_packages`, fetches the chosen build from the cumulative archive (GPG-verified against the pinned Slackware key), and downgrades with `upgradepkg --reinstall`. Official packages only and **hard-blocked outside Slackware -current** — the code reads `VERSION_CODENAME` from `/etc/os-release` and refuses (fail-closed) on a stable release, because the cumulative archive holds -current packages that would break it. Requires `REVERT=on`. See [[Common Workflows]]. |
+| `revert-pkg NAME` | Roll an official package back to a previous **-current** version (rollback). Lists its earlier versions from `removed_packages`, fetches the chosen build from the cumulative archive (GPG-verified against the pinned Slackware key), and downgrades with `upgradepkg --reinstall`. Official packages only and **hard-blocked outside Slackware -current** - the code reads `VERSION_CODENAME` from `/etc/os-release` and refuses (fail-closed) on a stable release, because the cumulative archive holds -current packages that would break it. Requires `REVERT=on`. See [[Common Workflows]]. |
 
 ## Bulk operations
 
 | Command | What it does |
 |---|---|
-| `upgrade-all` | Upgrade every installed package that has a newer revision — honouring priority (no migration, no downgrade). |
-| `install-new [REPO...]` | Install every package the selected repos provide that you don't already have — the "fill what's missing" counterpart to `install @repo`. Catches both packages newly added to the distribution and ones you removed, and stays correct across any number of updates. Honours source/tag priority and the blacklist (frozen packages are skipped); a new build/version of an installed package is an upgrade (use `upgrade-all`), not new. Default: official repo(s) only; name repos to use those instead. |
-| `clean-system` | Remove installed packages no longer in the official baseline — the official repo plus any `immutable` repo. slackpkg-style: a package the distribution dropped is removed even if a third-party repo still ships the name. Kept by the blacklist, an `IGNORE_TAGS` build tag, or an immutable repo. See [[Common Workflows]]. |
+| `upgrade-all` | Upgrade every installed package that has a newer revision - honouring priority (no migration, no downgrade). |
+| `install-new [REPO...]` | Install every package the selected repos provide that you don't already have - the "fill what's missing" counterpart to `install @repo`. Catches both packages newly added to the distribution and ones you removed, and stays correct across any number of updates. Honours source/tag priority and the blacklist (frozen packages are skipped); a new build/version of an installed package is an upgrade (use `upgrade-all`), not new. Default: official repo(s) only; name repos to use those instead. |
+| `clean-system` | Remove installed packages no longer in the official baseline - the official repo plus any `immutable` repo. slackpkg-style: a package the distribution dropped is removed even if a third-party repo still ships the name. Kept by the blacklist, an `IGNORE_TAGS` build tag, or an immutable repo. See [[Common Workflows]]. |
 | `clean-cache [REPO...]` | Delete downloaded package files from the cache. Repo metadata and GPG keys are never touched. Optionally limit to named repos. |
 | `new-config` | Handle leftover `*.new` configuration files. |
 
@@ -62,15 +62,15 @@ The full reference for all **33 actions**, with the exact descriptions printed b
 | Command | What it does |
 |---|---|
 | `frozen RULE...` | Add one or more blacklist rules ("freeze"). Each argument is one rule: a regex, a `series/`, or `@repo regex` (quote rules with spaces). See [[Blacklist]]. |
-| `unfrozen RULE...` | Remove one or more blacklist rules ("unfreeze") — the counterpart to `frozen`. Each argument must match an existing rule **exactly**, as a literal string (special characters like `.*`, `*`, `/` are never interpreted as a pattern). Run with no argument to list the current rules. See [[Blacklist]]. |
+| `unfrozen RULE...` | Remove one or more blacklist rules ("unfreeze") - the counterpart to `frozen`. Each argument must match an existing rule **exactly**, as a literal string (special characters like `.*`, `*`, `/` are never interpreted as a pattern). Run with no argument to list the current rules. See [[Blacklist]]. |
 
 ## Repositories and tags
 
 | Command | What it does |
 |---|---|
 | `list-repos` | List configured repositories with priority, verify policy and installed counts. |
-| `status` | The setup doctor: health-checks the whole setup — environment and config sanity, repos, GPG keys, metadata, an integrity audit of config + cache, and online reachability — and says what to do next. |
-| `add-repo PRIORITY NAME URL [flags]` | Add a binary repository to the `repos` file. URL must be `http://` or `https://` and unique. Flags (separate words, no quotes): `official`, `immutable` (keeps its packages out of clean-system), `subtree` (a Slackware distribution subtree — `extra/`, `patches/`, … — whose packages download from the parent/root URL), `verify=...`. See [[Repositories and Priority]]. |
+| `status` | The setup doctor: health-checks the whole setup - environment and config sanity, repos, GPG keys, metadata, an integrity audit of config + cache, and online reachability - and says what to do next. |
+| `add-repo PRIORITY NAME URL [flags]` | Add a binary repository to the `repos` file. URL must be `http://` or `https://` and unique. Flags (separate words, no quotes): `official`, `immutable` (keeps its packages out of clean-system), `subtree` (a Slackware distribution subtree - `extra/`, `patches/`, … - whose packages download from the parent/root URL), `verify=...`. See [[Repositories and Priority]]. |
 | `del-repo NAME` | Remove a binary repository (by name) from the `repos` file. |
 | `add-tag PRIORITY NAME TAG` | Add a build-tag priority line to the `repos` file (e.g. `add-tag 100 SBo _SBo`; no quotes). |
 | `del-tag TAG` | Remove a build-tag priority line (by its TAG) from the `repos` file. |
@@ -80,7 +80,7 @@ The full reference for all **33 actions**, with the exact descriptions printed b
 | Command | What it does |
 |---|---|
 | `vet-repo NAME` | Re-run the safety vetting on a repo on demand (fetches metadata only). Quarantines it if it fails, or clears a prior quarantine if it now passes. |
-| `trust-repo NAME` | Trust a quarantined repo, lifting its freeze so it can be used again. This overrides slacker's safety verdict — at your own responsibility. |
+| `trust-repo NAME` | Trust a quarantined repo, lifting its freeze so it can be used again. This overrides slacker's safety verdict - at your own responsibility. |
 | `distrust-repo NAME` | Manually quarantine (freeze) a repo so it provides no packages until you `trust-repo` it again. |
 
 See [[Security]] for the trust model.
@@ -113,7 +113,7 @@ Commands:
   file-search        Find which package ships a file (uses MANIFEST)
   info               Show details and per-repo candidates for a package
   list-repos         List configured repositories with priority, verify policy and how many installed packages came from each
-  status             Health-check the whole setup and report what to do next — the setup doctor
+  status             Health-check the whole setup and report what to do next - the setup doctor
   install            Install new packages (refuses already-installed ones)
   upgrade            Upgrade installed packages to the newest available revision
   reinstall          Reinstall the currently installed version
@@ -121,25 +121,25 @@ Commands:
   revert-pkg         Revert an official package to a previous -current version (rollback)
   download           Download package files without installing. Saved to the cache by default, or to a directory given with -o/--output
   upgrade-all        Upgrade every installed package that has a newer revision
-  install-new        Install every package the selected repos provide that isn't already installed — the "fill what's missing" counterpart to `install @repo`: catches packages new to the distribution and ones you removed, correct across any number of updates. Honours source/tag priority and the blacklist (frozen packages are skipped); a newer build/version of an installed package is an upgrade (use `upgrade-all`), not new. Default: official repo(s) only; name repos to use those instead
-  clean-system       Remove installed packages no longer in the official baseline — the official repo plus any `immutable` repo. slackpkg-style: a package the distribution dropped is removed even if a third-party repo still ships the name. Kept by the blacklist, an `IGNORE_TAGS` build tag, or an immutable repo
+  install-new        Install every package the selected repos provide that isn't already installed - the "fill what's missing" counterpart to `install @repo`: catches packages new to the distribution and ones you removed, correct across any number of updates. Honours source/tag priority and the blacklist (frozen packages are skipped); a newer build/version of an installed package is an upgrade (use `upgrade-all`), not new. Default: official repo(s) only; name repos to use those instead
+  clean-system       Remove installed packages no longer in the official baseline - the official repo plus any `immutable` repo. slackpkg-style: a package the distribution dropped is removed even if a third-party repo still ships the name. Kept by the blacklist, an `IGNORE_TAGS` build tag, or an immutable repo
   clean-cache        Delete downloaded package files from the cache. Repo metadata and GPG keys are never touched. Optionally limit to named repos
   new-config         Handle leftover *.new configuration files
   check-updates      Check every configured repo for pending updates (exit 100 if any)
   show-changelog     Print a repo's cached ChangeLog. With no argument, the official (tracked) repo; name a repo to fetch and show that one instead
-  history            Show a chronological log of package changes — installed, upgraded and removed, and when — newest first. Derived from the pkgtools admin directories, so it also reflects changes made outside slacker
+  history            Show a chronological log of package changes - installed, upgraded and removed, and when - newest first. Derived from the pkgtools admin directories, so it also reflects changes made outside slacker
   generate-template  Snapshot installed packages into a template
   install-template   Install all packages listed in a template
   remove-template    Remove all packages listed in a template
   delete-template    Delete a template file (does not touch installed packages)
   frozen             Add one or more blacklist rules ("freeze"). Each argument is one rule: a regex, a `series/`, or `@repo regex` (quote rules with spaces)
-  unfrozen           Remove one or more blacklist rules ("unfreeze"). Each argument must match an existing rule EXACTLY, as a literal string — special characters like `.*`, `*`, `-` or `/` are compared verbatim, never as a pattern. Run with no argument to list the current rules. Quote rules with spaces
+  unfrozen           Remove one or more blacklist rules ("unfreeze"). Each argument must match an existing rule EXACTLY, as a literal string - special characters like `.*`, `*`, `-` or `/` are compared verbatim, never as a pattern. Run with no argument to list the current rules. Quote rules with spaces
   add-repo           Add a binary repository to the `repos` file: `add-repo PRIORITY NAME URL [official] [immutable] [subtree] [verify=...]`. URL must be http:// or https:// and unique. Separate words, no quotes (quote only a URL that contains shell-special characters). `immutable` keeps every package attributed to the repo out of clean-system. `subtree` marks a Slackware distribution subtree (extra/, patches/, ...) whose packages download from the parent (root) URL
   del-repo           Remove a binary repository (by name) from the `repos` file
   add-tag            Add a build-tag priority line to the `repos` file: `add-tag PRIORITY NAME TAG` (e.g. `add-tag 100 SBo _SBo`; no quotes)
   del-tag            Remove a build-tag priority line (by its TAG) from the `repos` file
   vet-repo           Re-run the safety vetting on a repo on demand (fetches metadata only). Quarantines it if it fails, or clears a prior quarantine if it now passes
-  trust-repo         Trust a quarantined repo, lifting its freeze so it can be used again. This overrides slacker's safety verdict — at your own responsibility
+  trust-repo         Trust a quarantined repo, lifting its freeze so it can be used again. This overrides slacker's safety verdict - at your own responsibility
   distrust-repo      Manually quarantine (freeze) a repo so it provides no packages until you `trust-repo` it again
   help               Print this message or the help of the given subcommand(s)
 
@@ -162,7 +162,7 @@ flowchart LR
   A["0 success"]:::green
   B["1 error"]:::grey
   C["20 nothing found"]:::grey
-  D["50 slacker upgraded itself — re-run"]:::blue
+  D["50 slacker upgraded itself - re-run"]:::blue
   E["100 pending updates (check-updates)"]:::blue
   classDef grey fill:#0d1117,stroke:#6e7781,color:#8b949e;
   classDef blue fill:#0d1117,stroke:#1f6feb,color:#e6edf3;

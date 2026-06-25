@@ -43,7 +43,7 @@ example installed from another source) is handled by source priority:
 With `--yes`, the installed version is kept in both cases.
 
 New dependencies are shown **up front**, before the confirmation, in the same
-coloured plan table as everything else — each tagged as a `new dep` for its
+coloured plan table as everything else - each tagged as a `new dep` for its
 parent.
 
 ---

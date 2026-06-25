@@ -7,13 +7,13 @@ and [[Repositories and Priority]].
 
 ### Does slacker work on Slackware 15.0?
 
-No — and it never will. slacker targets **Slackware64-current**. 32-bit -current
+No - and it never will. slacker targets **Slackware64-current**. 32-bit -current
 support is coming. See [[Status and Roadmap]].
 
 ### Do I have to copy config files after installing?
 
 No. The binary package puts the config files in place under `/etc/slacker/`. You
-only edit two of them — `mirrors` (pick one) and `repos` (set priorities). See
+only edit two of them - `mirrors` (pick one) and `repos` (set priorities). See
 [[Installation]].
 
 ### `update` says a repo's packages won't download (a doubled path like `.../extra/extra/...`).
@@ -27,7 +27,7 @@ packages and the key from the parent URL. See
 ### `error: repos: ... duplicate priority`
 
 Binary-repo priorities must be **distinct**. Give each binary repo a unique
-number. (Tag-priority lines *may* share a priority — that is fine.)
+number. (Tag-priority lines *may* share a priority - that is fine.)
 
 ### `error: repos: ... two active mirrors` / "no mirror"
 
@@ -42,28 +42,28 @@ equal** priority. If you *want* a specific repo's build, pin it:
 `slacker upgrade alienbob:vlc`. To make a source always win, give it a tag
 priority. See [[Repositories and Priority]].
 
-### A `-current` upgrade broke a package — can I roll it back?
+### A `-current` upgrade broke a package - can I roll it back?
 
 Yes, for **official** packages on `-current`. `slacker revert-pkg NAME` lists that
 package's previous builds (from `removed_packages`), fetches the one you pick from
 the cumulative archive (GPG-verified against the pinned Slackware key), and
 downgrades it with `upgradepkg --reinstall`. Try `--dry-run` first to see the
 exact build. It then offers to freeze the package so `upgrade-all` won't pull it
-forward again — lift that later with `slacker unfrozen NAME`. Third-party packages
+forward again - lift that later with `slacker unfrozen NAME`. Third-party packages
 aren't covered (the cumulative archive carries only official ones), and it works
 only on `-current`: the code reads `VERSION_CODENAME` and **refuses on a stable
 release** (a hard, fail-closed guard). See [[Common Workflows]].
 
 ### How do I remove a rule from the blacklist?
 
-`slacker unfrozen RULE` — the counterpart to `frozen`. Run `slacker unfrozen` with
+`slacker unfrozen RULE` - the counterpart to `frozen`. Run `slacker unfrozen` with
 no argument to list the current rules, then pass one **exactly** as shown (the
 match is literal, so `.*` / `*` / `/` are never treated as a pattern). Editing
 `/etc/slacker/blacklist` by hand works too. See [[Blacklist]].
 
 ### `install-new` keeps offering things I removed / never offers a package I removed.
 
-`install-new` is for packages whose **name is newly added to the distribution** —
+`install-new` is for packages whose **name is newly added to the distribution** -
 not packages you removed (those already exist in the tree). To put a removed
 package back, use `slacker install NAME` (or `install @repo`). See
 [[Commands]].
@@ -71,12 +71,12 @@ package back, use `slacker install NAME` (or `install @repo`). See
 ### `history emacs` shows nothing, but the package is installed.
 
 Names match **exactly**. If the package is `aircrack-ng`, `history aircrack`
-finds nothing — use the exact name. See [[Package History]].
+finds nothing - use the exact name. See [[Package History]].
 
 ### `history` shows an upgrade as `old → new` for something I'm sure was removed.
 
 The pkgtools `removed_packages/` directory keeps **one filename per package id**,
-so a later removal overwrites an earlier record — some history is lost by the
+so a later removal overwrites an earlier record - some history is lost by the
 tools themselves. slacker reconstructs as much as it can and infers a lost upgrade
 target from the next known entry. See [[Package History]].
 
