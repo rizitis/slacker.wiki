@@ -1,0 +1,33 @@
+### slacker
+
+**Getting started**
+- [[Home]]
+- [[Installation]]
+- [[Quick Start]]
+- [[Configuration]]
+
+**Using slacker**
+- [[Commands]]
+- [[Common Workflows]]
+- [[Repositories and Priority]]
+- [[Package History]]
+- [[Dependencies]]
+- [[Templates]]
+- [[Blacklist]]
+
+**Trust & safety**
+- [[Security]]
+
+**Reference**
+- [[Comparison]]
+- [[FAQ]]
+- [[Status and Roadmap]]
+
+**For contributors**
+- [[Contributing]]
+- [[Building and Releasing]]
+
+---
+[Sources](https://forge.slackware.nl/rizitis/slacker) ·
+[Releases](https://forge.slackware.nl/rizitis/slacker/releases) ·
+[Issues](https://forge.slackware.nl/rizitis/slacker/issues)
