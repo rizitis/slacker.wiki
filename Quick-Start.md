@@ -6,9 +6,19 @@ files are already there - you only edit `mirrors` and `repos`.
 
 ## 1. Pick a mirror
 
-Open `/etc/slacker/mirrors` and **uncomment exactly one** line for your
-architecture and release. None is active by default; two or more active lines is
-an error.
+Run `slacker find-mirror` first. It probes the official Slackware mirror list,
+times each mirror with a single tiny request, drops any that are stale, and lists
+the fastest up-to-date mirrors for your location - then suggests one line to use.
+It works **before** any mirror is configured, so it is the natural first command
+on a fresh install.
+
+```sh
+slacker find-mirror
+```
+
+Then open `/etc/slacker/mirrors` and **uncomment exactly one** line for your
+architecture and release - or paste the line `find-mirror` suggested. None is
+active by default; two or more active lines is an error.
 
 ```
 # /etc/slacker/mirrors  - uncomment ONE line
@@ -45,13 +55,16 @@ The full meaning of every flag, the `subtree` rule, and the priority model are i
 ## 3. Check, then import keys and refresh
 
 Run the doctor first: `slacker status` works even on a fresh or broken config,
-validates the environment and your `mirrors`/`repos`, and prints the exact next
-steps. Follow them, then re-run `status` anytime to confirm all is green.
+validates the environment and your `mirrors`/`repos` (including whether your
+mirror is up to date with the upstream master), and prints the exact next steps.
+Follow them, then re-run `status` anytime to confirm all is green.
 
 ```sh
 slacker status            # diagnose the setup; lists what to do next
 slacker update gpg        # once: import + pin each repo's GPG key
 slacker update            # verify GPG, fetch metadata
+slacker install-new
+slacker upgrade-all
 ```
 
 `update gpg` pins each repo's key (trust on first use). For a `subtree` repo it

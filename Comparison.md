@@ -13,6 +13,7 @@ excellent and slacker borrows their best ideas on purpose.
 |---|---|---|---|
 | Language | Bash | Bash | **Rust** (single binary) |
 | Official mirror | yes | yes | yes - and it is just **one repo whose priority you choose** |
+| Mirror freshness check + fastest-mirror finder | no | no | **yes** (`find-mirror`; `status` warns if your mirror is stale) |
 | Multiple repositories | no | yes (via `slackpkg+`) | **yes, first-class** |
 | Repo precedence | n/a | priority list | **priority model with no silent migration or downgrade** |
 | `.dep` dependencies | no | no | **yes** when a repo ships them (same-repo, recursive) |
@@ -57,6 +58,10 @@ entirely; slacker only *honours* them when a repo provides them (below).
   this; they ignore `.dep` files. See [[Dependencies]].
 - **`mirror/<subpath>`** URLs and a `subtree` flag so `extra`/`testing`/`patches`
   track whichever mirror you picked, correctly.
+- **Mirror health.** `status` warns when your chosen mirror has fallen behind the
+  upstream master, and `find-mirror` probes the official mirror list to rank the
+  fastest up-to-date mirrors for your location - neither `slackpkg` nor
+  `slackpkg+` does this. See [[Quick Start]].
 - **Trust-on-first-use key pinning** and a **quarantine** model for repos. See
   [[Security]].
 - **`history`** - a real, newest-first package-change timeline reconstructed from

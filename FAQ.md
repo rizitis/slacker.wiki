@@ -16,6 +16,15 @@ No. The binary package puts the config files in place under `/etc/slacker/`. You
 only edit two of them - `mirrors` (pick one) and `repos` (set priorities). See
 [[Installation]].
 
+### How do I pick a fast, up-to-date mirror?
+
+Run `slacker find-mirror`. It probes the official Slackware mirror list, times each
+mirror, drops any that have fallen behind the upstream master, ranks the rest by
+speed, and prints the fastest one as the line to put in `mirrors` - it never
+changes your config for you. It works **before** any mirror is configured, so it is
+the natural first command on a fresh install. `slacker status` later flags a mirror
+that has gone stale (more than 48 hours behind upstream). See [[Quick Start]].
+
 ### `update` says a repo's packages won't download (a doubled path like `.../extra/extra/...`).
 
 That repo is a distribution **subtree** (`extra`, `patches`, `testing`,
@@ -101,8 +110,8 @@ without blacklisting each one. See [[Common Workflows]].
 
 ### Can I run queries as a normal user?
 
-Yes. `search`, `info`, `file-search`, `check-updates`, `show-changelog`, and
-`history` run as any user. Everything that changes the system needs root.
+Yes. `search`, `info`, `file-search`, `check-updates`, `show-changelog`,
+`history`, and `find-mirror` run as any user. Everything that changes the system needs root.
 
 ### A command says another instance is running.
 

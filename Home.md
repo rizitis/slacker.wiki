@@ -64,7 +64,8 @@ flowchart LR
 After installing the package, you edit **two files** and run **a few commands**:
 
 ```sh
-# 1) pick exactly one mirror
+# 1) find the fastest fresh mirror, then activate exactly one in /etc/slacker/mirrors
+slacker find-mirror
 $EDITOR /etc/slacker/mirrors
 
 # 2) set your repo priorities
@@ -76,6 +77,8 @@ slacker status
 # 4) import keys once, then refresh
 slacker update gpg
 slacker update
+slacker install-new
+slacker upgrade-all
 ```
 
 Full walkthrough: [[Quick Start]].
@@ -90,7 +93,7 @@ Full walkthrough: [[Quick Start]].
 | [[Quick Start]] | first-time setup, step by step |
 | [[Configuration]] | `slacker.conf`, `mirrors`, `repos`, `blacklist` |
 | [[Repositories and Priority]] | the priority model, `subtree`, pins, `@` selectors |
-| [[Commands]] | full reference for all 33 actions |
+| [[Commands]] | full reference for all 34 actions |
 | [[Common Workflows]] | the recipes you will actually use |
 | [[Package History]] | the `history` command |
 | [[Dependencies]] | `.dep` resolution |

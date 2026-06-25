@@ -1,6 +1,6 @@
 # Commands
 
-The full reference for all **33 actions**, with the exact descriptions printed by
+The full reference for all **34 actions**, with the exact descriptions printed by
 `slacker --help`. Run `slacker <command> --help` for a command's options, or
 `man slacker` for the complete manual.
 
@@ -34,7 +34,8 @@ The full reference for all **33 actions**, with the exact descriptions printed b
 | `file-search FILE` | Find which package ships a file (uses MANIFEST). |
 | `info PACKAGE` | Show details and per-repo candidates for a package. |
 | `list-repos` | List configured repositories with priority, verify policy and how many installed packages came from each. |
-| `status` | The setup **doctor** - checks the whole setup and says what to do next, and runs even when the config is broken (diagnosing that is its job). Verifies the environment (pkgtools and helper tools on `PATH`, config-file syntax), then mirror, repos, priorities, verification, GPG keys (verified empirically against the keyring), metadata freshness, blacklist, an **integrity audit** of slacker's own config + cache (root ownership, world-writable paths, stray symlinks), installed-package sources, pending `.new` configs, and - if online - reachability and pending updates. Ends with the exact commands to run next, in order. |
+| `status` | The setup **doctor** - checks the whole setup and says what to do next, and runs even when the config is broken (diagnosing that is its job). Verifies the environment (pkgtools and helper tools on `PATH`, config-file syntax), then mirror (and whether it is up to date with the upstream master, pointing you at `find-mirror` when it is stale), repos, priorities, verification, GPG keys (verified empirically against the keyring), metadata freshness, blacklist, an **integrity audit** of slacker's own config + cache (root ownership, world-writable paths, stray symlinks), installed-package sources, pending `.new` configs, and - if online - reachability and pending updates. Ends with the exact commands to run next, in order. |
+| `find-mirror` | Find the fastest up-to-date mirror for your location: probes the official mirror list, times each one, drops stale mirrors (>48h behind the upstream master), ranks the rest by speed, and suggests one - **never** changing your config. Runs **before a mirror is configured**, so it is the natural first command on a fresh install. -current only. |
 
 ## Installing and removing
 
@@ -69,7 +70,7 @@ The full reference for all **33 actions**, with the exact descriptions printed b
 | Command | What it does |
 |---|---|
 | `list-repos` | List configured repositories with priority, verify policy and installed counts. |
-| `status` | The setup doctor: health-checks the whole setup - environment and config sanity, repos, GPG keys, metadata, an integrity audit of config + cache, and online reachability - and says what to do next. |
+| `status` | The setup doctor: health-checks the whole setup - environment and config sanity, repos, whether your mirror is up to date with upstream, GPG keys, metadata, an integrity audit of config + cache, and online reachability - and says what to do next. |
 | `add-repo PRIORITY NAME URL [flags]` | Add a binary repository to the `repos` file. URL must be `http://` or `https://` and unique. Flags (separate words, no quotes): `official`, `immutable` (keeps its packages out of clean-system), `subtree` (a Slackware distribution subtree - `extra/`, `patches/`, … - whose packages download from the parent/root URL), `verify=...`. See [[Repositories and Priority]]. |
 | `del-repo NAME` | Remove a binary repository (by name) from the `repos` file. |
 | `add-tag PRIORITY NAME TAG` | Add a build-tag priority line to the `repos` file (e.g. `add-tag 100 SBo _SBo`; no quotes). |
@@ -128,6 +129,7 @@ Commands:
   check-updates      Check every configured repo for pending updates (exit 100 if any)
   show-changelog     Print a repo's cached ChangeLog. With no argument, the official (tracked) repo; name a repo to fetch and show that one instead
   history            Show a chronological log of package changes - installed, upgraded and removed, and when - newest first. Derived from the pkgtools admin directories, so it also reflects changes made outside slacker
+  find-mirror        Find the fastest up-to-date Slackware mirror for your location: probes the official mirror list over HTTP and ranks reachable, fresh mirrors by speed, then suggests one. Does not change your configuration. (-current only.)
   generate-template  Snapshot installed packages into a template
   install-template   Install all packages listed in a template
   remove-template    Remove all packages listed in a template
@@ -182,7 +184,7 @@ flowchart LR
 ## Privileges and locking
 
 Read-only commands (`search`, `info`, `file-search`, `check-updates`,
-`show-changelog`, `history`) run as **any user**. Everything that changes the
+`show-changelog`, `history`, `find-mirror`) run as **any user**. Everything that changes the
 system, cache, or config must be run as **root**. Mutating commands take an
 exclusive lock (`/run/slacker.lock`) so only one runs at a time; queries take no
 lock and run freely in parallel.

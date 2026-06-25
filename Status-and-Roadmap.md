@@ -34,8 +34,12 @@ slacker is in **beta / work-in-progress**. It is usable and tested, but evolving
   skipped, never aborting the batch; a failed GPG/checksum is never installed).
 - **`revert-pkg`** - roll an official package back to a previous -current version
   from the cumulative archive, GPG-verified, -current-only. See [[Commands]].
+- **Mirror freshness + `find-mirror`** - `status` flags a mirror that has fallen
+  behind the upstream master, and `find-mirror` probes the official mirror list to
+  rank the fastest up-to-date mirrors for your location (it runs even before a
+  mirror is configured). See [[Commands]].
 - Templates, `clean-system`, `clean-cache`, `new-config`, and the rest of the
-  33 actions. See [[Commands]].
+  34 actions. See [[Commands]].
 
 ---
 

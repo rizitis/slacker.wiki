@@ -22,6 +22,23 @@ slacker check-updates ; echo "exit=$?"   # exit 100 means updates are pending
 
 ---
 
+## Find a faster, up-to-date mirror
+
+Not sure your mirror is the best one - or `status` says it has fallen behind
+upstream? Let slacker rank them for you:
+
+```sh
+slacker find-mirror       # probe every official mirror, list the fastest fresh ones
+```
+
+It times each mirror, drops any more than 48 hours behind the upstream master,
+ranks the rest by speed, and prints the fastest as the line to put in
+`/etc/slacker/mirrors`. It never edits your config - you paste the suggested line.
+It even works before a mirror is configured, so it is also the first command on a
+fresh install. See [[Quick Start]].
+
+---
+
 ## Find and install something
 
 ```sh
