@@ -15,7 +15,7 @@ excellent and slacker borrows their best ideas on purpose.
 | Official mirror | yes | yes | yes — and it is just **one repo whose priority you choose** |
 | Multiple repositories | no | yes (via `slackpkg+`) | **yes, first-class** |
 | Repo precedence | n/a | priority list | **priority model with no silent migration or downgrade** |
-| `.dep` dependencies | no | yes | **yes** (same-repo, recursive) |
+| `.dep` dependencies | no | no | **yes** when a repo ships them (same-repo, recursive) |
 | GPG on metadata | yes | yes | **yes, fail-closed** |
 | Per-package signature at install | partial | partial | **yes** (`.txz.asc`) under `all` |
 | GPG key pinning (TOFU) | no | no | **yes** |
@@ -39,15 +39,22 @@ reimplements them.
 
 ## What slacker keeps from `slackpkg+`
 
-Many repositories in one priority-ordered model, and `.dep`-based dependency
-resolution with no dependency *guessing*. The official mirror is just another
-repo.
+Many repositories in one priority-ordered model, with the official mirror sitting
+in that order as just another repo — and selecting a package's source by the build
+tag of the installed version (`slackpkg+`'s `TAG_PRIORITY`, which slacker
+generalises into its tag-priority lines). `slackpkg+` ignores `.dep` files
+entirely; slacker only *honours* them when a repo provides them (below).
 
 ## What slacker adds
 
 - **A strict priority guarantee.** A distinct, high priority *locks* a repo's
   packages — nothing lower can replace or "upgrade" them, only an explicit
   `repo:name` pin. See [[Repositories and Priority]].
+- **It honours `.dep` files when a repo ships them.** slacker neither defines nor
+  requires the `.dep` convention, and never *guesses* — but where a repo places a
+  package's `.dep` file beside it, slacker reads it and pulls in the missing deps
+  from the *same* repo, recursively. Neither `slackpkg` nor `slackpkg+` does even
+  this; they ignore `.dep` files. See [[Dependencies]].
 - **`mirror/<subpath>`** URLs and a `subtree` flag so `extra`/`testing`/`patches`
   track whichever mirror you picked, correctly.
 - **Trust-on-first-use key pinning** and a **quarantine** model for repos. See
