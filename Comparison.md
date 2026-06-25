@@ -21,6 +21,7 @@ excellent and slacker borrows their best ideas on purpose.
 | GPG key pinning (TOFU) | no | no | **yes** |
 | Misbehaving-repo quarantine | no | no | **yes** (`vet`/`trust`/`distrust`) |
 | Package-change history | no | no | **yes** (`history`, even for changes by other tools) |
+| Roll back to a previous version | no | no | **yes** (`revert-pkg`, from the cumulative -current archive, GPG-verified) |
 | Blacklist | series + name + regex | series + name + regex | **regex + `series/` + `@repo` scoping**, frozen vs hidden |
 | Templates | yes | yes | yes (generate/install/remove/delete) |
 | `clean-system` baseline | official | official | **official + `immutable` repos** |
@@ -54,6 +55,9 @@ repo.
 - **`history`** — a real, newest-first package-change timeline reconstructed from
   the pkgtools admin dirs, covering changes made by *any* tool. See
   [[Package History]].
+- **Rollback.** `revert-pkg` rolls an official package back to a previous -current
+  version from the cumulative archive, GPG-verified — a safety net for a bad
+  upgrade. See [[Common Workflows]].
 - **Honest verification labels** — it tells you exactly which checks passed
   (`verified: gpg (signer) + md5`).
 

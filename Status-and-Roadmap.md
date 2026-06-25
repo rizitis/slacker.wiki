@@ -12,7 +12,7 @@ slacker is in **beta / work-in-progress**. It is usable and tested, but evolving
 | Slackware 15.0 (64-bit) | **not** built for it, and never will be |
 | Slackware-current (32-bit) | not ready yet — **coming soon** |
 
-> The current release is **0.6.0**. Track releases at
+> The current release is **0.7.2**. Track releases at
 > <https://forge.slackware.nl/rizitis/slacker/releases>.
 
 ---
@@ -28,9 +28,14 @@ slacker is in **beta / work-in-progress**. It is usable and tested, but evolving
   model. See [[Security]].
 - The **`history`** command — a package-change timeline from the pkgtools admin
   dirs, covering changes by any tool. See [[Package History]].
-- Blacklist with regex / `series/` / `@repo` scoping. See [[Blacklist]].
+- Blacklist with regex / `series/` / `@repo` scoping, add **and** remove
+  (`frozen` / `unfrozen`, exact-literal removal). See [[Blacklist]].
+- **Parallel downloads** (`MAX_PARALLEL`, best-effort: a failed download is
+  skipped, never aborting the batch; a failed GPG/checksum is never installed).
+- **`revert-pkg`** — roll an official package back to a previous -current version
+  from the cumulative archive, GPG-verified, -current-only. See [[Commands]].
 - Templates, `clean-system`, `clean-cache`, `new-config`, and the rest of the
-  31 actions. See [[Commands]].
+  33 actions. See [[Commands]].
 
 ---
 
@@ -39,7 +44,6 @@ slacker is in **beta / work-in-progress**. It is usable and tested, but evolving
 These are explored or planned, not promised:
 
 - 32-bit Slackware-current support.
-- `show-changelog` for non-official repositories.
 - Richer "why was this kept?" output in upgrade/clean plans (showing the
   protecting source + priority inline).
 - Tabular output for the few commands that still use single-line output.

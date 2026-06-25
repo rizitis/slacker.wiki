@@ -108,6 +108,29 @@ See [[Templates]].
 
 ---
 
+## Roll back a bad upgrade (official packages, -current)
+
+A `-current` update broke something? Roll an official package back to a previous
+version. slacker finds its earlier builds in the system's `removed_packages`,
+fetches the one you pick from the cumulative archive (GPG-verified against the
+pinned Slackware key), and downgrades with `upgradepkg --reinstall`.
+
+```sh
+slacker revert-pkg emacs                   # pick from a numbered list of older builds
+slacker revert-pkg emacs -y                # take the most recent previous version
+slacker --dry-run revert-pkg emacs         # show the exact build/URL, change nothing
+```
+
+After a successful revert it offers to **freeze** the package so the next
+`upgrade-all` won't pull it forward again; lift that later with
+`slacker unfrozen emacs` when a fixed version lands. Official packages only (the
+cumulative archive carries no third-party repos), and **only on `-current`** — the
+command reads `VERSION_CODENAME` and **refuses to run on a stable release**, since
+mixing -current packages into a stable system would break it. Toggle the feature
+with `REVERT` in `slacker.conf`. See [[Commands]] and [[Blacklist]].
+
+---
+
 ## Download without installing (e.g. to inspect or carry)
 
 ```sh

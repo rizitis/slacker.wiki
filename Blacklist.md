@@ -2,7 +2,8 @@
 
 The blacklist freezes packages you do not want touched, and hides ones you do not
 want offered. Rules live in `/etc/slacker/blacklist` (one per line, `#` for
-comments), or are added for you by the `frozen` command.
+comments), or are added and removed for you by the `frozen` and `unfrozen`
+commands.
 
 > The blacklist is **different** from command-line PATTERN matching. PATTERNs are
 > substring + series + exact; **blacklist rules are unanchored regular
@@ -53,6 +54,39 @@ slacker frozen "@conraid ^ffmpeg-"        # exact-ish, scoped to conraid
   forgotten `@` or a quoting slip) — and asks whether to declare it anyway.
 - It prints what each rule will freeze and asks for confirmation. `--yes` skips
   the prompts. Rules already present are skipped.
+
+---
+
+## The `unfrozen` command
+
+`unfrozen` is the counterpart to `frozen`: it removes rules from the blacklist.
+
+```sh
+slacker unfrozen                          # list the current rules (no root needed to read)
+slacker unfrozen emacs                     # remove the rule "emacs"
+slacker unfrozen "@alienbob vlc-[0-9]"     # remove a scoped rule (quote it)
+slacker unfrozen "xf86-.*-202.*"           # special characters matched literally
+```
+
+The match is **exact and literal** — never a pattern. Each argument must equal an
+existing rule character-for-character; the regex metacharacters in a rule
+(`.*`, `*`, `-`, `[`, `]`, `/`) are compared verbatim, **not** interpreted. So
+`unfrozen "fcitx5*"` removes only the rule `fcitx5*` and never touches
+`fcitx5-qt`, and `unfrozen fcitx5` (a shorter string) matches nothing rather than
+removing `fcitx5*` by accident. This is deliberate: a blacklist is full of
+special characters, and an exact match is the only safe way to remove the *right*
+line.
+
+- Run it with **no argument** to print the current rules, so you can copy the
+  exact text to remove.
+- Comment lines, blank lines, and any rule you did not name are preserved
+  verbatim; a rule that is not found is reported, and nothing is written unless at
+  least one rule actually matched.
+- Quote any rule that contains spaces or shell-special characters (an `@repo`
+  rule, a trailing `*`), exactly as you would for `frozen`.
+
+> Removing a rule from the file by hand works too — `unfrozen` just does it
+> safely, with the exact-match guarantee and the current-rules listing.
 
 ---
 

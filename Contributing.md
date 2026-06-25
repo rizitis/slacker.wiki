@@ -28,7 +28,7 @@ to run the real pkgtools.
 
 ---
 
-## The modules (14)
+## The modules (15)
 
 | Module | Owns |
 |---|---|
@@ -36,6 +36,7 @@ to run the real pkgtools.
 | `config.rs` | parsing `/etc/slacker` into typed structs: repos, tag-priorities, blacklist, verify policy, `ADM_DIR`/`PKG_DB_DIR`, `mirror/<subpath>` |
 | `pkg.rs` | Slackware package-name parsing (`name-version-arch-build`) and `build_tag()` |
 | `repo.rs` | fetch + parse `PACKAGES.TXT`/`CHECKSUMS`, lazy MANIFEST, `.dep`, quarantine/trust markers |
+| `revert.rs` | rollback helpers for `revert-pkg`: previous official versions from `removed_packages`, cumulative-archive location lookup + URL building |
 | `pkgdb.rs` | the unified priority DB, matching, upgrade resolution, baseline names |
 | `download.rs` | http/https (`ureq`+`native-tls`) + `file://` + md5/sha |
 | `system.rs` | the installed DB and the `installpkg`/`upgradepkg`/`removepkg` wrappers |
@@ -56,7 +57,7 @@ and the high-level structure in **`structure.md`**.
 
 ```sh
 cargo build --release
-cargo test            # ~70 unit tests, no root and no network needed
+cargo test            # 110+ unit tests, no root and no network needed
 ```
 
 The build is **warning-clean** — keep it that way. Tests use in-memory/temp
@@ -87,8 +88,8 @@ still catches things sandboxes miss (encoding, paging, arch edge cases).
 
 Add a `Cmd` variant + a match arm in `run()` + a `cmd_*` function. If it takes
 patterns, reuse `collect()` so it gets `@`-selector validation and the multi-match
-chooser for free. Then update the docs that don't auto-generate: `README.md`,
-`slacker.8`, `structure.md`, `CODE_MAP.txt` (the clap `--help` updates itself).
+chooser for free. Then update the docs that don't auto-generate: `slacker.8`,
+`structure.md`, `CODE_MAP.txt` (the clap `--help` updates itself).
 
 ---
 

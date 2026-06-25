@@ -1,6 +1,6 @@
 # Commands
 
-The full reference for all **31 actions**, with the exact descriptions printed by
+The full reference for all **33 actions**, with the exact descriptions printed by
 `slacker --help`. Run `slacker <command> --help` for a command's options, or
 `man slacker` for the complete manual.
 
@@ -45,6 +45,7 @@ The full reference for all **31 actions**, with the exact descriptions printed b
 | `reinstall PATTERN...` | Reinstall the currently installed version. |
 | `remove PATTERN...` | Remove installed packages. |
 | `download [-o DIR] PATTERN...` | Download package files without installing. Saved to the cache by default, or to a directory given with `-o`/`--output`. |
+| `revert-pkg NAME` | Roll an official package back to a previous **-current** version (rollback). Lists its earlier versions from `removed_packages`, fetches the chosen build from the cumulative archive (GPG-verified against the pinned Slackware key), and downgrades with `upgradepkg --reinstall`. Official packages only and **hard-blocked outside Slackware -current** — the code reads `VERSION_CODENAME` from `/etc/os-release` and refuses (fail-closed) on a stable release, because the cumulative archive holds -current packages that would break it. Requires `REVERT=on`. See [[Common Workflows]]. |
 
 ## Bulk operations
 
@@ -61,6 +62,7 @@ The full reference for all **31 actions**, with the exact descriptions printed b
 | Command | What it does |
 |---|---|
 | `frozen RULE...` | Add one or more blacklist rules ("freeze"). Each argument is one rule: a regex, a `series/`, or `@repo regex` (quote rules with spaces). See [[Blacklist]]. |
+| `unfrozen RULE...` | Remove one or more blacklist rules ("unfreeze") — the counterpart to `frozen`. Each argument must match an existing rule **exactly**, as a literal string (special characters like `.*`, `*`, `/` are never interpreted as a pattern). Run with no argument to list the current rules. See [[Blacklist]]. |
 
 ## Repositories and tags
 
@@ -116,6 +118,7 @@ Commands:
   upgrade            Upgrade installed packages to the newest available revision
   reinstall          Reinstall the currently installed version
   remove             Remove installed packages
+  revert-pkg         Revert an official package to a previous -current version (rollback)
   download           Download package files without installing. Saved to the cache by default, or to a directory given with -o/--output
   upgrade-all        Upgrade every installed package that has a newer revision
   install-new        Install every package the selected repos provide that isn't already installed — the "fill what's missing" counterpart to `install @repo`: catches packages new to the distribution and ones you removed, correct across any number of updates. Honours source/tag priority and the blacklist (frozen packages are skipped); a newer build/version of an installed package is an upgrade (use `upgrade-all`), not new. Default: official repo(s) only; name repos to use those instead
@@ -130,6 +133,7 @@ Commands:
   remove-template    Remove all packages listed in a template
   delete-template    Delete a template file (does not touch installed packages)
   frozen             Add one or more blacklist rules ("freeze"). Each argument is one rule: a regex, a `series/`, or `@repo regex` (quote rules with spaces)
+  unfrozen           Remove one or more blacklist rules ("unfreeze"). Each argument must match an existing rule EXACTLY, as a literal string — special characters like `.*`, `*`, `-` or `/` are compared verbatim, never as a pattern. Run with no argument to list the current rules. Quote rules with spaces
   add-repo           Add a binary repository to the `repos` file: `add-repo PRIORITY NAME URL [official] [immutable] [subtree] [verify=...]`. URL must be http:// or https:// and unique. Separate words, no quotes (quote only a URL that contains shell-special characters). `immutable` keeps every package attributed to the repo out of clean-system. `subtree` marks a Slackware distribution subtree (extra/, patches/, ...) whose packages download from the parent (root) URL
   del-repo           Remove a binary repository (by name) from the `repos` file
   add-tag            Add a build-tag priority line to the `repos` file: `add-tag PRIORITY NAME TAG` (e.g. `add-tag 100 SBo _SBo`; no quotes)

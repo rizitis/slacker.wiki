@@ -42,6 +42,25 @@ equal** priority. If you *want* a specific repo's build, pin it:
 `slacker upgrade alienbob:vlc`. To make a source always win, give it a tag
 priority. See [[Repositories and Priority]].
 
+### A `-current` upgrade broke a package — can I roll it back?
+
+Yes, for **official** packages on `-current`. `slacker revert-pkg NAME` lists that
+package's previous builds (from `removed_packages`), fetches the one you pick from
+the cumulative archive (GPG-verified against the pinned Slackware key), and
+downgrades it with `upgradepkg --reinstall`. Try `--dry-run` first to see the
+exact build. It then offers to freeze the package so `upgrade-all` won't pull it
+forward again — lift that later with `slacker unfrozen NAME`. Third-party packages
+aren't covered (the cumulative archive carries only official ones), and it works
+only on `-current`: the code reads `VERSION_CODENAME` and **refuses on a stable
+release** (a hard, fail-closed guard). See [[Common Workflows]].
+
+### How do I remove a rule from the blacklist?
+
+`slacker unfrozen RULE` — the counterpart to `frozen`. Run `slacker unfrozen` with
+no argument to list the current rules, then pass one **exactly** as shown (the
+match is literal, so `.*` / `*` / `/` are never treated as a pattern). Editing
+`/etc/slacker/blacklist` by hand works too. See [[Blacklist]].
+
 ### `install-new` keeps offering things I removed / never offers a package I removed.
 
 `install-new` is for packages whose **name is newly added to the distribution** —

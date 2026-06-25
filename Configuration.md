@@ -28,6 +28,9 @@ already in place.
 | `RESOLVE_DEPS` | `yes` | Whether `.dep` files are read to pull in dependencies. See [[Dependencies]]. |
 | `IGNORE_TAGS` | *(empty)* | Space-separated build tags (e.g. `_SBo cf alien`) that `clean-system` must not treat as foreign. |
 | `VERIFY` | `all` | Package verification policy. See [[Security]]. |
+| `MAX_PARALLEL` | `4` | How many packages download concurrently during install/upgrade/download (clamped to 1–16; `1` = serial). A failed download or verification is skipped and reported, never aborting the rest; a package that fails GPG/checksum is never installed. |
+| `REVERT` | `on` | Enables the `revert-pkg` rollback command. Set to `off` to disable it. |
+| `CUMULATIVE_URL` | `https://slackware.uk/cumulative/slackware64-current` | The cumulative -current archive `revert-pkg` fetches superseded official packages from — a **revert-only** source, never consulted by `update`/`upgrade`/`install`/`check-updates`, so its historical packages never enter the priority model. |
 
 > `ADM_DIR` defaults to `/var/adm` rather than `/var/lib/pkgtools` on purpose: on
 > a real box `removed_packages/` lives under `/var/adm/pkgtools/...` and is not
