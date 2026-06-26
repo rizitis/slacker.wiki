@@ -12,7 +12,7 @@ slacker is in **beta / work-in-progress**. It is usable and tested, but evolving
 | Slackware 15.0 (64-bit) | **not** built for it, and never will be |
 | Slackware-current (32-bit) | not ready yet - **coming soon** |
 
-> The current release is **0.7.2**. Track releases at
+> The current release is **0.8.0**. Track releases at
 > <https://forge.slackware.nl/rizitis/slacker/releases>.
 
 ---
@@ -38,8 +38,17 @@ slacker is in **beta / work-in-progress**. It is usable and tested, but evolving
   behind the upstream master, and `find-mirror` probes the official mirror list to
   rank the fastest up-to-date mirrors for your location (it runs even before a
   mirror is configured). See [[Commands]].
+- **Distribution upgrade (`upgrade-dist`)** - migrate a whole system to a new
+  Slackware release (15.0 → -current, or → a newer stable), re-pointing the mirror
+  and repos and replacing every package, with a release-guard for normal installs.
+  The network path has been run end-to-end on a test VM; the **local-source path
+  (`DISTRO_UPGRADE_MIRROR`) is implemented but not yet tested**. See
+  [[Distribution Upgrade]].
+- **Release-match guard** - normal install/upgrade refuse a package from a repo
+  built for a different release than the running system (a foot-gun a signature
+  cannot catch); `--yes` overrides, `upgrade-dist` is exempt. See [[Security]].
 - Templates, `clean-system`, `clean-cache`, `new-config`, and the rest of the
-  34 actions. See [[Commands]].
+  35 actions. See [[Commands]].
 
 ---
 

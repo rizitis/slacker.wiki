@@ -84,6 +84,21 @@ Run `slacker update gpg` once before trusting a mirror.
 
 ---
 
+## Release matching
+
+A GPG or checksum signature authenticates **who** built a package, not **which
+Slackware release** it targets. So a repo left pointing at the wrong release - a
+classic example is an alienbob `-current` repo still active on a 15.0 system - can
+verify perfectly yet install packages that break the system. Before any install
+or upgrade, slacker **refuses** a package whose source repo targets a different
+release than the running system (read from `/etc/os-release`), naming the
+offenders; `status` reports the same mismatch on its **Repo release** row. Pass
+`--yes` to override when you are sure. A distribution upgrade (`upgrade-dist`)
+changes the release on purpose and is exempt - it is the supported way to cross
+that boundary. See [[Distribution Upgrade]].
+
+---
+
 ## Quarantine and trust
 
 A repository that fails vetting - unreachable, or serving metadata that looks
@@ -113,6 +128,7 @@ it prints (see [[Commands]] for the full report):
 |---|---|
 | **Verify** | every repo verifies packages, or it names the ones where `verify=none` has switched it off |
 | **Transport** | every repo uses `https`/`file`, or it names a plaintext-`http` repo a MITM could tamper with |
+| **Repo release** | every repo targets the running system's Slackware release, or it names a repo built for a different one - a mismatch normal installs **refuse** (a signature proves *who* built a package, not *which release* it targets) |
 | **Repo trust** | which repos are **frozen** - *hard* (failed vetting, needs `trust-repo`) or *soft* (unreachable, auto-retried) - each with its reason |
 | **GPG keys** | the keyring is actually **exercised**: every repo's cached `CHECKSUMS.md5` signature is re-verified, reporting a **BAD signature** (tampering), `no imported key verifies`, or how many repos verify (`+N via md5`). Root only. |
 

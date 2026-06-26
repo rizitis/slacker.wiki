@@ -45,7 +45,7 @@ cargo test            # all tests pass; the build is warning-clean
 ### Dependencies
 
 slacker is deliberately dependency-light. Direct crates: `clap`, `ureq`,
-`native-tls`, `md-5`, `regex`. Everything heavy is shelled out to the tools
+`md-5`, `regex`. Everything heavy is shelled out to the tools
 Slackware already ships:
 
 - `installpkg` / `upgradepkg` / `removepkg` for the actual package operations,
@@ -53,8 +53,11 @@ Slackware already ships:
 - `bzip2` for the MANIFEST,
 - `sha256sum` for SHA checksums.
 
-TLS goes through the **system OpenSSL** via `native-tls`, so the distribution's
-security updates flow into slacker automatically.
+TLS is handled in-process by **rustls** (via `ureq`'s `tls` feature), so slacker
+has **no `libssl`/system-OpenSSL dependency** at all. That is deliberate: a
+binary with no `libssl` to satisfy keeps running on an older base than it was
+built on - which is what lets a `-current`-built slacker drive a distribution
+upgrade on a 15.0 box (see [[Distribution Upgrade]]).
 
 ### Packaging notes
 

@@ -88,8 +88,11 @@ Run this when you finalise a release against the target Slackware's rustc.
 
 ## Tips and pitfalls
 
-- **Don't** vendor OpenSSL with its `vendored` feature - link the **system**
-  OpenSSL so Slackware's security updates reach slacker automatically.
+- **No OpenSSL to vendor or link.** TLS is `rustls` (via `ureq`'s `tls` feature),
+  pure-Rust and vendored with everything else - there is no `native-tls`/system
+  OpenSSL dependency. The shipped binary has **no `libssl`** to satisfy, which is
+  deliberate: it keeps slacker running on an older base than it was built on (the
+  reason a `-current` binary can drive `upgrade-dist` on a 15.0 box).
 - The danger is one-way: only **newer crates** threaten you, never a newer rustc.
   Lock + vendor → builds with the same or newer toolchain indefinitely.
 - **Unfreezing** is deliberate: `cargo update` → `cargo vendor` again → re-test →

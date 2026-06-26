@@ -1,6 +1,6 @@
 # Commands
 
-The full reference for all **34 actions**, with the exact descriptions printed by
+The full reference for all **35 actions**, with the exact descriptions printed by
 `slacker --help`. Run `slacker <command> --help` for a command's options, or
 `man slacker` for the complete manual.
 
@@ -34,7 +34,7 @@ The full reference for all **34 actions**, with the exact descriptions printed b
 | `file-search FILE` | Find which package ships a file (uses MANIFEST). |
 | `info PACKAGE` | Show details and per-repo candidates for a package. |
 | `list-repos` | List configured repositories with priority, verify policy and how many installed packages came from each. |
-| `status` | The setup **doctor** - checks the whole setup and says what to do next, and runs even when the config is broken (diagnosing that is its job). Verifies the environment (pkgtools and helper tools on `PATH`, config-file syntax), then mirror (and whether it is up to date with the upstream master, pointing you at `find-mirror` when it is stale), repos, priorities, verification, GPG keys (verified empirically against the keyring), metadata freshness, blacklist, an **integrity audit** of slacker's own config + cache (root ownership, world-writable paths, stray symlinks), installed-package sources, pending `.new` configs, and - if online - reachability and pending updates. Ends with the exact commands to run next, in order. |
+| `status` | The setup **doctor** - checks the whole setup and says what to do next, and runs even when the config is broken (diagnosing that is its job). Verifies the environment (pkgtools and helper tools on `PATH`, config-file syntax), then mirror (and whether it is up to date with the upstream master, pointing you at `find-mirror` when it is stale), repos, priorities, verification, GPG keys (verified empirically against the keyring), metadata freshness, whether every repo targets the running system's release, blacklist, an **integrity audit** of slacker's own config + cache (root ownership, world-writable paths, stray symlinks), installed-package sources, pending `.new` configs, and - if online - reachability and pending updates. Ends with the exact commands to run next, in order. |
 | `find-mirror` | Find the fastest up-to-date mirror for your location: probes the official mirror list, times each one, drops stale mirrors (>48h behind the upstream master), ranks the rest by speed, and suggests one - **never** changing your config. Runs **before a mirror is configured**, so it is the natural first command on a fresh install. -current only. |
 
 ## Installing and removing
@@ -53,10 +53,11 @@ The full reference for all **34 actions**, with the exact descriptions printed b
 | Command | What it does |
 |---|---|
 | `upgrade-all` | Upgrade every installed package that has a newer revision - honouring priority (no migration, no downgrade). |
+| `upgrade-dist {current\|VERSION}` | **Distribution upgrade** to a different Slackware release (e.g. 15.0 → -current). The target is an explicit argument; allowed routes are a fail-closed whitelist. UNLIKE every other command it deliberately ignores source priority and the blacklist and takes the target's version of every package. Re-points the mirror/repos, upgrades everything (core first, GnuPG chain last), runs install-new + clean-system + a second pass, and ends with a kernel reminder. `--dry-run` first. See [[Distribution Upgrade]]. |
 | `install-new [REPO...]` | Install every package the selected repos provide that you don't already have - the "fill what's missing" counterpart to `install @repo`. Catches both packages newly added to the distribution and ones you removed, and stays correct across any number of updates. Honours source/tag priority and the blacklist (frozen packages are skipped); a new build/version of an installed package is an upgrade (use `upgrade-all`), not new. Default: official repo(s) only; name repos to use those instead. |
 | `clean-system` | Remove installed packages no longer in the official baseline - the official repo plus any `immutable` repo. slackpkg-style: a package the distribution dropped is removed even if a third-party repo still ships the name. Kept by the blacklist, an `IGNORE_TAGS` build tag, or an immutable repo. See [[Common Workflows]]. |
 | `clean-cache [REPO...]` | Delete downloaded package files from the cache. Repo metadata and GPG keys are never touched. Optionally limit to named repos. |
-| `new-config` | Handle leftover `*.new` configuration files. |
+| `new-config` | Reconcile leftover `*.new` configuration files. A bulk choice applies to all at once - **(K)**eep current (leave the `.new` for later), **(O)**verwrite all (old saved as `.orig`), **(R)**emove all `.new`, or **(P)**rompt one by one (default) - and the per-file prompt adds (M)erge and (D)iff. |
 
 ## Blacklist
 
@@ -122,6 +123,7 @@ Commands:
   revert-pkg         Revert an official package to a previous -current version (rollback)
   download           Download package files without installing. Saved to the cache by default, or to a directory given with -o/--output
   upgrade-all        Upgrade every installed package that has a newer revision
+  upgrade-dist       Distribution upgrade: migrate a Slackware 15.0 system to -current (or to the next stable). UNLIKE every other command it deliberately ignores source priority and the blacklist and takes the target distribution's version of every package
   install-new        Install every package the selected repos provide that isn't already installed - the "fill what's missing" counterpart to `install @repo`: catches packages new to the distribution and ones you removed, correct across any number of updates. Honours source/tag priority and the blacklist (frozen packages are skipped); a newer build/version of an installed package is an upgrade (use `upgrade-all`), not new. Default: official repo(s) only; name repos to use those instead
   clean-system       Remove installed packages no longer in the official baseline - the official repo plus any `immutable` repo. slackpkg-style: a package the distribution dropped is removed even if a third-party repo still ships the name. Kept by the blacklist, an `IGNORE_TAGS` build tag, or an immutable repo
   clean-cache        Delete downloaded package files from the cache. Repo metadata and GPG keys are never touched. Optionally limit to named repos

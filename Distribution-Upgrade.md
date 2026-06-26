@@ -1,0 +1,171 @@
+# Distribution Upgrade (`upgrade-dist`)
+
+`slacker upgrade-dist` upgrades a whole system from one Slackware release to
+another - the big, one-way operation you run once, not a routine `upgrade-all`.
+It is the **only** command that deliberately steps outside the priority model
+(see below), because a release jump is exactly when "keep what you have" is the
+wrong default.
+
+> **Beta / handle with care.** A distribution upgrade rewrites your mirror and
+> repo configuration and replaces essentially every installed package. Always do
+> a `--dry-run` first, and have backups. The **network** path
+> (`upgrade-dist current`) has been run end-to-end on a test VM; the **local
+> source** path (`DISTRO_UPGRADE_MIRROR`, below) is implemented but **not yet
+> tested** - treat it as experimental.
+
+---
+
+## What it does, in one picture
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#161b22','primaryBorderColor':'#1f6feb','primaryTextColor':'#e6edf3','lineColor':'#6e7781','fontFamily':'monospace'}}}%%
+flowchart TB
+  A["upgrade-dist TARGET"]:::blue --> G{"direction allowed?<br/>(whitelist gate)"}
+  G -->|no| X["refused, nothing changed"]:::grey
+  G -->|yes| C["typed point-of-no-return<br/>confirmation"]:::blue
+  C --> K["escape-kit template +<br/>re-point mirror/repos +<br/>empty blacklist"]:::grey
+  K --> U["update metadata<br/>for the target"]:::grey
+  U --> P["upgrade EVERY package<br/>(priority/blacklist bypassed)<br/>core first, GnuPG chain last"]:::green
+  P --> N["install-new + clean-system<br/>+ second pass + new-config"]:::green
+  N --> R["kernel / initrd / bootloader<br/>reminder, then reboot"]:::blue
+  classDef grey fill:#0d1117,stroke:#6e7781,color:#8b949e;
+  classDef blue fill:#0d1117,stroke:#1f6feb,color:#e6edf3;
+  classDef green fill:#0d1117,stroke:#2ea043,color:#e6edf3;
+```
+
+---
+
+## The target is where you are *going*
+
+```sh
+slacker upgrade-dist current     # move a stable release to -current
+slacker upgrade-dist 15.1         # move to a newer stable (example)
+```
+
+`TARGET` is an **explicit argument**, never read from your mirror: `current` for
+the rolling release, or a stable version like `15.1`. The **running** release is
+read from `/etc/os-release`; the target comes from the argument, and
+`upgrade-dist` re-points the mirror and repos itself to match.
+
+### Allowed directions only (a fail-closed gate)
+
+Before anything happens, the route is checked against a **whitelist**. Currently
+allowed: **15.0 → -current** and **15.0 → a newer stable**. Every other direction
+- already on `-current`, going backward, an unknown release - is **refused** with
+no changes made. The gate decides only the *direction*; the work it does is the
+same for every allowed route.
+
+> **Which binary runs where.** The distributed slacker package is built for
+> `-current`. To upgrade a **15.0** system you therefore need a `slacker` binary
+> that runs on 15.0's older glibc; a normally-built `-current` binary will not
+> start there. A future stable→stable jump (e.g. a later 16.0 → 17.0) needs no
+> such trick, because an older-glibc binary keeps running on a newer system.
+
+---
+
+## The phases in detail
+
+Once you confirm the typed point-of-no-return prompt, `upgrade-dist` runs the
+whole sequence for you:
+
+1. **Escape kit.** It first writes a template of your current package set, so you
+   have a record of exactly what was installed before the upgrade began.
+2. **Re-point the configuration.** It rewrites the active `mirrors` line and
+   every `mirror`/`subtree` repo to the target release; comments out any
+   third-party repo whose versioned URL it cannot re-point (it tells you which);
+   and backs up `blacklist` to `blacklist.bak`, then empties it (a frozen package
+   must not block a release jump). A `patches` subtree follows the mirror
+   automatically and stays active on the new release.
+3. **Refresh metadata.** One confirmation ("Connected to the *target*
+   repositories. Proceed?", default yes), then it updates every repo silently.
+4. **Upgrade everything - priority bypassed.** For every installed package it
+   takes the target distribution's build, **ignoring source priority, the
+   blacklist and frozen state on purpose** - a release jump is precisely when
+   those must not apply. **Core** packages (`glibc-solibs`, `pkgtools`, `tar`,
+   `xz`, …) go first; the **GnuPG verification chain** (`gnupg`/`gnupg2` and its
+   libraries) goes **last**, so package signatures keep being verified throughout
+   the run instead of breaking mid-stream.
+5. **Fill and prune.** It runs `install-new` (the target's newly-added packages),
+   then `clean-system` (interactive - you review packages the new release no
+   longer ships, including any now-disabled third-party ones), then a **second
+   pass** to be certain nothing was missed.
+6. **Configs and kernel.** It reconciles `*.new` files (`new-config`), prints a
+   final `status`, and ends with a prominent **kernel / initrd / bootloader
+   reminder** - rebuild the initrd for the new kernel, run your bootloader
+   updater (`eliloconfig`/`lilo`), and reboot, keeping the old kernel as a
+   fallback.
+
+### Disk-safe by construction
+
+Downloads happen in **batches that are deleted as they install**, so the upgrade
+never needs disk space for a whole release at once, and a disk-space preflight
+stops *before* touching the system if space is short. A core package that fails
+to verify aborts the run before anything is installed, so a broken download can
+never leave a half-upgraded core.
+
+---
+
+## Relationship to the priority model and the release guard
+
+- **Priority bypass.** Everywhere else, slacker never migrates or downgrades an
+  installed package across priorities (see [[Repositories and Priority]]).
+  `upgrade-dist` is the single, deliberate exception: it takes the target
+  distribution's version of every package regardless of where the installed copy
+  came from. This is why it empties the blacklist and ignores frozen state.
+- **Release-guard exemption.** Normal `install`/`upgrade` **refuse** a package
+  from a repo built for a different release than the running system (see
+  [[Security]]). `upgrade-dist` is exempt - changing the release is its whole
+  job - and it is the supported way to cross that boundary.
+
+---
+
+## Upgrading from a local source (experimental)
+
+For an offline or bandwidth-limited upgrade you can point `upgrade-dist` at a
+**local copy of the target release** instead of the network, via
+`DISTRO_UPGRADE_MIRROR` in `/etc/slacker/distro-upgrade.conf`:
+
+```sh
+# /etc/slacker/distro-upgrade.conf
+# A local copy of the TARGET release tree, an NFS clone, or a mounted ISO.
+DISTRO_UPGRADE_MIRROR=file:///mnt/iso/
+# or a release tree with the version segment:
+# DISTRO_UPGRADE_MIRROR=http://nas/slackware64-current/
+```
+
+When set, the upgrade re-points to this base instead of the mirror, and slacker
+validates it (its release segment matches the requested target, and its
+`PACKAGES.TXT` is reachable) **before** the point of no return.
+
+> **Not yet tested.** This local-source path is implemented and validated in
+> code, but has **not** been run end-to-end on a real upgrade yet. Until it has,
+> prefer the network path, and if you do try a local source, run `--dry-run`
+> first and keep good backups.
+
+---
+
+## Flags and a dry run
+
+| Flag | Effect on `upgrade-dist` |
+|---|---|
+| `--dry-run` | Shows the route, the mirror/repos URL transform, and the plan - and writes **nothing**. Always run this first. |
+| `--yes` | Runs non-interactively (skips the prompts, including the point-of-no-return). For automation only - know exactly what it will do. |
+
+```sh
+slacker --dry-run upgrade-dist current     # preview the whole thing, change nothing
+sudo slacker upgrade-dist current          # the real upgrade (interactive)
+```
+
+After it finishes, follow the kernel reminder, reboot, and run `slacker status`
+on the new release to confirm everything is green.
+
+---
+
+## See also
+
+- [[Repositories and Priority]] - the priority model `upgrade-dist` bypasses, and
+  the `subtree` repos it re-points.
+- [[Security]] - verification, key pinning, and the release-match guard
+  `upgrade-dist` is exempt from.
+- [[Configuration]] - `distro-upgrade.conf` and the rest of `/etc/slacker`.
+- [[Commands]] - the one-line reference for every action.

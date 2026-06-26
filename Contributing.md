@@ -28,20 +28,22 @@ to run the real pkgtools.
 
 ---
 
-## The modules (15)
+## The modules (17)
 
 | Module | Owns |
 |---|---|
-| `main.rs` | CLI (clap), command dispatch, the install/upgrade plan builder, one `cmd_*` per action, the pager |
-| `config.rs` | parsing `/etc/slacker` into typed structs: repos, tag-priorities, blacklist, verify policy, `ADM_DIR`/`PKG_DB_DIR`, `mirror/<subpath>` |
+| `main.rs` | CLI (clap), command dispatch, the install/upgrade plan builder, one `cmd_*` per action, the distribution-upgrade orchestration, the pager |
+| `config.rs` | parsing `/etc/slacker` into typed structs: repos, tag-priorities, blacklist, verify policy, `ADM_DIR`/`PKG_DB_DIR`, `mirror/<subpath>`, `DISTRO_UPGRADE_MIRROR` |
+| `dist.rs` | distribution-upgrade engine: `Release`/`Route` types, release parsing from os-release and URLs, the fail-closed route whitelist (used by `upgrade-dist` and the release-match guard) |
 | `pkg.rs` | Slackware package-name parsing (`name-version-arch-build`) and `build_tag()` |
 | `repo.rs` | fetch + parse `PACKAGES.TXT`/`CHECKSUMS`, lazy MANIFEST, `.dep`, quarantine/trust markers |
 | `revert.rs` | rollback helpers for `revert-pkg`: previous official versions from `removed_packages`, cumulative-archive location lookup + URL building |
 | `pkgdb.rs` | the unified priority DB, matching, upgrade resolution, baseline names |
-| `download.rs` | http/https (`ureq`+`native-tls`) + `file://` + md5/sha |
-| `system.rs` | the installed DB and the `installpkg`/`upgradepkg`/`removepkg` wrappers |
+| `download.rs` | http/https (`ureq`+`rustls`) + `file://` + md5/sha |
+| `system.rs` | the installed DB, the `installpkg`/`upgradepkg`/`removepkg` wrappers, and os-release reads (`version_id`/`version_codename`) |
 | `history.rs` | the package-change timeline from the admin dirs |
 | `manifest.rs` | file-search over the decompressed MANIFEST |
+| `mirrors.rs` | the `find-mirror` engine: fetch + probe + rank the official mirrors |
 | `changelog.rs` | `check-updates` / `show-changelog` |
 | `gpg.rs` | key import + TOFU pinning + verify (fail-closed) |
 | `template.rs` | template generate/load/delete |
@@ -57,7 +59,7 @@ and the high-level structure in **`structure.md`**.
 
 ```sh
 cargo build --release
-cargo test            # 110+ unit tests, no root and no network needed
+cargo test            # 150 unit tests, no root and no network needed
 ```
 
 The build is **warning-clean** - keep it that way. Tests use in-memory/temp
@@ -96,6 +98,8 @@ chooser for free. Then update the docs that don't auto-generate: `slacker.8`,
 ## Toolchain and dependencies
 
 Edition 2021, but the **effective MSRV is 1.85.1** (a transitive dep, `clap_lex`,
-is edition 2024). Direct crates: `clap`, `ureq`, `native-tls`, `md-5`, `regex` -
-think hard before adding a sixth. When you cut a distributable package, freeze the
+is edition 2024). Direct crates: `clap`, `ureq`, `md-5`, `regex` -
+think hard before adding a fifth. TLS is `rustls` (via `ureq`'s `tls` feature),
+so there is **no system-OpenSSL/`libssl` dependency** - the binary stays portable
+across Slackware releases. When you cut a distributable package, freeze the
 dependency set first: see [[Building and Releasing]].
