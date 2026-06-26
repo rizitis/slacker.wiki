@@ -23,6 +23,7 @@ excellent and slacker borrows their best ideas on purpose.
 | Misbehaving-repo quarantine | no | no | **yes** (`vet`/`trust`/`distrust`) |
 | Package-change history | no | no | **yes** (`history`, even for changes by other tools) |
 | Roll back to a previous version | no | no | **yes** (`revert-pkg`, from the cumulative -current archive, GPG-verified) |
+| One-command distribution upgrade | manual procedure | manual procedure | **yes** (`upgrade-dist`: re-points repos, replaces every package, release-guard elsewhere) |
 | Blacklist | series + name + regex | series + name + regex | **regex + `series/` + `@repo` scoping**, frozen vs hidden |
 | Templates | yes | yes | yes (generate/install/remove/delete) |
 | `clean-system` baseline | official | official | **official + `immutable` repos** |
@@ -70,6 +71,12 @@ entirely; slacker only *honours* them when a repo provides them (below).
 - **Rollback.** `revert-pkg` rolls an official package back to a previous -current
   version from the cumulative archive, GPG-verified - a safety net for a bad
   upgrade. See [[Common Workflows]].
+- **One-command distribution upgrade.** `upgrade-dist` migrates a whole system to
+  a new Slackware release (15.0 → -current, or → a newer stable), re-pointing the
+  mirror and repos and replacing every package - the one operation where slacker
+  deliberately steps outside the priority model. A complementary **release-match
+  guard** stops normal installs from mixing a different release's packages into
+  the system. See [[Distribution Upgrade]] and [[Security]].
 - **Honest verification labels** - it tells you exactly which checks passed
   (`verified: gpg (signer) + md5`).
 

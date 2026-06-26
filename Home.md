@@ -93,8 +93,9 @@ Full walkthrough: [[Quick Start]].
 | [[Quick Start]] | first-time setup, step by step |
 | [[Configuration]] | `slacker.conf`, `mirrors`, `repos`, `blacklist` |
 | [[Repositories and Priority]] | the priority model, `subtree`, pins, `@` selectors |
-| [[Commands]] | full reference for all 34 actions |
+| [[Commands]] | full reference for all 35 actions |
 | [[Common Workflows]] | the recipes you will actually use |
+| [[Distribution Upgrade]] | `upgrade-dist` - moving to a new Slackware release |
 | [[Package History]] | the `history` command |
 | [[Dependencies]] | `.dep` resolution |
 | [[Security]] | GPG, key pinning, verification, quarantine |

@@ -10,6 +10,7 @@ already in place.
 ├── mirrors        catalogue of official mirrors - uncomment exactly ONE
 ├── repos          repo priorities/names + external repos + tag-priority lines
 ├── blacklist      blacklist rules: [@repo] REGEX | [@repo] series/
+├── distro-upgrade.conf   optional: DISTRO_UPGRADE_MIRROR for upgrade-dist
 └── templates/     generated and user-created templates
 ```
 
@@ -98,6 +99,26 @@ it for you (validated, with a confirmation prompt).
 One rule per line, `[@repo] PATTERN`. `PATTERN` is a Slackware series when it ends
 in `/`, otherwise an unanchored **regex** matched against the full package id
 `name-version-arch-build`. Full reference: [[Blacklist]].
+
+---
+
+## distro-upgrade.conf
+
+Optional, and only consulted by `upgrade-dist` (see [[Distribution Upgrade]]). A
+single key points a distribution upgrade at a **local** copy of the target
+release instead of the network:
+
+| Key | Meaning |
+|---|---|
+| `DISTRO_UPGRADE_MIRROR` | A local source for `upgrade-dist`: a local release tree (`file://` or `http://`), an NFS clone, or a mounted install ISO. When set, the upgrade re-points to this base and validates it (release segment matches the target, `PACKAGES.TXT` reachable) before the point of no return. Absent or empty, `upgrade-dist` uses the configured mirrors. |
+
+```
+# /etc/slacker/distro-upgrade.conf
+DISTRO_UPGRADE_MIRROR=file:///mnt/iso/
+```
+
+> The local-source path is **implemented but not yet tested end-to-end** - treat
+> it as experimental and keep backups. The network path is the tested one.
 
 ---
 

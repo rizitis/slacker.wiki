@@ -10,6 +10,26 @@ and [[Repositories and Priority]].
 No - and it never will. slacker targets **Slackware64-current**. 32-bit -current
 support is coming. See [[Status and Roadmap]].
 
+### Can slacker upgrade my system to a new Slackware release?
+
+Yes - that is `slacker upgrade-dist {current|VERSION}`. It re-points your mirror
+and repos to the target release and replaces every package with the target's
+build (the one command that deliberately bypasses the priority model), then runs
+install-new + clean-system and reminds you about the kernel before you reboot.
+Always `--dry-run` it first and keep backups. Note that to upgrade a **15.0**
+system you need a `slacker` binary that runs on 15.0's older glibc (the
+distributed package is built for -current); and the **local-source** option
+(`DISTRO_UPGRADE_MIRROR`) is **not yet tested**. Full details in
+[[Distribution Upgrade]].
+
+### `install`/`upgrade` refuses a package, saying the repo targets a different release.
+
+That is the release-match guard. A repo built for another Slackware release (for
+example an alienbob `-current` repo still active on 15.0) can pass GPG/md5 yet
+install packages that break your system, so slacker refuses it. Point the repo at
+your system's release, or pass `--yes` to override if you are sure. `slacker
+status` shows the same mismatch on its **Repo release** row. See [[Security]].
+
 ### Do I have to copy config files after installing?
 
 No. The binary package puts the config files in place under `/etc/slacker/`. You

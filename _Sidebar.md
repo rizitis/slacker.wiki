@@ -9,6 +9,7 @@
 **Using slacker**
 - [[Commands]]
 - [[Common Workflows]]
+- [[Distribution Upgrade]]
 - [[Repositories and Priority]]
 - [[Package History]]
 - [[Dependencies]]

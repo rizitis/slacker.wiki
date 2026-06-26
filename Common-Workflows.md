@@ -39,6 +39,25 @@ fresh install. See [[Quick Start]].
 
 ---
 
+## Upgrade the whole system to a new Slackware release
+
+A distribution upgrade (e.g. 15.0 → -current) is one command - but a big, one-way
+one. **Always preview it first:**
+
+```sh
+slacker --dry-run upgrade-dist current     # show the route + plan, change nothing
+sudo slacker upgrade-dist current          # the real upgrade (interactive)
+```
+
+It re-points your mirror and repos to the target release, replaces every package
+with the target's build (priority and blacklist deliberately bypassed - the one
+command that does), runs `install-new` + `clean-system` + a second pass, and ends
+with a kernel/initrd/bootloader reminder before you reboot. Have backups, and read
+[[Distribution Upgrade]] for the full sequence, the allowed routes, and the
+(experimental, **not yet tested**) local-source option.
+
+---
+
 ## Find and install something
 
 ```sh
