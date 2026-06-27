@@ -74,6 +74,7 @@ The full reference for all **35 actions**, with the exact descriptions printed b
 | `status` | The setup doctor: health-checks the whole setup - environment and config sanity, repos, whether your mirror is up to date with upstream, GPG keys, metadata, an integrity audit of config + cache, and online reachability - and says what to do next. |
 | `add-repo PRIORITY NAME URL [flags]` | Add a binary repository to the `repos` file. URL must be `http://` or `https://` and unique. Flags (separate words, no quotes): `official`, `immutable` (keeps its packages out of clean-system), `subtree` (a Slackware distribution subtree - `extra/`, `patches/`, … - whose packages download from the parent/root URL), `verify=...`. See [[Repositories and Priority]]. |
 | `del-repo NAME` | Remove a binary repository (by name) from the `repos` file. |
+| `pri-repo PRIORITY NAME` | Change a repo's priority in the `repos` file. `NAME` must be an active repo (the closest match is suggested on a typo); `PRIORITY` must not already be used by another repo (priorities are kept distinct, and the clashing repo is named). Only that repo's priority is rewritten - its URL and flags stay untouched. See [[Repositories and Priority]]. |
 | `add-tag PRIORITY NAME TAG` | Add a build-tag priority line to the `repos` file (e.g. `add-tag 100 SBo _SBo`; no quotes). |
 | `del-tag TAG` | Remove a build-tag priority line (by its TAG) from the `repos` file. |
 
@@ -140,6 +141,7 @@ Commands:
   unfrozen           Remove one or more blacklist rules ("unfreeze"). Each argument must match an existing rule EXACTLY, as a literal string - special characters like `.*`, `*`, `-` or `/` are compared verbatim, never as a pattern. Run with no argument to list the current rules. Quote rules with spaces
   add-repo           Add a binary repository to the `repos` file: `add-repo PRIORITY NAME URL [official] [immutable] [subtree] [verify=...]`. URL must be http:// or https:// and unique. Separate words, no quotes (quote only a URL that contains shell-special characters). `immutable` keeps every package attributed to the repo out of clean-system. `subtree` marks a Slackware distribution subtree (extra/, patches/, ...) whose packages download from the parent (root) URL
   del-repo           Remove a binary repository (by name) from the `repos` file
+  pri-repo           Change a repo's priority in the `repos` file: `pri-repo PRIORITY NAME`. Refuses if NAME is not an active repo (suggesting the closest match), or if PRIORITY is already used by another repo (priorities must be distinct)
   add-tag            Add a build-tag priority line to the `repos` file: `add-tag PRIORITY NAME TAG` (e.g. `add-tag 100 SBo _SBo`; no quotes)
   del-tag            Remove a build-tag priority line (by its TAG) from the `repos` file
   vet-repo           Re-run the safety vetting on a repo on demand (fetches metadata only). Quarantines it if it fails, or clears a prior quarantine if it now passes

@@ -111,6 +111,7 @@ When a pattern matches more than one package, `install`/`upgrade`/`reinstall`/
 slacker add-repo  85 ktown https://slackware.nl/people/alien/ktown/current/x86_64
 slacker add-repo  90 extras mirror/extra subtree immutable
 slacker del-repo  ktown
+slacker pri-repo  95 extras          # retune an existing repo's priority
 slacker add-tag   100 SBo _SBo
 slacker del-tag   _SBo
 slacker list-repos          # priority, verify, flags, installed counts
@@ -118,3 +119,9 @@ slacker list-repos          # priority, verify, flags, installed counts
 
 `add-repo` validates the line and, on confirmation, fetches and **vets** the repo
 (see [[Security]]).
+
+`pri-repo PRIORITY NAME` changes the priority of a repo you already have. It
+checks that `NAME` is an active repo (suggesting the closest match on a typo) and
+refuses a `PRIORITY` another repo already holds, naming the clash so you can pick
+another value - priorities must stay distinct. Only that line's priority is
+rewritten; the URL and flags are left exactly as they were.
