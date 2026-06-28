@@ -105,6 +105,52 @@ package itself. For a strict match you could write `^vlc-[0-9]`.
 
 ---
 
+## Pins: take a package only from one repo
+
+The same `blacklist` file also stores **pins** — the positive opposite of a
+freeze. A freeze says *never take this package* (or *not from this repo*); a pin
+says *take this package **only** from this repo*, ignoring priority.
+
+Manage pins with two commands:
+
+```
+slacker pin alienbob:vlc     # vlc now comes only from alienbob, even if a
+                             # higher-priority repo offers a different build
+slacker unpin vlc            # back to normal priority-based resolution
+slacker unpin                # (no argument) list the current pins
+```
+
+A pin is written into the `blacklist` file with a `100%` marker, so you can also
+add or read it by hand:
+
+```
+@alienbob 100% vlc
+```
+
+How it behaves:
+
+- **Every** command honours it — `install`, `upgrade`, and `upgrade-all` all
+  source the package only from the pinned repo, regardless of priority. A plan
+  that includes a pinned package lists it under *"pinned (taken only from their
+  repo, ignoring priority)"*, the way frozen packages are surfaced.
+- Pins use an **exact package name**, never a pattern (`vlc`, not `vlc*`). To
+  freeze a *pattern*, use `frozen` instead.
+- A package has **at most one pin**. Pinning it to a different repo replaces the
+  old pin.
+- If the pinned repo does not currently offer the package, the package simply
+  stays as it is (it is never pulled from anywhere else) until that repo provides
+  it. `slacker status` flags a pin whose repo is **not active**, and `del-repo`
+  warns you if packages are pinned to the repo you are removing.
+- A **freeze always wins over a pin** on the same package: if `vlc` is both
+  frozen and pinned, the freeze takes effect and the pin does nothing until you
+  `unfrozen` it.
+
+Pin vs the scoped freeze from the worked example above: `@alienbob vlc` *freezes*
+alienbob's vlc (and lets other repos update it by priority); `@alienbob 100% vlc`
+*pins* vlc to alienbob (and lets no other repo provide it). They are opposites.
+
+---
+
 ## Blacklist vs repo quarantine
 
 These solve different problems:
