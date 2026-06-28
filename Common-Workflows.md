@@ -65,7 +65,7 @@ slacker search firefox            # exact name
 slacker info ffmpeg               # which repo wins, plus all candidates
 slacker install mozilla-firefox
 slacker install vlc mpv obs-studio        # several at once
-slacker install alienbob:vlc              # force a specific repo (pin)
+slacker install alienbob:vlc              # take this build from one repo, just this once
 slacker --dry-run install vlc             # preview only, change nothing
 ```
 
@@ -100,6 +100,13 @@ Two complementary tools:
    slacker frozen "@alienbob vlc-[0-9]"     # freeze alienbob's vlc only
    slacker frozen kde/                       # freeze the whole kde series
    ```
+3. **Pin (`pin`)** - the opposite of a freeze: take one package *only* from one
+   repo, ignoring priority, for every command (persistent, stored in `blacklist`):
+   ```sh
+   slacker pin alienbob:vlc                  # vlc now comes only from alienbob
+   slacker unpin vlc                         # back to normal; `unpin` lists pins
+   ```
+   Pins use an exact name (not a pattern); a freeze on the same package wins.
 
 See [[Repositories and Priority]] and [[Blacklist]].
 

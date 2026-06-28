@@ -34,8 +34,8 @@ The full reference for all **35 actions**, with the exact descriptions printed b
 | `file-search FILE` | Find which package ships a file (uses MANIFEST). |
 | `info PACKAGE` | Show details and per-repo candidates for a package. |
 | `list-repos` | List configured repositories with priority, verify policy and how many installed packages came from each. |
-| `status` | The setup **doctor** - checks the whole setup and says what to do next, and runs even when the config is broken (diagnosing that is its job). Verifies the environment (pkgtools and helper tools on `PATH`, config-file syntax), then mirror (and whether it is up to date with the upstream master, pointing you at `find-mirror` when it is stale), repos, priorities, verification, GPG keys (verified empirically against the keyring), metadata freshness, whether every repo targets the running system's release, blacklist, an **integrity audit** of slacker's own config + cache (root ownership, world-writable paths, stray symlinks), installed-package sources, pending `.new` configs, and - if online - reachability and pending updates. Ends with the exact commands to run next, in order. |
-| `find-mirror` | Find the fastest up-to-date mirror for your location: probes the official mirror list, times each one, drops stale mirrors (>48h behind the upstream master), ranks the rest by speed, and suggests one - **never** changing your config. Runs **before a mirror is configured**, so it is the natural first command on a fresh install. -current only. |
+| `status` | The setup **doctor** - checks the whole setup and says what to do next, and runs even when the config is broken (diagnosing that is its job). Verifies the environment (pkgtools and helper tools on `PATH`, config-file syntax), then mirror (and whether it is up to date with the upstream master, pointing you at `find-mirror` when it is stale), repos, priorities, verification, GPG keys (verified empirically against the keyring), metadata freshness, whether every repo targets the running system's release, blacklist (and pins, flagging any pinned to an inactive repo), an **integrity audit** of slacker's own config + cache (root ownership, world-writable paths, stray symlinks), installed-package sources, pending `.new` configs, and - if online - reachability and pending updates. Ends with the exact commands to run next, in order. |
+| `find-mirror` | Find the fastest up-to-date mirror for your location: probes the official mirror list, times each one, drops stale mirrors (>48h behind the upstream master), ranks the rest by speed, and prints the **3 fastest** - **never** changing your config. Runs **before a mirror is configured**, so it is the natural first command on a fresh install. Works on **-current and stable** (and on 32-bit). |
 
 ## Installing and removing
 
@@ -65,6 +65,8 @@ The full reference for all **35 actions**, with the exact descriptions printed b
 |---|---|
 | `frozen RULE...` | Add one or more blacklist rules ("freeze"). Each argument is one rule: a regex, a `series/`, or `@repo regex` (quote rules with spaces). See [[Blacklist]]. |
 | `unfrozen RULE...` | Remove one or more blacklist rules ("unfreeze") - the counterpart to `frozen`. Each argument must match an existing rule **exactly**, as a literal string (special characters like `.*`, `*`, `/` are never interpreted as a pattern). Run with no argument to list the current rules. See [[Blacklist]]. |
+| `pin REPO:PACKAGE` | Pin a package to ONE repo, ignoring priority (e.g. `pin alienbob:vlc`) - the positive counterpart to `frozen`. Every command (incl. `upgrade-all`) then sources that package only from that repo. Stored in the `blacklist` file as `@repo 100% package`; uses an **exact** name (not a pattern); a freeze on the same package always wins. See [[Blacklist]]. |
+| `unpin PACKAGE...` | Remove a pin - the counterpart to `pin`. The package returns to normal priority-based resolution. Run with no argument to list the current pins. See [[Blacklist]]. |
 
 ## Repositories and tags
 
@@ -132,13 +134,15 @@ Commands:
   check-updates      Check every configured repo for pending updates (exit 100 if any)
   show-changelog     Print a repo's cached ChangeLog. With no argument, the official (tracked) repo; name a repo to fetch and show that one instead
   history            Show a chronological log of package changes - installed, upgraded and removed, and when - newest first. Derived from the pkgtools admin directories, so it also reflects changes made outside slacker
-  find-mirror        Find the fastest up-to-date Slackware mirror for your location: probes the official mirror list over HTTP and ranks reachable, fresh mirrors by speed, then suggests one. Does not change your configuration. (-current only.)
+  find-mirror        Find the fastest up-to-date Slackware mirror for your location: probes the official mirror list over HTTP and ranks reachable, fresh mirrors by speed, then prints the 3 fastest. Works on -current and stable. Does not change your configuration
   generate-template  Snapshot installed packages into a template
   install-template   Install all packages listed in a template
   remove-template    Remove all packages listed in a template
   delete-template    Delete a template file (does not touch installed packages)
   frozen             Add one or more blacklist rules ("freeze"). Each argument is one rule: a regex, a `series/`, or `@repo regex` (quote rules with spaces)
   unfrozen           Remove one or more blacklist rules ("unfreeze"). Each argument must match an existing rule EXACTLY, as a literal string - special characters like `.*`, `*`, `-` or `/` are compared verbatim, never as a pattern. Run with no argument to list the current rules. Quote rules with spaces
+  pin                Pin a package to ONE repo, regardless of priority: `pin repo:package` (e.g. `pin alienbob:vlc`). From then on every command (incl. upgrade-all) sources that package only from that repo. Stored in the `blacklist` file as `@repo 100% package`. A freeze on the same package always wins
+  unpin              Remove a pin: `unpin package` (e.g. `unpin vlc`). The package returns to normal priority-based resolution. Run with no argument to list the current pins
   add-repo           Add a binary repository to the `repos` file: `add-repo PRIORITY NAME URL [official] [immutable] [subtree] [verify=...]`. URL must be http:// or https:// and unique. Separate words, no quotes (quote only a URL that contains shell-special characters). `immutable` keeps every package attributed to the repo out of clean-system. `subtree` marks a Slackware distribution subtree (extra/, patches/, ...) whose packages download from the parent (root) URL
   del-repo           Remove a binary repository (by name) from the `repos` file
   pri-repo           Change a repo's priority in the `repos` file: `pri-repo PRIORITY NAME`. Refuses if NAME is not an active repo (suggesting the closest match), or if PRIORITY is already used by another repo (priorities must be distinct)
