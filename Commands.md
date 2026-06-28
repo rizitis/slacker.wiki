@@ -63,9 +63,9 @@ The full reference for all **35 actions**, with the exact descriptions printed b
 
 | Command | What it does |
 |---|---|
-| `frozen RULE...` | Add one or more blacklist rules ("freeze"). Each argument is one rule: a regex, a `series/`, or `@repo regex` (quote rules with spaces). See [[Blacklist]]. |
+| `frozen RULE...` | Add one or more blacklist rules ("freeze"). Each argument is one rule: a regex, a `series/`, or `@repo regex` (quote rules with spaces). Run with no argument to list the current frozen rules. See [[Blacklist]]. |
 | `unfrozen RULE...` | Remove one or more blacklist rules ("unfreeze") - the counterpart to `frozen`. Each argument must match an existing rule **exactly**, as a literal string (special characters like `.*`, `*`, `/` are never interpreted as a pattern). Run with no argument to list the current rules. See [[Blacklist]]. |
-| `pin REPO:PACKAGE` | Pin a package to ONE repo, ignoring priority (e.g. `pin alienbob:vlc`) - the positive counterpart to `frozen`. Every command (incl. `upgrade-all`) then sources that package only from that repo. Stored in the `blacklist` file as `@repo 100% package`; uses an **exact** name (not a pattern); a freeze on the same package always wins. See [[Blacklist]]. |
+| `pin REPO:PACKAGE` | Pin a package to ONE repo, ignoring priority (e.g. `pin alienbob:vlc`) - the positive counterpart to `frozen`. Every command (incl. `upgrade-all`) then sources that package only from that repo. Stored in the `blacklist` file as `@repo 100% package`; uses an **exact** name (not a pattern); a freeze on the same package always wins. Run with no argument to list the current pins. See [[Blacklist]]. |
 | `unpin PACKAGE...` | Remove a pin - the counterpart to `pin`. The package returns to normal priority-based resolution. Run with no argument to list the current pins. See [[Blacklist]]. |
 
 ## Repositories and tags
@@ -139,9 +139,9 @@ Commands:
   install-template   Install all packages listed in a template
   remove-template    Remove all packages listed in a template
   delete-template    Delete a template file (does not touch installed packages)
-  frozen             Add one or more blacklist rules ("freeze"). Each argument is one rule: a regex, a `series/`, or `@repo regex` (quote rules with spaces)
+  frozen             Add one or more blacklist rules ("freeze"). Each argument is one rule: a regex, a `series/`, or `@repo regex` (quote rules with spaces). Run with no argument to list the current frozen rules
   unfrozen           Remove one or more blacklist rules ("unfreeze"). Each argument must match an existing rule EXACTLY, as a literal string - special characters like `.*`, `*`, `-` or `/` are compared verbatim, never as a pattern. Run with no argument to list the current rules. Quote rules with spaces
-  pin                Pin a package to ONE repo, regardless of priority: `pin repo:package` (e.g. `pin alienbob:vlc`). From then on every command (incl. upgrade-all) sources that package only from that repo. Stored in the `blacklist` file as `@repo 100% package`. A freeze on the same package always wins
+  pin                Pin a package to ONE repo, regardless of priority: `pin repo:package` (e.g. `pin alienbob:vlc`). From then on every command (incl. upgrade-all) sources that package only from that repo. Stored in the `blacklist` file as `@repo 100% package`. A freeze on the same package always wins. Run with no argument to list the current pins
   unpin              Remove a pin: `unpin package` (e.g. `unpin vlc`). The package returns to normal priority-based resolution. Run with no argument to list the current pins
   add-repo           Add a binary repository to the `repos` file: `add-repo PRIORITY NAME URL [official] [immutable] [subtree] [verify=...]`. URL must be http:// or https:// and unique. Separate words, no quotes (quote only a URL that contains shell-special characters). `immutable` keeps every package attributed to the repo out of clean-system. `subtree` marks a Slackware distribution subtree (extra/, patches/, ...) whose packages download from the parent (root) URL
   del-repo           Remove a binary repository (by name) from the `repos` file
