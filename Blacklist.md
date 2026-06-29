@@ -6,9 +6,9 @@ comments), or are added and removed for you by the `frozen` and `unfrozen`
 commands.
 
 > The blacklist is **different** from command-line PATTERN matching. PATTERNs are
-> substring + series + exact; **blacklist rules are unanchored regular
+> substring + series + exact; **blacklist rules are globs or unanchored regular
 > expressions** (plus `series/` and `@repo` scoping) matched against the full
-> package id `name-version-arch-build`, exactly like `slackpkg`.
+> package id `name-version-arch-build`, like `slackpkg`.
 
 ---
 
@@ -18,10 +18,18 @@ commands.
 [@repo] PATTERN
 ```
 
-- **`PATTERN`** is a Slackware **series** when it ends in `/` (e.g. `kde/`),
-  otherwise an **unanchored regex** matched against the full id. So `xf86-.*-202.*`
-  catches a 202x build, and a bare `vlc` matches **any** id containing `vlc`.
-  Anchor with `^...$` for an exact match.
+- **`PATTERN`** is a Slackware **series** when it ends in `/` (e.g. `kde/`).
+  Otherwise it is a **glob** *or* an **unanchored regex** matched against the full
+  id — slacker decides by what you wrote:
+  - **No regex syntax → glob.** `*` matches any run of characters, `?` matches
+    one, and every other character (including a literal `.`, as in
+    `webkit2gtk6.0` or `python3.11`) is taken verbatim. So `vlc-*`,
+    `webkit2gtk6.0*`, `*-l10n-*` all work the way you'd expect.
+  - **Regex syntax → regex.** A pattern containing a `[ ] ( ) { } | ^ $ \`
+    character, or the `.*` / `.+` "any characters" idiom, is taken as a regex
+    verbatim. So `xf86-.*-202.*` catches a 202x build, `^vlc-[0-9]` anchors to
+    the `vlc` package, and a bare `vlc` matches **any** id containing `vlc`.
+    Anchor with `^...$` for an exact match.
 - The optional **`@repo`** prefix scopes the rule to one repository: for an
   available package, its candidate repo; for an installed one, its source.
 
@@ -41,7 +49,9 @@ The blacklist is honoured by **every mutating command** (including `reinstall`).
 `frozen` validates rules and appends them to the blacklist for you.
 
 ```sh
-slacker frozen "@alienbob vlc-[0-9]"     # freeze only alienbob's vlc
+slacker frozen "@alienbob vlc-[0-9]"     # freeze only alienbob's vlc (regex)
+slacker frozen "vlc-*"                     # a glob: anything starting "vlc-"
+slacker frozen "webkit2gtk6.0*"           # a glob; the dot is literal
 slacker frozen kde/                       # freeze the whole kde series
 slacker frozen "xf86-.*-202.*"            # a regex rule
 slacker frozen "@conraid ^ffmpeg-"        # exact-ish, scoped to conraid
@@ -98,10 +108,13 @@ Say you keep `vlc` from `alienbob` and never want it replaced or removed:
 slacker frozen "@alienbob vlc-[0-9]"
 ```
 
-Why `vlc-[0-9]` and not just `vlc`? The rule is an **unanchored regex** over the
+Why `vlc-[0-9]` and not just `vlc`? The rule is matched **unanchored** over the
 full id. `vlc` alone would also match `vlc-plugin-foo` or anything containing the
 letters; `vlc-[0-9]` anchors to the version boundary so it matches the `vlc`
-package itself. For a strict match you could write `^vlc-[0-9]`.
+package itself. For a strict match you could write `^vlc-[0-9]`. (The glob
+`vlc-*` is also accepted — it compiles to `vlc-.*` and freezes the whole `vlc-`
+family, plugins included; use the `^vlc-[0-9]` regex when you want *only* the
+`vlc` package.)
 
 ---
 
@@ -133,8 +146,9 @@ How it behaves:
   source the package only from the pinned repo, regardless of priority. A plan
   that includes a pinned package lists it under *"pinned (taken only from their
   repo, ignoring priority)"*, the way frozen packages are surfaced.
-- Pins use an **exact package name**, never a pattern (`vlc`, not `vlc*`). To
-  freeze a *pattern*, use `frozen` instead.
+- Pins use an **exact package name**, never a pattern (`vlc`, not `vlc*`). A
+  literal dot is fine — `python3.11` and `webkit2gtk6.0` are valid pin names. To
+  freeze a *pattern*, use `frozen` instead (it accepts globs and regexes).
 - A package has **at most one pin**. Pinning it to a different repo replaces the
   old pin.
 - If the pinned repo does not currently offer the package, the package simply

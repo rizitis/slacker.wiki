@@ -128,6 +128,19 @@ changed, you'll need to clear that repo's pin under `STATE_DIR`
 Mark those repos `immutable` in `repos`. Their installed packages are then kept
 without blacklisting each one. See [[Common Workflows]].
 
+### `install *` / `remove *` / `history *` doesn't do what I expect.
+
+slacker has **no `*` wildcard** for selecting packages. A whole repository is
+`@repo` (e.g. `install @gnome`); a single package is its exact name; a substring
+matches a family. An unquoted `*` is expanded by your **shell** into the
+filenames of the current directory *before* slacker runs — slacker never sees the
+`*` and never reads your directory. When that produces a flood of non-package
+arguments, slacker recognises it and **refuses the command without changing
+anything** (a `remove *` will not delete real packages that happen to share a
+substring with a filename). Quote a literal pattern, or use `@repo`. Note that
+the **blacklist** is different: `frozen` does accept glob and regex patterns —
+see [[Blacklist]].
+
 ### Can I run queries as a normal user?
 
 Yes. `search`, `info`, `file-search`, `check-updates`, `show-changelog`,
