@@ -12,7 +12,7 @@ slacker is in **beta / work-in-progress**. It is usable and tested, but evolving
 | **Slackware-current (32-bit, i586/i686)** | builds and runs - **for testers** (new in 0.9.0, live-validated) |
 | Slackware 15.0 (any arch) | **not** built for it, and never will be |
 
-> The current release is **0.9.0**. Track releases at
+> Current releases at
 > <https://forge.slackware.nl/rizitis/slacker/releases>.
 
 ---
