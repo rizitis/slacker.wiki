@@ -23,8 +23,9 @@ slacker is in **beta / work-in-progress**. It is usable and tested, but evolving
 - The strict priority model - no silent migration, no downgrade. See
   [[Repositories and Priority]].
 - `mirror/<subpath>` URLs and the `subtree` flag for `extra`/`testing`/`patches`.
-- `.dep` dependency resolution (same-repo, recursive), with a `PACKAGE REQUIRED:`
-  fallback for repos that ship no `.dep`. See [[Dependencies]].
+- Honours **repo-declared** dependencies when a repo provides them - a package's
+  `.dep`, or the `PACKAGE REQUIRED:` field - same-repo, recursive, never guessed,
+  and off-switchable. See [[Dependencies]].
 - GPG verification, **trust-on-first-use key pinning**, and the **quarantine**
   model. See [[Security]].
 - The **`history`** command - a package-change timeline from the pkgtools admin

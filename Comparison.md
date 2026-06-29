@@ -52,13 +52,6 @@ entirely; slacker only *honours* them when a repo provides them (below).
 - **A strict priority guarantee.** A distinct, high priority *locks* a repo's
   packages - nothing lower can replace or "upgrade" them, only an explicit
   `repo:name` pin. See [[Repositories and Priority]].
-- **It honours `.dep` files when a repo ships them.** slacker neither defines nor
-  requires the `.dep` convention, and never *guesses* - but where a repo places a
-  package's `.dep` file beside it, slacker reads it and pulls in the missing deps
-  from the *same* repo, recursively. Where a repo ships no `.dep` but lists its
-  dependencies in `PACKAGES.TXT` (the `PACKAGE REQUIRED:` field, as slapt-get /
-  SlackBuilds repos do), slacker falls back to those. Neither `slackpkg` nor
-  `slackpkg+` does even this; they ignore `.dep` files. See [[Dependencies]].
 - **`mirror/<subpath>`** URLs and a `subtree` flag so `extra`/`testing`/`patches`
   track whichever mirror you picked, correctly.
 - **Mirror health.** `status` warns when your chosen mirror has fallen behind the
@@ -79,6 +72,14 @@ entirely; slacker only *honours* them when a repo provides them (below).
   deliberately steps outside the priority model. A complementary **release-match
   guard** stops normal installs from mixing a different release's packages into
   the system. See [[Distribution Upgrade]] and [[Security]].
+- **It respects a repo's own dependency data, when the repo provides it.** This
+  is the *repository's* responsibility - not slacker's, and not Slackware's,
+  whose official trees ship none (so official packages get no auto-deps). Where a
+  third-party repo chooses to declare them - a package's `.dep` beside it, or a
+  `PACKAGE REQUIRED:` line in `PACKAGES.TXT` - slacker honours that, recursively,
+  from the *same* repo. It never *defines, requires, or guesses* dependencies,
+  and you can switch it off (`RESOLVE_DEPS=off` / `--no-deps`). See
+  [[Dependencies]].
 - **Honest verification labels** - it tells you exactly which checks passed
   (`verified: gpg (signer) + md5`).
 

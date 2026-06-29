@@ -1,12 +1,14 @@
 # Dependencies
 
-slacker resolves dependencies the **Slackware way**: there is **no dependency
-guessing** for official repos and packages. It pulls in dependencies from a
-package's own `.dep` file when a repository provides one, and **falls back to the
-`PACKAGE REQUIRED:` field in `PACKAGES.TXT`** for repositories that publish their
-dependencies there instead (slapt-get / SlackBuilds-style repos) and ship no
-`.dep`. Vanilla Slackware trees carry neither, so they get no auto-dependencies,
-which is correct.
+Dependency resolution in Slackware is the **repository's** responsibility, not the
+package manager's - and the official trees deliberately carry none. slacker
+follows that: it never *guesses*, and for official packages it auto-resolves
+nothing. When a **third-party** repository chooses to declare dependencies,
+slacker honours that declaration - from a package's own `.dep` file, or, when a
+repo publishes them in `PACKAGES.TXT` instead (the **`PACKAGE REQUIRED:`** field,
+as slapt-get / SlackBuilds-style repos do), from there. Vanilla Slackware trees
+carry neither, so they get no auto-dependencies, which is correct. The whole
+mechanism is yours to switch off (`RESOLVE_DEPS=off`, or `--no-deps` per run).
 
 If a package has a `.dep` file next to it in the repository (one dependency
 package name per line), slacker reads it and pulls in the missing dependencies
