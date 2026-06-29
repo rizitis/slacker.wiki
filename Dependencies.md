@@ -1,19 +1,28 @@
 # Dependencies
 
 slacker resolves dependencies the **Slackware way**: there is **no dependency
-guessing** for official repos and packages. It pulls in dependencies only from a 3rd package's own `.dep` file when a
-repository provides one.
+guessing** for official repos and packages. It pulls in dependencies from a
+package's own `.dep` file when a repository provides one, and **falls back to the
+`PACKAGE REQUIRED:` field in `PACKAGES.TXT`** for repositories that publish their
+dependencies there instead (slapt-get / SlackBuilds-style repos) and ship no
+`.dep`. Vanilla Slackware trees carry neither, so they get no auto-dependencies,
+which is correct.
 
 If a package has a `.dep` file next to it in the repository (one dependency
 package name per line), slacker reads it and pulls in the missing dependencies
-**from the same repository**, recursively, before installing.
+**from the same repository**, recursively, before installing. When the `.dep` is
+absent, the comma-separated names from `PACKAGE REQUIRED:` are used instead (a
+trailing version constraint is dropped and the first of an `a|b` alternative is
+taken).
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#161b22','primaryBorderColor':'#1f6feb','primaryTextColor':'#e6edf3','lineColor':'#6e7781','fontFamily':'monospace'}}}%%
 flowchart TB
   S["install a package"]:::blue --> D{".dep file<br/>in the repo?"}
-  D -->|no| GO["install it"]:::green
+  D -->|"no .dep, but<br/>PACKAGE REQUIRED:"| R["use the names from<br/>PACKAGES.TXT"]:::green
+  D -->|"neither"| GO["install it"]:::green
   D -->|yes| L["for each listed dep"]:::grey
+  R --> L
   L --> C{"already installed?"}
   C -->|"no"| ADD["add to the plan<br/>(from the same repo)"]:::green
   C -->|"yes, same as repo build"| LEAVE["leave it alone"]:::grey

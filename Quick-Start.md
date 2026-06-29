@@ -25,6 +25,11 @@ active by default; two or more active lines is an error.
 https://slackware.uk/slackware/slackware64-current/
 ```
 
+> On **32-bit** -current, pick the `slackware-current` tree instead of
+> `slackware64-current` (the `slackware` directory, not `slackware64`); slacker
+> auto-detects the arch from `aaa_base` (i586/i686). `find-mirror` works on 32-bit
+> too.
+
 ## 2. Declare your repositories
 
 Open `/etc/slacker/repos`. The URL field is a literal URL, the keyword `mirror`
@@ -35,9 +40,12 @@ higher priority wins.
 ```
 # priority  name        url|mirror|mirror/<subpath>                          [flags]
 100         slackware   mirror                                                official
+200         patches     mirror/patches                                        subtree immutable
 90          extras      mirror/extra                                          subtree immutable
-80          conraid     https://slackers.it/repository/slackware64-current
-60          alienbob    https://slackware.nl/people/alien/sbrepos/current/x86_64
+85          testing     mirror/testing                                        subtree immutable
+# optional third-party - uncomment and retune; the URLs already match your arch/release:
+#80         conraid     https://slackers.it/repository/slackware64-current
+#60         alienbob    https://slackware.nl/people/alien/sbrepos/current/x86_64
 ```
 
 Optionally add **tag-priority** lines so source/local packages are never migrated

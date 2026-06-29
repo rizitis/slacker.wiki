@@ -16,7 +16,7 @@ excellent and slacker borrows their best ideas on purpose.
 | Mirror freshness check + fastest-mirror finder | no | no | **yes** (`find-mirror`; `status` warns if your mirror is stale) |
 | Multiple repositories | no | yes (via `slackpkg+`) | **yes, first-class** |
 | Repo precedence | n/a | priority list | **priority model with no silent migration or downgrade** |
-| `.dep` dependencies | no | no | **yes** when a repo ships them (same-repo, recursive) |
+| `.dep` dependencies | no | no | **yes** when a repo ships them (same-repo, recursive), with a `PACKAGE REQUIRED:` fallback |
 | GPG on metadata | yes | yes | **yes, fail-closed** |
 | Per-package signature at install | partial | partial | **yes** (`.txz.asc`) under `all` |
 | GPG key pinning (TOFU) | no | no | **yes** |
@@ -55,8 +55,10 @@ entirely; slacker only *honours* them when a repo provides them (below).
 - **It honours `.dep` files when a repo ships them.** slacker neither defines nor
   requires the `.dep` convention, and never *guesses* - but where a repo places a
   package's `.dep` file beside it, slacker reads it and pulls in the missing deps
-  from the *same* repo, recursively. Neither `slackpkg` nor `slackpkg+` does even
-  this; they ignore `.dep` files. See [[Dependencies]].
+  from the *same* repo, recursively. Where a repo ships no `.dep` but lists its
+  dependencies in `PACKAGES.TXT` (the `PACKAGE REQUIRED:` field, as slapt-get /
+  SlackBuilds repos do), slacker falls back to those. Neither `slackpkg` nor
+  `slackpkg+` does even this; they ignore `.dep` files. See [[Dependencies]].
 - **`mirror/<subpath>`** URLs and a `subtree` flag so `extra`/`testing`/`patches`
   track whichever mirror you picked, correctly.
 - **Mirror health.** `status` warns when your chosen mirror has fallen behind the
@@ -88,5 +90,5 @@ entirely; slacker only *honours* them when a repo provides them (below).
   declared `.dep` dependencies; it does not build from SlackBuilds. Pair it with
   SBo tooling for that (and protect those builds with a tag priority).
 - It does **not** guess dependencies. No `.dep`, no automatic deps - by design.
-- It is **beta / WIP**: built for Slackware64-current, for testers. See
-  [[Status and Roadmap]].
+- It is **beta / WIP**: built for Slackware -current (64-bit and, as of 0.9.0,
+  32-bit i586/i686), for testers. See [[Status and Roadmap]].

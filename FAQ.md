@@ -7,8 +7,8 @@ and [[Repositories and Priority]].
 
 ### Does slacker work on Slackware 15.0?
 
-No - and it never will. slacker targets **Slackware64-current**. 32-bit -current
-support is coming. See [[Status and Roadmap]].
+No - and it never will. slacker targets **Slackware -current**: 64-bit (x86_64)
+and, as of 0.9.0, 32-bit (i586/i686). See [[Status and Roadmap]].
 
 ### Can slacker upgrade my system to a new Slackware release?
 
@@ -120,8 +120,8 @@ positive, `slacker trust-repo NAME` lifts it (at your responsibility). See
 
 slacker pins each repo's GPG fingerprint on first import (trust on first use). A
 later key with a different fingerprint is refused. If the key legitimately
-changed, you'll need to clear the pin for that repo under `CACHE_DIR` and
-re-import. See [[Security]].
+changed, you'll need to clear that repo's pin under `STATE_DIR`
+(`/var/lib/slacker/gpg/<repo>.fpr`) and re-import. See [[Security]].
 
 ### How do I keep `extra`/`testing`/`patches` packages from being removed by `clean-system`?
 

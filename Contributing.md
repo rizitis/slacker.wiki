@@ -60,7 +60,7 @@ and the high-level structure in **`structure.md`**.
 
 ```sh
 cargo build --release
-cargo test            # 159 unit tests, no root and no network needed
+cargo test            # 166 unit tests, no root and no network needed
 ```
 
 The build is **warning-clean** - keep it that way. Tests use in-memory/temp

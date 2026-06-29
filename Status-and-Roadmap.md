@@ -8,11 +8,11 @@ slacker is in **beta / work-in-progress**. It is usable and tested, but evolving
 
 | Target | Status |
 |---|---|
-| **Slackware64-current** | builds and runs - **for testers** |
-| Slackware 15.0 (64-bit) | **not** built for it, and never will be |
-| Slackware-current (32-bit) | not ready yet - **coming soon** |
+| **Slackware-current (64-bit, x86_64)** | builds and runs - **for testers** |
+| **Slackware-current (32-bit, i586/i686)** | builds and runs - **for testers** (new in 0.9.0, live-validated) |
+| Slackware 15.0 (any arch) | **not** built for it, and never will be |
 
-> The current release is **0.8.0**. Track releases at
+> The current release is **0.9.0**. Track releases at
 > <https://forge.slackware.nl/rizitis/slacker/releases>.
 
 ---
@@ -23,7 +23,8 @@ slacker is in **beta / work-in-progress**. It is usable and tested, but evolving
 - The strict priority model - no silent migration, no downgrade. See
   [[Repositories and Priority]].
 - `mirror/<subpath>` URLs and the `subtree` flag for `extra`/`testing`/`patches`.
-- `.dep` dependency resolution (same-repo, recursive). See [[Dependencies]].
+- `.dep` dependency resolution (same-repo, recursive), with a `PACKAGE REQUIRED:`
+  fallback for repos that ship no `.dep`. See [[Dependencies]].
 - GPG verification, **trust-on-first-use key pinning**, and the **quarantine**
   model. See [[Security]].
 - The **`history`** command - a package-change timeline from the pkgtools admin
@@ -56,7 +57,6 @@ slacker is in **beta / work-in-progress**. It is usable and tested, but evolving
 
 These are explored or planned, not promised:
 
-- 32-bit Slackware-current support.
 - Richer "why was this kept?" output in upgrade/clean plans (showing the
   protecting source + priority inline).
 - Tabular output for the few commands that still use single-line output.

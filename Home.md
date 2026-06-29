@@ -32,9 +32,9 @@ flowchart LR
 ```
 
 > **Status: beta / work in progress.** slacker builds and runs on
-> **Slackware64-current** and is offered for testers. It is *not* built for
-> Slackware 15.0 and never will be; 32-bit -current support is coming. See
-> [[Status and Roadmap]].
+> **Slackware -current** - 64-bit (x86_64) and, as of 0.9.0, 32-bit (i586/i686) -
+> and is offered for testers. It is *not* built for Slackware 15.0 and never will
+> be. See [[Status and Roadmap]].
 
 ---
 

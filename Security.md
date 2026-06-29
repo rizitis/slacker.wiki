@@ -138,14 +138,16 @@ it prints (see [[Commands]] for the full report):
 ### The integrity audit - guarding the trust state itself
 
 The pinned fingerprints and the `trusted`/`quarantine` markers are **files under
-`CACHE_DIR`**. Anyone who could rewrite them would defeat key pinning and the
-quarantine model *before a single signature was checked*. So `status` audits
-slacker's **own** config + cache, not just the repos:
+`STATE_DIR`** (default `/var/lib/slacker`), kept separate from the disposable
+`CACHE_DIR` so that clearing the cache can never destroy the trust anchors.
+Anyone who could rewrite them would defeat key pinning and the quarantine model
+*before a single signature was checked*. So `status` audits slacker's **own**
+config + cache + state, not just the repos:
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#161b22','primaryBorderColor':'#1f6feb','primaryTextColor':'#e6edf3','lineColor':'#6e7781','fontFamily':'monospace'}}}%%
 flowchart TB
-  C["CACHE_DIR holds the trust state:<br/>pinned fingerprints + trusted/quarantine markers"]:::blue --> T{"tampered?<br/>world-writable / stray symlink"}
+  C["STATE_DIR holds the trust state:<br/>pinned fingerprints + trusted/quarantine markers"]:::blue --> T{"tampered?<br/>world-writable / stray symlink"}
   T -->|"yes, undetected"| BAD["pinning &amp; quarantine defeated<br/>before any check runs"]:::grey
   T -->|"status audit"| DET["lstat walk, never follows a link -<br/>flagged with the exact chown/chmod fix"]:::green
   classDef grey fill:#0d1117,stroke:#6e7781,color:#8b949e;
@@ -155,9 +157,9 @@ flowchart TB
 
 ```text
 ✗ Symlinks    1 unexpected symlink(s) - slacker plants none here; investigate
-              before trusting the cache: /var/cache/slacker/gpg/slackware.fpr -> /tmp/x.fpr
-✗ Writable    1 world-writable path(s) - anyone can tamper (e.g. /var/cache/slacker/gpg);
-              fix: sudo chmod -R go-w /etc/slacker /var/cache/slacker
+              before trusting the state: /var/lib/slacker/gpg/slackware.fpr -> /tmp/x.fpr
+✗ Writable    1 world-writable path(s) - anyone can tamper (e.g. /var/lib/slacker/gpg);
+              fix: sudo chmod -R go-w /etc/slacker /var/cache/slacker /var/lib/slacker
 ```
 
 It flags **world-writable**, **group-writable**, and **not-root-owned** paths, and

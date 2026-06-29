@@ -48,8 +48,9 @@ auto-detected), decides its owning priority.
 ```
 # priority  name        url|mirror|mirror/<subpath>                          [flags]
 100         slackware   mirror                                                official
-91          testing     mirror/testing                                        subtree immutable
+200         patches     mirror/patches                                        subtree immutable
 90          extras      mirror/extra                                          subtree immutable
+85          testing     mirror/testing                                        subtree immutable
 80          conraid     https://slackers.it/repository/slackware64-current    immutable
 60          alienbob    https://slackware.nl/people/alien/sbrepos/current/x86_64
 # tag-priority lines (may share a priority):
