@@ -1,3 +1,5 @@
+**English** · [Ελληνικά](https://forge.slackware.nl/rizitis/slacker/wiki/Home.el)
+
 ![slacker](https://forge.slackware.nl/rizitis/slacker/wiki/raw/slacker-banner.svg)
 
 [![slackpkg + slackpkg+](https://img.shields.io/badge/slackpkg%20%2B%20slackpkg%2B-in%20one-1f6feb?style=flat-square)](https://forge.slackware.nl/rizitis/slacker)

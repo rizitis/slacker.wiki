@@ -1,3 +1,5 @@
+**English** · [Ελληνικά](https://forge.slackware.nl/rizitis/slacker/wiki/The-Emblem.el)
+
 # The Emblem
 
 *one thread, no dead ends*
