@@ -1,4 +1,4 @@
-[EN](https://forge.slackware.nl/rizitis/slacker/wiki/Home) · **EL** · [FR](https://forge.slackware.nl/rizitis/slacker/wiki/Home.fr) · [ES](https://forge.slackware.nl/rizitis/slacker/wiki/Home.es)
+[EN](https://forge.slackware.nl/rizitis/slacker/wiki/Home) · **EL** · [FR](https://forge.slackware.nl/rizitis/slacker/wiki/Home.fr) · [ES](https://forge.slackware.nl/rizitis/slacker/wiki/Home.es) · [IT](https://forge.slackware.nl/rizitis/slacker/wiki/Home.it)
 
 ![slacker](https://forge.slackware.nl/rizitis/slacker/wiki/raw/slacker-banner.svg)
 
