@@ -1,4 +1,4 @@
-[EN](https://forge.slackware.nl/rizitis/slacker/wiki/Quick-Start) · **EL** · [FR](https://forge.slackware.nl/rizitis/slacker/wiki/Quick-Start.fr)
+[EN](https://forge.slackware.nl/rizitis/slacker/wiki/Quick-Start) · **EL** · [FR](https://forge.slackware.nl/rizitis/slacker/wiki/Quick-Start.fr) · [ES](https://forge.slackware.nl/rizitis/slacker/wiki/Quick-Start.es)
 
 # Γρήγορη εκκίνηση
 

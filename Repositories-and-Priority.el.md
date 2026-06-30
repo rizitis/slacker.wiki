@@ -1,4 +1,4 @@
-[EN](https://forge.slackware.nl/rizitis/slacker/wiki/Repositories-and-Priority) · **EL** · [FR](https://forge.slackware.nl/rizitis/slacker/wiki/Repositories-and-Priority.fr)
+[EN](https://forge.slackware.nl/rizitis/slacker/wiki/Repositories-and-Priority) · **EL** · [FR](https://forge.slackware.nl/rizitis/slacker/wiki/Repositories-and-Priority.fr) · [ES](https://forge.slackware.nl/rizitis/slacker/wiki/Repositories-and-Priority.es)
 
 # Repositories και προτεραιότητα
 

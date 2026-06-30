@@ -1,4 +1,4 @@
-[EN](https://forge.slackware.nl/rizitis/slacker/wiki/Installation) · **EL** · [FR](https://forge.slackware.nl/rizitis/slacker/wiki/Installation.fr)
+[EN](https://forge.slackware.nl/rizitis/slacker/wiki/Installation) · **EL** · [FR](https://forge.slackware.nl/rizitis/slacker/wiki/Installation.fr) · [ES](https://forge.slackware.nl/rizitis/slacker/wiki/Installation.es)
 
 # Εγκατάσταση
 

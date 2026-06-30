@@ -1,4 +1,4 @@
-[EN](https://forge.slackware.nl/rizitis/slacker/wiki/FAQ) · **EL** · [FR](https://forge.slackware.nl/rizitis/slacker/wiki/FAQ.fr)
+[EN](https://forge.slackware.nl/rizitis/slacker/wiki/FAQ) · **EL** · [FR](https://forge.slackware.nl/rizitis/slacker/wiki/FAQ.fr) · [ES](https://forge.slackware.nl/rizitis/slacker/wiki/FAQ.es)
 
 # Συχνές ερωτήσεις (FAQ)
 
