@@ -2,7 +2,7 @@
 
 *one thread, no dead ends*
 
-![slacker logo](https://forge.slackware.nl/rizitis/slacker/wiki/raw/slacker-logo.png)
+![slacker logo](https://forge.slackware.nl/rizitis/slacker/wiki/raw/slacker-logo.svg)
 
 slacker's mark is a **Cretan labyrinth** with a **labrys** — the Minoan double
 axe — at its heart. The image is old, and it was chosen on purpose.
