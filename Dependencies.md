@@ -1,5 +1,7 @@
 # Dependencies
 
+> «slacker - one path through the dependency labyrinth. No dead ends.»
+
 Dependency resolution in Slackware is the **repository's** responsibility, not the
 package manager's - and the official trees deliberately carry none. slacker
 follows that: it never *guesses*, and for official packages it auto-resolves
