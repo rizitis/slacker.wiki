@@ -1,3 +1,5 @@
+**EN** · [EL](https://forge.slackware.nl/rizitis/slacker/wiki/FAQ.el) · [FR](https://forge.slackware.nl/rizitis/slacker/wiki/FAQ.fr)
+
 # FAQ
 
 Common questions and troubleshooting. See also [[Configuration]], [[Security]],

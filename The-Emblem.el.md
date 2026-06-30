@@ -1,4 +1,4 @@
-[English](https://forge.slackware.nl/rizitis/slacker/wiki/The-Emblem) · **Ελληνικά**
+[EN](https://forge.slackware.nl/rizitis/slacker/wiki/The-Emblem) · **EL** · [FR](https://forge.slackware.nl/rizitis/slacker/wiki/The-Emblem.fr)
 
 # Το Έμβλημα
 

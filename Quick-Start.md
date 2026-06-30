@@ -1,3 +1,5 @@
+**EN** · [EL](https://forge.slackware.nl/rizitis/slacker/wiki/Quick-Start.el) · [FR](https://forge.slackware.nl/rizitis/slacker/wiki/Quick-Start.fr)
+
 # Quick Start
 
 This is the whole first-time setup. Configuration lives in `/etc/slacker/`

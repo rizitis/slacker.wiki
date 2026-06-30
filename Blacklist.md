@@ -1,3 +1,5 @@
+**EN** · [EL](https://forge.slackware.nl/rizitis/slacker/wiki/Blacklist.el) · [FR](https://forge.slackware.nl/rizitis/slacker/wiki/Blacklist.fr)
+
 # Blacklist
 
 The blacklist freezes packages you do not want touched, and hides ones you do not

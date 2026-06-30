@@ -1,3 +1,5 @@
+**EN** · [EL](https://forge.slackware.nl/rizitis/slacker/wiki/Repositories-and-Priority.el) · [FR](https://forge.slackware.nl/rizitis/slacker/wiki/Repositories-and-Priority.fr)
+
 # Repositories and Priority
 
 This is slacker's defining idea, and the thing that sets it apart from a plain

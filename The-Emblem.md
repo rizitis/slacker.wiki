@@ -1,4 +1,4 @@
-**English** · [Ελληνικά](https://forge.slackware.nl/rizitis/slacker/wiki/The-Emblem.el)
+**EN** · [EL](https://forge.slackware.nl/rizitis/slacker/wiki/The-Emblem.el) · [FR](https://forge.slackware.nl/rizitis/slacker/wiki/The-Emblem.fr)
 
 # The Emblem
 

@@ -1,4 +1,4 @@
-[English](https://forge.slackware.nl/rizitis/slacker/wiki/Home) · **Ελληνικά**
+[EN](https://forge.slackware.nl/rizitis/slacker/wiki/Home) · **EL** · [FR](https://forge.slackware.nl/rizitis/slacker/wiki/Home.fr)
 
 ![slacker](https://forge.slackware.nl/rizitis/slacker/wiki/raw/slacker-banner.svg)
 
@@ -79,18 +79,17 @@ slacker upgrade-all
 
 ## Τεκμηρίωση
 
-Στα ελληνικά (πιλότος):
+Στα ελληνικά: [Γρήγορη εκκίνηση](https://forge.slackware.nl/rizitis/slacker/wiki/Quick-Start.el)
+· [Εγκατάσταση](https://forge.slackware.nl/rizitis/slacker/wiki/Installation.el)
+· [Repositories και προτεραιότητα](https://forge.slackware.nl/rizitis/slacker/wiki/Repositories-and-Priority.el)
+· [Blacklist](https://forge.slackware.nl/rizitis/slacker/wiki/Blacklist.el)
+· [FAQ](https://forge.slackware.nl/rizitis/slacker/wiki/FAQ.el)
+· [Το Έμβλημα](https://forge.slackware.nl/rizitis/slacker/wiki/The-Emblem.el)
 
-| | |
-|---|---|
-| [Το Έμβλημα](https://forge.slackware.nl/rizitis/slacker/wiki/The-Emblem.el) | το logo του λαβυρίνθου και από πού προέρχεται |
-
-Οι υπόλοιπες σελίδες προς το παρόν στα **αγγλικά**: [[Installation]] ·
-[[Quick Start]] · [[Configuration]] · [[Repositories and Priority]] ·
-[[Commands]] · [[Common Workflows]] · [[Distribution Upgrade]] ·
-[[Package History]] · [[Dependencies]] · [[Security]] · [[Blacklist]] ·
-[[Templates]] · [[Comparison]] · [[FAQ]] · [[Contributing]] ·
-[[Building and Releasing]] · [[Status and Roadmap]].
+Πλήρης τεκμηρίωση (στα αγγλικά): [[Commands]] · [[Configuration]] ·
+[[Common Workflows]] · [[Distribution Upgrade]] · [[Package History]] ·
+[[Dependencies]] · [[Security]] · [[Templates]] · [[Comparison]] ·
+[[Contributing]] · [[Building and Releasing]] · [[Status and Roadmap]].
 
 ---
 

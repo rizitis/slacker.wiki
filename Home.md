@@ -1,4 +1,4 @@
-**English** · [Ελληνικά](https://forge.slackware.nl/rizitis/slacker/wiki/Home.el)
+**EN** · [EL](https://forge.slackware.nl/rizitis/slacker/wiki/Home.el) · [FR](https://forge.slackware.nl/rizitis/slacker/wiki/Home.fr)
 
 ![slacker](https://forge.slackware.nl/rizitis/slacker/wiki/raw/slacker-banner.svg)
 
