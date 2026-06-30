@@ -26,12 +26,16 @@ slacker is in **beta / work-in-progress**. It is usable and tested, but evolving
 - Honours **repo-declared** dependencies when a repo provides them - a package's
   `.dep`, or the `PACKAGE REQUIRED:` field - same-repo, recursive, never guessed,
   and off-switchable. See [[Dependencies]].
+- **Repo-declared conflicts and suggests** - a third-party package's declared
+  `CONFLICTS` prompts before install (continue / remove the conflict first /
+  abort); a `SUGGESTS` line is shown verbatim and never acted on. See
+  [[Dependencies]].
 - GPG verification, **trust-on-first-use key pinning**, and the **quarantine**
   model. See [[Security]].
 - The **`history`** command - a package-change timeline from the pkgtools admin
   dirs, covering changes by any tool. See [[Package History]].
-- Blacklist with regex / `series/` / `@repo` scoping, add **and** remove
-  (`frozen` / `unfrozen`, exact-literal removal). See [[Blacklist]].
+- Blacklist with **glob or regex** / `series/` / `@repo` scoping, add **and**
+  remove (`frozen` / `unfrozen`, exact-literal removal). See [[Blacklist]].
 - **Parallel downloads** (`MAX_PARALLEL`, best-effort: a failed download is
   skipped, never aborting the batch; a failed GPG/checksum is never installed).
 - **`revert-pkg`** - roll an official package back to a previous -current version

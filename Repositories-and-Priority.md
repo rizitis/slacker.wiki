@@ -104,6 +104,13 @@ When a pattern matches more than one package, `install`/`upgrade`/`reinstall`/
 `remove` show a numbered list - Enter for all, numbers/ranges like `1 3 5` or
 `2-4`, `n` to cancel.
 
+> There is **no `*` wildcard** for command-line selection. An unquoted `*` is
+> expanded by your *shell* into the current directory's filenames before slacker
+> runs (slacker never sees the `*` and never reads your directory); if that
+> produces a flood of non-package arguments, slacker recognises it and refuses the
+> command, changing nothing. Quote a literal pattern, or use `@repo` for a whole
+> repository. (The [[Blacklist]] is the one place patterns *are* globs/regexes.)
+
 ---
 
 ## Managing repos from the CLI

@@ -106,6 +106,7 @@ Full walkthrough: [[Quick Start]].
 | [[Contributing]] | architecture and how to build/test |
 | [[Building and Releasing]] | freezing dependencies for a distro package |
 | [[Status and Roadmap]] | what works today, what is planned |
+| [[The Emblem]] | the labyrinth logo and where it comes from |
 
 ---
 

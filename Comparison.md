@@ -17,6 +17,7 @@ excellent and slacker borrows their best ideas on purpose.
 | Multiple repositories | no | yes (via `slackpkg+`) | **yes, first-class** |
 | Repo precedence | n/a | priority list | **priority model with no silent migration or downgrade** |
 | `.dep` dependencies | no | no | **yes** when a repo ships them (same-repo, recursive), with a `PACKAGE REQUIRED:` fallback |
+| Repo-declared conflicts / suggests | no | no | **yes** — a declared `CONFLICTS` prompts before install; a `SUGGESTS` line is shown, never acted on |
 | GPG on metadata | yes | yes | **yes, fail-closed** |
 | Per-package signature at install | partial | partial | **yes** (`.txz.asc`) under `all` |
 | GPG key pinning (TOFU) | no | no | **yes** |
@@ -24,7 +25,7 @@ excellent and slacker borrows their best ideas on purpose.
 | Package-change history | no | no | **yes** (`history`, even for changes by other tools) |
 | Roll back to a previous version | no | no | **yes** (`revert-pkg`, from the cumulative -current archive, GPG-verified) |
 | One-command distribution upgrade | manual procedure | manual procedure | **yes** (`upgrade-dist`: re-points repos, replaces every package, release-guard elsewhere) |
-| Blacklist | series + name + regex | series + name + regex | **regex + `series/` + `@repo` scoping**, frozen vs hidden |
+| Blacklist | series + name + regex | series + name + regex | **glob + regex + `series/` + `@repo` scoping**, frozen vs hidden |
 | Templates | yes | yes | yes (generate/install/remove/delete) |
 | `clean-system` baseline | official | official | **official + `immutable` repos** |
 | Config | plain text | plain text | plain text |

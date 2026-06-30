@@ -28,7 +28,7 @@ to run the real pkgtools.
 
 ---
 
-## The modules (18)
+## The modules (19)
 
 | Module | Owns |
 |---|---|
@@ -49,6 +49,7 @@ to run the real pkgtools.
 | `template.rs` | template generate/load/delete |
 | `newconfig.rs` | `.new` config handling |
 | `banner.rs` | the SLACKWARE block-art banner (TTY-gated, 256-colour, `NO_COLOR` aware) shown by `upgrade-dist`/`upgrade-all` |
+| `banner2.rs` | the generated Cretan-labyrinth masthead (TTY-gated, `NO_COLOR` aware) printed at the top of every command — see [[The Emblem]] |
 | `ui.rs` | minimal ANSI colouring (TTY + `NO_COLOR` aware), plan tables |
 
 A deeper, item-by-item source map ships in the repository as **`CODE_MAP.txt`**,
@@ -60,7 +61,7 @@ and the high-level structure in **`structure.md`**.
 
 ```sh
 cargo build --release
-cargo test            # 166 unit tests, no root and no network needed
+cargo test            # 170 unit tests, no root and no network needed
 ```
 
 The build is **warning-clean** - keep it that way. Tests use in-memory/temp

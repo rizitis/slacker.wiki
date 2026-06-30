@@ -97,7 +97,8 @@ Two complementary tools:
    ```
 2. **Blacklist (`frozen`)** - freeze a specific package or pattern outright:
    ```sh
-   slacker frozen "@alienbob vlc-[0-9]"     # freeze alienbob's vlc only
+   slacker frozen "@alienbob vlc-[0-9]"     # freeze alienbob's vlc only (regex)
+   slacker frozen "webkit2gtk6.0*"          # a glob (the dot is literal)
    slacker frozen kde/                       # freeze the whole kde series
    ```
 3. **Pin (`pin`)** - the opposite of a freeze: take one package *only* from one

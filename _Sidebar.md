@@ -23,6 +23,7 @@
 - [[Comparison]]
 - [[FAQ]]
 - [[Status and Roadmap]]
+- [[The Emblem]]
 
 **For contributors**
 - [[Contributing]]

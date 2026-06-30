@@ -72,6 +72,30 @@ Dependency resolution applies to every command that installs packages:
 
 ---
 
+## Declared conflicts and suggests
+
+A repository may declare two more optional fields for a package, alongside its
+dependencies. slacker surfaces both — and never acts on either silently.
+
+**Conflicts.** If a package you are installing declares a conflict with a package
+that is **currently installed**, slacker stops before the install, shows `X
+conflicts with the installed Y`, and offers a three-way choice: **continue**
+anyway, **remove** the conflicting installed package(s) first (a plain
+`removepkg`) and then continue, or **abort** — the default, so pressing Enter
+cancels. With `--yes` it prints the conflict as a warning and proceeds. The check
+is one-directional: only the installing package's declared conflicts are weighed,
+against what is installed; a package never conflicts with its own new version.
+
+**Suggests.** A `SUGGESTS` line is advisory free text from the repo maintainer.
+slacker prints it verbatim — *"the repo maintainers suggest (acting on it is up to
+you)"* — and does **nothing** else: it is never parsed, resolved, or installed. A
+hint for you, not an action for slacker.
+
+Both come from the repo's own metadata (the same place as `PACKAGE REQUIRED:`), so
+vanilla Slackware trees — which declare neither — show nothing here.
+
+---
+
 ## Notes
 
 - One small `.dep` request is made per package at install time. A `404` simply

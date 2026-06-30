@@ -9,7 +9,7 @@ already in place.
 ├── slacker.conf   KEY=value global settings
 ├── mirrors        catalogue of official mirrors - uncomment exactly ONE
 ├── repos          repo priorities/names + external repos + tag-priority lines
-├── blacklist      blacklist rules: [@repo] REGEX | [@repo] series/
+├── blacklist      blacklist rules: [@repo] GLOB|REGEX | [@repo] series/
 ├── distro-upgrade.conf   optional: DISTRO_UPGRADE_MIRROR for upgrade-dist
 └── templates/     generated and user-created templates
 ```
@@ -143,8 +143,10 @@ across all four. You normally never touch this - it is chosen at install time.
 ## blacklist
 
 One rule per line, `[@repo] PATTERN`. `PATTERN` is a Slackware series when it ends
-in `/`, otherwise an unanchored **regex** matched against the full package id
-`name-version-arch-build`. Full reference: [[Blacklist]].
+in `/`, otherwise a **glob** *or* an unanchored **regex** matched against the full
+package id `name-version-arch-build` (with no regex syntax it is a glob, so `*` is
+any run of characters and a literal `.` stays literal). Full reference:
+[[Blacklist]].
 
 ---
 
