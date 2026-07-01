@@ -178,6 +178,28 @@ permissions, **not** encrypted in place. Encryption at rest would only re-lock
 what root can already read; offline protection is the job of full-disk
 encryption (LUKS), not the package manager.
 
+### Transport - https only
+
+Credentials are sent over **https** only, so the login is never exposed on the
+wire. A repository whose URL is plaintext **http** does **not** receive them, and
+`add-repo` **refuses** to add a `credentials=` repo over http. This matches apt,
+which by default matches credentials to https only.
+
+The escape hatch is the per-repo **`insecure`** flag - an explicit,
+at-your-own-risk override (like `trust-repo` for a quarantine, or `verify=none`
+for verification):
+
+```text
+55  local  http://10.0.0.9/repo  credentials=lab  insecure
+```
+
+With `insecure`, credentials are sent over http for **that** repo (with a
+warning), and vetting no longer freezes it for its plaintext transport - the user
+opted into that risk. GPG/checksum verification still applies. Without `insecure`,
+a hand-written http `credentials=` line simply has its credentials withheld.
+Either state is surfaced by `status` (the **Credentials** row) and by
+`list-repos` (which shows the `(credentials=NAME)` and `(insecure)` flags).
+
 ---
 
 ## Confirm it all works: `status`
@@ -191,6 +213,7 @@ it prints (see [[Commands]] for the full report):
 |---|---|
 | **Verify** | every repo verifies packages, or it names the ones where `verify=none` has switched it off |
 | **Transport** | every repo uses `https`/`file`, or it names a plaintext-`http` repo a MITM could tamper with |
+| **Credentials** | flags any repo carrying `credentials=` over plaintext `http` - red when they are withheld (no `insecure`), yellow when `insecure` forces them onto the wire at your own risk |
 | **Repo release** | every repo targets the running system's Slackware release, or it names a repo built for a different one - a mismatch normal installs **refuse** (a signature proves *who* built a package, not *which release* it targets) |
 | **Repo trust** | which repos are **frozen** - *hard* (failed vetting, needs `trust-repo`) or *soft* (unreachable, auto-retried) - each with its reason |
 | **GPG keys** | the keyring is actually **exercised**: every repo's cached `CHECKSUMS.md5` signature is re-verified, reporting a **BAD signature** (tampering), `no imported key verifies`, or how many repos verify (`+N via md5`). Root only. |
