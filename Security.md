@@ -117,6 +117,69 @@ by `list-repos` and `status`.
 
 ---
 
+## Repository credentials
+
+Public Slackware mirrors need no login, and slacker fetches them anonymously.
+For a repository that **does** require one - a private Forgejo/Gitea repo, an
+authenticated mirror - slacker sends **HTTP Basic** credentials, modelled on
+zypper: the secret lives in a file you control, **never** in the `repos` file.
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#161b22','primaryBorderColor':'#1f6feb','primaryTextColor':'#e6edf3','lineColor':'#6e7781','fontFamily':'monospace'}}}%%
+flowchart LR
+  R["repo needs a login"]:::blue --> F{"credentials= NAME<br/>flag on the repo?"}
+  F -->|yes| N["credentials.d/NAME"]:::green
+  F -->|no| C{"longest matching prefix<br/>in credentials.cat?"}
+  C -->|match| CAT["that section's login"]:::green
+  C -->|none| A["anonymous"]:::grey
+  classDef grey fill:#0d1117,stroke:#6e7781,color:#8b949e;
+  classDef blue fill:#0d1117,stroke:#1f6feb,color:#e6edf3;
+  classDef green fill:#0d1117,stroke:#2ea043,color:#e6edf3;
+```
+
+Two ways to supply a login, both under `/etc/slacker`:
+
+- **Named set** - a file `credentials.d/NAME` holding one `username`/`password`
+  pair, referenced from a repo line with the `credentials=NAME` flag (zypper's
+  `?credentials=`). The flag carries only the *name*, never the secret:
+
+  ```text
+  80  myforge  https://forge.slackware.nl/rizitis/myrepo  credentials=forge
+  ```
+
+- **Global catalogue** - `credentials.cat` with one `[url-prefix]` section per
+  login; any repo whose URL begins with a prefix uses that section, no flag
+  needed.
+
+Lookup per repo: the `credentials=NAME` flag first, else the longest matching
+catalogue prefix, else anonymous.
+
+### Handling of the secret
+
+| Guarantee | How |
+|---|---|
+| Never in the repo list | the `repos` line holds only the *name* (or nothing - the catalogue matches by URL) |
+| Never in a URL | the `user:pass@host` form is **unsupported on purpose** - it leaks into logs and the process list |
+| Never logged or printed | on a failed fetch the URL is shown **without** credentials |
+| In transit only | sent solely as an `Authorization: Basic` header, to the matching repo |
+
+### Permissions - enforced, not hoped
+
+A credential file is honoured **only** when it is a regular file **owned by
+root** with **no group or other permission bits** (`chmod 600`, `chown
+root:root`). Anything looser is **refused with a warning** and the repo is
+fetched anonymously - a mis-permissioned secret never silently leaks, exactly as
+`ssh` refuses a world-readable private key. Keep the directory itself `0700` so
+the file *names* stay invisible to non-root users.
+
+This is the same model apt (`/etc/apt/auth.conf.d`) and zypper
+(`/etc/zypp/credentials.d`) use: plain files under `/etc`, protected by
+permissions, **not** encrypted in place. Encryption at rest would only re-lock
+what root can already read; offline protection is the job of full-disk
+encryption (LUKS), not the package manager.
+
+---
+
 ## Confirm it all works: `status`
 
 Verification, key pinning, and quarantine are only worth their *current state on
