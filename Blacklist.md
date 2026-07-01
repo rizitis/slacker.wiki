@@ -32,17 +32,39 @@ commands.
     verbatim. So `xf86-.*-202.*` catches a 202x build, `^vlc-[0-9]` anchors to
     the `vlc` package, and a bare `vlc` matches **any** id containing `vlc`.
     Anchor with `^...$` for an exact match.
-- The optional **`@repo`** prefix scopes the rule to one repository: for an
-  available package, its candidate repo; for an installed one, its source.
+- The optional **`@repo`** prefix scopes the rule to one repository — matched by
+  repo **name** *or* build **tag**: for an available package, its candidate repo;
+  for an installed one, its source. So `@testing xf86-.*` scopes to the `testing`
+  repo, while `@_SBo foo` scopes to packages carrying the `_SBo` build tag.
 
 ### Frozen vs hidden
 
 | The match is… | Effect |
 |---|---|
-| **installed** | **frozen** - never installed, upgraded, reinstalled, or removed, and never listed by `clean-system` |
+| **installed** | that candidate is **frozen** — treated as if its repo did not offer the package; the package itself is never listed by `clean-system` |
 | **not installed** | **hidden** from `install-new`, upgrades, and `check-updates`, but still shown by `search`/`info` marked `[blacklisted]` |
 
 The blacklist is honoured by **every mutating command** (including `reinstall`).
+
+#### Freeze is a fallback, not a pin
+
+A freeze does not simply pin the installed version. A frozen candidate is treated
+as if its repository did not offer the package at all, and resolution then
+proceeds normally by priority over the remaining (non-frozen) candidates. An
+installed package is **held** unchanged only when *every* candidate it would
+otherwise consider is frozen.
+
+- An unscoped `frozen xf86-.*` freezes that name in **every** repo → it is held
+  everywhere.
+- A scoped `@testing xf86-.*` freezes only the *testing* candidate → resolution
+  falls through to the next repo by priority (e.g. `slackware`), and that repo's
+  updates keep flowing.
+
+The fallback never drops below the priority of the source the package is currently
+installed from, so a freeze can never become a downgrade; if the only non-frozen
+candidate would rank lower than that, the package is held instead. A `pin`
+restricts the candidate set first and the freeze applies within it, so a package
+that is both pinned and frozen is held.
 
 ---
 
@@ -157,6 +179,12 @@ How it behaves:
   stays as it is (it is never pulled from anywhere else) until that repo provides
   it. `slacker status` flags a pin whose repo is **not active**, and `del-repo`
   warns you if packages are pinned to the repo you are removing.
+- In `clean-system`, a pin alone does **not** protect a package. But a foreign
+  package that is pinned *and* was actually installed from the repo it is pinned
+  to is offered in a separate step — **[R]emove all / [K]eep all / [P]rompt
+  each**, defaulting to Keep (a pin is an explicit choice). A pinned name whose
+  installed copy came from another source is ignored by that step and follows the
+  normal clean-system logic.
 - A **freeze always wins over a pin** on the same package: if `vlc` is both
   frozen and pinned, the freeze takes effect and the pin does nothing until you
   `unfrozen` it.
