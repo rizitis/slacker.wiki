@@ -7,7 +7,7 @@
 [![Slackware](https://img.shields.io/badge/Slackware-current-2ea043?style=flat-square)](https://www.slackware.com/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-6e7781?style=flat-square)](https://www.apache.org/licenses/LICENSE-2.0)
 [![status](https://img.shields.io/badge/status-beta%20%C2%B7%20WIP-0d1117?style=flat-square)](https://forge.slackware.nl/rizitis/slacker)
-[![release](https://img.shields.io/badge/release-beta.3-2ea043?style=flat-square)](https://forge.slackware.nl/rizitis/slacker/releases)
+[![release](https://img.shields.io/badge/release-beta.4-2ea043?style=flat-square)](https://forge.slackware.nl/rizitis/slacker/releases)
 
 # slacker
 
