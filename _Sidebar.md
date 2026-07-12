@@ -13,6 +13,7 @@
 - [[Repositories and Priority]]
 - [[Package History]]
 - [[Dependencies]]
+- [[Docker]]
 - [[Templates]]
 - [[Blacklist]]
 

@@ -100,6 +100,7 @@ Full walkthrough: [[Quick Start]].
 | [[Distribution Upgrade]] | `upgrade-dist` - moving to a new Slackware release |
 | [[Package History]] | the `history` command |
 | [[Dependencies]] | `.dep` resolution |
+| [[Docker]] | the minimal container image and its resolve-stock bootstrap |
 | [[Security]] | GPG, key pinning, verification, quarantine |
 | [[Blacklist]] | freezing and hiding packages |
 | [[Templates]] | snapshot and replay package sets |
