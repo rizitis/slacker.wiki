@@ -14,10 +14,13 @@ slacker's `resolve-stock` from a precomputed dependency database.
 ```sh
 docker pull ghcr.io/rizitis/slackware64-current-ci:slacker-very_mini-testing
 docker run --rm -it ghcr.io/rizitis/slackware64-current-ci:slacker-very_mini-testing
+
+# or the same image from Docker Hub:
+docker run --rm -it rizitis/slackware-slacker:slacker-very_mini-testing
 ```
 
 > **Status: testing.** The tag name says so. Built for CI and for exercising
-> slacker on a bare system - not (yet) a supported production base image.
+> slacker on a bare system - not (yet?) a supported production base image.
 
 ---
 
@@ -25,7 +28,7 @@ docker run --rm -it ghcr.io/rizitis/slackware64-current-ci:slacker-very_mini-tes
 
 A full Slackware installation has every stock library already, so official
 packages never declare dependencies - they simply assume a complete system.
-A container is the opposite: almost nothing is present, and a naive
+A container is the opposite: almost nothing is present, for example a naive
 `installpkg gnupg2-*.txz` gives you a binary that cannot load.
 
 This image is the reason slacker grew `RESOLVE_STOCK`: the container asks for a
@@ -64,7 +67,7 @@ Worth knowing:
   glibc. The mirror's certificate is verified without any system CA store, and
   gnupg2 arrives in the bootstrap below.
 
-Preconfigured in `/etc/slacker/slacker.conf`:
+Preconfigured in `/etc/slacker/slacker.conf` and `/etc/slacker/mirrors`:
 
 ```
 VERIFY=md5
@@ -75,11 +78,21 @@ STOCK_DB_URL=https://raw.githubusercontent.com/rizitis/Slackware64-Current-sofil
 `VERIFY=md5` is required at first boot: the default `VERIFY=all` refuses to
 work without a gpg binary, and the image ships none - yet.
 
+
+```
+#  --- UNITED KINGDOM (UK) ---------------------------------------------------
+https://slackware.uk/slackware/slackware64-current/
+
+```
+This is the preconfigured default slackware64-current mirror - replace it with
+your own at any time (`slacker find-mirror` lists the fastest ones).
+
 ---
 
 ## The bootstrap
 
-The image is born small and arms itself. Five commands, in order:
+The image is born small and arms itself. In order - steps 2-4 are optional:
+they upgrade the default md5-only verification to full GPG:
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#161b22','primaryBorderColor':'#1f6feb','primaryTextColor':'#e6edf3','lineColor':'#6e7781','fontFamily':'monospace'}}}%%
@@ -95,21 +108,27 @@ flowchart LR
 ```
 
 ```sh
-# 0) pick a mirror - uncomment exactly ONE line in /etc/slacker/mirrors
+# 0) OPTIONAL: pick a faster mirror and replace the stock one - exactly ONE
+#    line must be uncommented in /etc/slacker/mirrors
 slacker find-mirror
 nano /etc/slacker/mirrors
 
 # 1) metadata + the stock dependency database, md5-verified over HTTPS
 slacker update
 
-# 2) gnupg2 + its whole crypto chain (15 packages, not 300 - see below)
+# 2) OPTIONAL: gnupg2 + its whole crypto chain (15 packages, not 300 - see below)
 slacker install gnupg2
 
-# 3) pin the Slackware signing key (trust-on-first-use, see [[Security]])
+# 3) OPTIONAL: pin the Slackware signing key (trust-on-first-use - see the Security wiki page)
 slacker update gpg
 
-# 4) full signature verification from now on
+# 4) OPTIONAL: full signature verification from now on
 nano /etc/slacker/slacker.conf     # VERIFY=md5  ->  VERIFY=all
+
+# 5) Doctor: Checking your setup. 
+slacker status
+
+# 6) Update repository metadata
 slacker update
 ```
 
@@ -118,6 +137,30 @@ a full installation. The md5 window exists only between first boot and step 3,
 and even inside it every transfer is HTTPS against rustls' pinned roots plus
 md5 integrity - the trust model is "the official mirror, over verified TLS",
 upgraded to "the Slackware signing key" as soon as gpg exists.
+
+### Non-interactive use (CI / workflows)
+
+Every prompt slacker asks - the update repo selection, the install plan's
+`y/N`, the multi-match picker - is auto-accepted with `--yes`. That is what CI
+pipelines and Dockerfiles want:
+
+```sh
+slacker --yes update
+slacker --yes install gnupg2
+slacker --yes update gpg
+```
+
+One-shot example (a workflow step or a `RUN` line):
+
+```sh
+docker run --rm ghcr.io/rizitis/slackware64-current-ci:slacker-very_mini-testing \
+    bash -c "slacker --yes update && slacker --yes install gnupg2"
+```
+
+`--dry-run` still works with it if you only want the plan printed.
+
+More options and all 39 actions: `slacker --help` - and see [[Commands]] for
+the full reference.
 
 ---
 
@@ -154,7 +197,7 @@ graph-walking, no guessing - *the repository's data is the resolver*. With
 
 ---
 
-## Running X11 programs
+## Running X11 programs (but, hey do you need X in a slackware docker image?)
 
 The container has no display. To show windows on the host's desktop
 (X11 or Wayland via XWayland):
@@ -181,8 +224,8 @@ Add `--device /dev/dri` for GPU acceleration. Revoke access afterwards with
 
 ## Building the image yourself
 
-The build script lives in the database repository:
-[`docker/slacker-docker.sh`](https://github.com/rizitis/Slackware64-Current-sofiles/tree/main/docker).
+The build script lives in its own repository:
+[`slackware64-current-ci`](https://github.com/rizitis/slackware64-current-ci).
 It needs:
 
 - a **local Slackware64-current tree** (rsync mirror) - set `SLACKWARE_TREE`
@@ -199,8 +242,8 @@ sudo bash slacker-docker.sh
 The script installs the 31 packages into a scratch rootfs with
 `installpkg --root`, installs everything from `BINS/`, writes the bootstrap
 config, strips docs/man/info and locales (~15MB), produces a single-layer
-`FROM scratch` image, and (optionally - uncomment the push line) publishes it
-to GHCR.
+`FROM scratch` image, and (optionally - uncomment the push lines) publishes it
+to GHCR / Docker Hub.
 
 Two build details that cost real debugging time, recorded here so nobody
 repeats them:
