@@ -67,7 +67,8 @@ Worth knowing:
   glibc. The mirror's certificate is verified without any system CA store, and
   gnupg2 arrives in the bootstrap below.
 
-Preconfigured in `/etc/slacker/slacker.conf` and `/etc/slacker/mirrors`:
+Preconfigured in `/etc/slacker/slacker.conf`, `/etc/slacker/mirrors` and
+`/etc/slacker/blacklist`:
 
 ```
 VERIFY=md5
@@ -86,6 +87,13 @@ https://slackware.uk/slackware/slackware64-current/
 ```
 This is the preconfigured default slackware64-current mirror - replace it with
 your own at any time (`slacker find-mirror` lists the fastest ones).
+
+**The 31 base packages are also blacklisted by default** - they are frozen: no
+slacker operation (remove, remove-template, clean-system, upgrade replacing
+them with another repo's build) will ever touch the image's foundation. The
+only way to remove one is a manual `removepkg` - which you should not do, it
+breaks the container. See [[Blacklist]] for how the mechanism works; edit
+`/etc/slacker/blacklist` if you really know better.
 
 ---
 
@@ -194,6 +202,83 @@ Real numbers from this image, all verified live:
 slacker itself stays dumb on purpose: one `SELECT` on the closure table, no
 graph-walking, no guessing - *the repository's data is the resolver*. With
 `RESOLVE_STOCK=no` (the default outside this image) nothing changes anywhere.
+
+---
+
+## Templates: a build environment in one command
+
+The slacker inside this image ships **36 curated templates** - plain-text
+package lists (one name per line, plus `include <template>` lines) that turn
+the minimal container into a ready build environment with a single command.
+Combined with resolve-stock, every package a template names arrives with its
+full runtime closure - so `install-template cargo` really does leave you with a
+working Rust toolchain, not a pile of unlinkable binaries. See [[Templates]]
+for the general feature reference; this section is about how they are used (and
+curated) in the container.
+
+The four commands:
+
+```
+generate-template  Snapshot installed packages into a template
+install-template   Install all packages listed in a template
+remove-template    Remove all packages listed in a template
+delete-template    Delete a template file (does not touch installed packages)
+```
+
+What ships, by family:
+
+| family | templates |
+|---|---|
+| toolchain base | `base` (gcc, binutils, glibc, kernel-headers, make, pkgconf, patch, diffutils, which) |
+| build systems | `autotools` `cmake` `meson` `cargo` |
+| languages | `ada` `cxx` `d` `fortran` `go` `lua` `nodejs` `objc` `perl` `php` `python` `ruby` `tcl` `vala` |
+| stacks | `gtk` `qt5` `qt6` `llvm` `kernel` |
+| SlackBuilds.org build sets | `sbo_autotools` `sbo_cargo` `sbo_cmake` `sbo_go` `sbo_haskell` `sbo_meson` `sbo_perl` `sbo_python` `sbo_rubygem` |
+| misc | `docs` `extras` `vcs` |
+
+Typical CI usage - a Rust build job on this image is literally:
+
+```sh
+docker run --rm ghcr.io/rizitis/slackware64-current-ci:slacker-very_mini-testing \
+    bash -c "slacker --yes update && slacker --yes install-template cargo && cargo build --release"
+```
+
+Most language templates start with `include base` - installing `go` gives you
+the Go compiler *and* the C toolchain underneath it, because that is what
+building software needs. Includes resolve recursively; a template only lists
+what is specific to it.
+
+**How the container templates are curated - and why it matters:** no template
+in this image references ANY of the 31 base packages. That is deliberate, and
+it is a safety rule, not tidiness: `remove-template` removes everything a
+template names, *following its includes*. An early version of `base` listed
+`file`, `tar`, `coreutils` and friends - so `remove-template go` (which
+includes `base`) stripped them out of the running container and broke it. The
+fix lives in the data, where slacker's philosophy says it belongs: templates
+describe what they ADD on top of the image, never the image itself. If you
+write your own templates for this container, follow the same rule.
+
+And there is a second, independent safety layer: the 31 base packages ship
+**blacklisted** (see above), so even a template that DOES name one of them
+cannot make slacker remove it - the blacklist wins. Belt and suspenders: the
+curation keeps templates honest, the blacklist keeps the foundation standing
+even against a dishonest one.
+
+Two behaviours worth knowing before you script around them:
+
+- **`remove-template` follows includes.** `remove-template go` removes
+  google-go-lang AND the whole `base` toolchain (gcc, make, ...). In a CI
+  container that is usually exactly what you want - "tear down the build
+  environment" - but if you built several environments on top of `base`,
+  removing one tears the shared foundation from under the others. Remove the
+  leaf templates last, or just throw the container away (`--rm` does it for
+  you).
+- **`generate-template` snapshots the container.** After hand-installing a
+  working set, `slacker generate-template mystack` writes it as a reusable
+  list - drop it in `/etc/slacker/templates/` of your own image build and your
+  environment is reproducible.
+
+All template commands honor `--yes`, so they are workflow-safe.
 
 ---
 
