@@ -307,6 +307,25 @@ Add `--device /dev/dri` for GPU acceleration. Revoke access afterwards with
 
 ---
 
+## Podman
+
+Podman version works fine if installed from SBo
+OPTIONAL, if you want ` restart=always` **only after reboot** (rootless always)
+It will be provided by an additional dependency, install [podkeep](https://forge.slackware.nl/rizitis/podkeep/src/branch/main/HOWTO.md) on slackware.
+
+---
+
+## TESTING
+
+Another alternative image with a somewhat simulating sbopkg commands is available.
+`docker pull rizitis/slackware-slacker:sbopkg-ci_slacker-very_mini-testing`
+
+ΝΟΤΕ: sbopkg-ci_slacker-very_mini-testing image, is [WIP:](https://forge.slackware.nl/rizitis/slacker/src/branch/main/containers/README) in very early testing status it include an mimic version of sbopkg commands under /usr/local/sbin/sbopkg-ci and using "ponce" repo for slackware64-current. Usage: slacker update --yes && slacker install-template sbo_env --yes && sbopkg-ci -r
+
+`ls /etc/slacker/templates/` list all templates, you may create your own templates there too.
+
+---
+
 ## Building the image yourself
 
 The build script lives in its own repository:
