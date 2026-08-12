@@ -33,19 +33,41 @@ per riga, `#` per i commenti), oppure sono aggiunte e rimosse per te dai comandi
     si ancora al pacchetto `vlc`, e un semplice `vlc` corrisponde a **qualsiasi**
     identificatore che contenga `vlc`. Ancora con `^...$` per una corrispondenza
     esatta.
-- Il prefisso opzionale **`@repo`** restringe la regola a un repository: per un
-  pacchetto disponibile, il suo repository candidato; per uno installato, la sua
-  sorgente.
+- Il prefisso opzionale **`@repo`** restringe la regola a un repository — con
+  corrispondenza sul **nome** del repo *o* sul **tag** di build: per un pacchetto
+  disponibile, il suo repository candidato; per uno installato, la sua sorgente.
+  Così `@testing xf86-.*` si restringe al repo `testing`, mentre `@_SBo foo` si
+  restringe ai pacchetti che portano il tag di build `_SBo`.
 
 ### Congelato vs nascosto
 
 | La corrispondenza è… | Effetto |
 |---|---|
-| **installata** | **congelata** — mai installata, aggiornata, reinstallata o rimossa, e mai elencata da `clean-system` |
+| **installata** | quel candidato è **congelato** — trattato come se il suo repo non offrisse il pacchetto; il pacchetto stesso non è mai elencato da `clean-system` |
 | **non installata** | **nascosta** da `install-new`, dagli aggiornamenti e da `check-updates`, ma ancora mostrata da `search`/`info` con la dicitura `[blacklisted]` |
 
 La lista nera è rispettata da **ogni comando che modifica il sistema** (incluso
 `reinstall`).
+
+#### Il congelamento è un ripiego, non un pin
+
+Un congelamento non si limita a fissare la versione installata. Un candidato
+congelato è trattato come se il suo repository non offrisse affatto il pacchetto, e
+la risoluzione prosegue allora normalmente per priorità sui candidati restanti (non
+congelati). Un pacchetto installato è **mantenuto** invariato solo quando *ogni*
+candidato che considererebbe è congelato.
+
+- Un `frozen xf86-.*` senza `@repo` congela quel nome in **ogni** repo → è
+  mantenuto ovunque.
+- Un `@testing xf86-.*` ristretto congela solo il candidato di *testing* → la
+  risoluzione ricade sul repo successivo per priorità (es. `slackware`), e gli
+  aggiornamenti di quel repo continuano a fluire.
+
+Il ripiego non scende mai sotto la priorità della sorgente da cui il pacchetto è
+attualmente installato, così un congelamento non può mai diventare un declassamento;
+se l'unico candidato non congelato risultasse più in basso, il pacchetto è
+mantenuto. Un `pin` restringe prima l'insieme dei candidati, e il congelamento si
+applica al suo interno, così un pacchetto sia pinnato sia congelato è mantenuto.
 
 ---
 
@@ -165,6 +187,12 @@ Come si comporta:
   fornisce. `slacker status` segnala un pin il cui repository **non è attivo**, e
   `del-repo` ti avverte se ci sono pacchetti pinnati al repository che stai
   rimuovendo.
+- In `clean-system`, un pin da solo **non** protegge un pacchetto. Ma un pacchetto
+  estraneo che è pinnato *e* è stato davvero installato dal repo a cui è pinnato
+  viene offerto in un passaggio separato — **[R]emove all / [K]eep all / [P]rompt
+  each**, con Keep come impostazione predefinita (un pin è una scelta esplicita). Un
+  nome pinnato la cui copia installata proviene da un'altra sorgente è ignorato da
+  quel passaggio e segue la logica normale di clean-system.
 - Un **congelamento vince sempre su un pin** sullo stesso pacchetto: se `vlc` è sia
   congelato sia pinnato, prevale il congelamento e il pin non fa nulla finché non
   fai `unfrozen`.

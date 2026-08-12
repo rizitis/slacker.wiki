@@ -35,19 +35,43 @@ von den Befehlen `frozen` und `unfrozen` hinzugefügt und entfernt.
     `^vlc-[0-9]` verankert am Paket `vlc`, und ein bloßes `vlc` passt auf
     **jede** Kennung, die `vlc` enthält. Verankere mit `^...$` für einen exakten
     Abgleich.
-- Das optionale **`@repo`**-Präfix grenzt die Regel auf ein Repository ein: für ein
-  verfügbares Paket dessen Kandidaten-Repository; für ein installiertes dessen
-  Quelle.
+- Das optionale **`@repo`**-Präfix grenzt die Regel auf ein Repository ein — passend
+  auf den Repo-**Namen** *oder* den Build-**Tag**: für ein verfügbares Paket dessen
+  Kandidaten-Repository; für ein installiertes dessen Quelle. So grenzt `@testing
+  xf86-.*` auf das Repo `testing` ein, während `@_SBo foo` auf Pakete mit dem
+  Build-Tag `_SBo` eingrenzt.
 
 ### Eingefroren vs. verborgen
 
 | Der Treffer ist… | Wirkung |
 |---|---|
-| **installiert** | **eingefroren** — wird nie installiert, aktualisiert, neu installiert oder entfernt und nie von `clean-system` gelistet |
+| **installiert** | dieser Kandidat ist **eingefroren** — wird behandelt, als böte sein Repo das Paket nicht an; das Paket selbst wird nie von `clean-system` gelistet |
 | **nicht installiert** | **verborgen** vor `install-new`, Upgrades und `check-updates`, wird aber von `search`/`info` weiterhin mit `[blacklisted]` markiert angezeigt |
 
 Die Sperrliste wird von **jedem das System verändernden Befehl** beachtet
 (einschließlich `reinstall`).
+
+#### Einfrieren ist ein Fallback, kein Pin
+
+Ein Einfrieren pinnt nicht einfach die installierte Version fest. Ein
+eingefrorener Kandidat wird behandelt, als böte sein Repository das Paket
+überhaupt nicht an, und die Auflösung läuft dann normal nach Priorität über die
+verbleibenden (nicht eingefrorenen) Kandidaten weiter. Ein installiertes Paket
+wird nur dann unverändert **gehalten**, wenn *jeder* Kandidat, den es sonst in
+Betracht zöge, eingefroren ist.
+
+- Ein `frozen xf86-.*` ohne `@repo` friert diesen Namen in **jedem** Repo ein → es
+  wird überall gehalten.
+- Ein eingegrenztes `@testing xf86-.*` friert nur den *testing*-Kandidaten ein →
+  die Auflösung fällt nach Priorität auf das nächste Repo durch (z. B.
+  `slackware`), und dessen Aktualisierungen fließen weiter.
+
+Der Fallback fällt nie unter die Priorität der Quelle, aus der das Paket derzeit
+installiert ist, sodass ein Einfrieren nie zu einer Herabstufung wird; wäre der
+einzige nicht eingefrorene Kandidat niedriger eingestuft, wird das Paket
+stattdessen gehalten. Ein `pin` grenzt zuerst die Kandidatenmenge ein, und das
+Einfrieren wird darin angewandt, sodass ein Paket, das zugleich gepinnt und
+eingefroren ist, gehalten wird.
 
 ---
 
@@ -169,6 +193,13 @@ Wie er sich verhält:
   `slacker status` meldet einen Pin, dessen Repository **nicht aktiv** ist, und
   `del-repo` warnt dich, wenn Pakete an das von dir entfernte Repository gepinnt
   sind.
+- In `clean-system` schützt ein Pin allein ein Paket **nicht**. Doch ein fremdes
+  Paket, das gepinnt ist *und* tatsächlich aus dem Repo installiert wurde, an das
+  es gepinnt ist, wird in einem eigenen Schritt angeboten — **[R]emove all /
+  [K]eep all / [P]rompt each**, standardmäßig Keep (ein Pin ist eine bewusste
+  Wahl). Ein gepinnter Name, dessen installierte Kopie aus einer anderen Quelle
+  stammt, wird von diesem Schritt ignoriert und folgt der normalen
+  clean-system-Logik.
 - Ein **Einfrieren gewinnt beim selben Paket stets gegen einen Pin**: ist `vlc`
   zugleich eingefroren und gepinnt, greift das Einfrieren, und der Pin tut nichts,
   bis du `unfrozen` darauf anwendest.

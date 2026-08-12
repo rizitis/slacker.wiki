@@ -34,18 +34,42 @@ ajoutées et retirées pour vous par les commandes `frozen` et `unfrozen`.
     build 202x, `^vlc-[0-9]` s'ancre sur le paquet `vlc`, et un simple `vlc`
     correspond à **tout** identifiant contenant `vlc`. Ancrez avec `^...$` pour une
     correspondance exacte.
-- Le préfixe optionnel **`@repo`** cadre la règle sur un dépôt : pour un paquet
-  disponible, son dépôt candidat ; pour un paquet installé, sa source.
+- Le préfixe optionnel **`@repo`** cadre la règle sur un dépôt — par correspondance
+  avec le **nom** du dépôt *ou* le **tag** de build : pour un paquet disponible, son
+  dépôt candidat ; pour un paquet installé, sa source. Ainsi `@testing xf86-.*` se
+  cadre sur le dépôt `testing`, tandis que `@_SBo foo` se cadre sur les paquets
+  portant le tag de build `_SBo`.
 
 ### Figé vs masqué
 
 | La correspondance est… | Effet |
 |---|---|
-| **installée** | **figée** — jamais installée, mise à niveau, réinstallée ni supprimée, et jamais listée par `clean-system` |
+| **installée** | ce candidat est **figé** — traité comme si son dépôt n'offrait pas le paquet ; le paquet lui-même n'est jamais listé par `clean-system` |
 | **non installée** | **masquée** de `install-new`, des mises à niveau et de `check-updates`, mais toujours montrée par `search`/`info` avec la mention `[blacklisted]` |
 
 La liste noire est respectée par **toute commande modifiant le système** (y
 compris `reinstall`).
+
+#### Le gel est un repli, pas un épinglage
+
+Un gel ne se contente pas de figer la version installée. Un candidat figé est
+traité comme si son dépôt n'offrait pas du tout le paquet, et la résolution se
+poursuit alors normalement par priorité sur les candidats restants (non figés).
+Un paquet installé n'est **maintenu** inchangé que lorsque *chaque* candidat qu'il
+considérerait est figé.
+
+- Un `frozen xf86-.*` sans `@repo` fige ce nom dans **chaque** dépôt → il est
+  maintenu partout.
+- Un `@testing xf86-.*` cadré ne fige que le candidat de *testing* → la résolution
+  se rabat sur le dépôt suivant par priorité (p. ex. `slackware`), et les mises à
+  jour de ce dépôt continuent d'affluer.
+
+Le repli ne descend jamais sous la priorité de la source depuis laquelle le paquet
+est actuellement installé, de sorte qu'un gel ne peut jamais devenir une
+rétrogradation ; si le seul candidat non figé était classé plus bas, le paquet est
+maintenu à la place. Un `pin` restreint d'abord l'ensemble des candidats, puis le
+gel s'applique en son sein, de sorte qu'un paquet à la fois épinglé et figé est
+maintenu.
 
 ---
 
@@ -167,6 +191,12 @@ Son comportement :
   quel (il n'est jamais tiré d'ailleurs) jusqu'à ce que ce dépôt le fournisse.
   `slacker status` signale un pin dont le dépôt **n'est pas actif**, et `del-repo`
   vous avertit si des paquets sont épinglés sur le dépôt que vous retirez.
+- Dans `clean-system`, un pin à lui seul ne protège **pas** un paquet. Mais un
+  paquet étranger qui est épinglé *et* a réellement été installé depuis le dépôt
+  auquel il est épinglé est proposé dans une étape distincte — **[R]emove all /
+  [K]eep all / [P]rompt each**, avec Keep par défaut (un pin est un choix
+  explicite). Un nom épinglé dont la copie installée provient d'une autre source
+  est ignoré par cette étape et suit la logique normale de clean-system.
 - Un **gel l'emporte toujours sur un pin** pour le même paquet : si `vlc` est à la
   fois figé et épinglé, le gel s'applique et le pin ne fait rien jusqu'à ce que
   vous fassiez `unfrozen`.
