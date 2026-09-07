@@ -50,10 +50,21 @@ The 31 stock packages, chosen from the real dependency graph (not guessed):
 | libraries the above load | `ncurses` `readline` `zlib` `bzip2` `acl` `attr` `libcap` `gmp` `mpfr` `pcre2` `zstd` `lz4` `lzlib` |
 | comfort | `nano` `less` |
 
-plus the **slacker** package itself.
+plus **slacker** itself - which, unlike the 31 above, is *not* a registered
+package. See the next bullet.
 
 Worth knowing:
 
+- **slacker has no entry in the package database - on purpose.** It is unpacked
+  straight into the rootfs at build time (`tar` + its `doinst.sh`) instead of
+  going through `installpkg`, so `/var/lib/pkgtools/packages/` holds the 31
+  stock packages and nothing else. `removepkg slacker` answers *"No such
+  package: slacker. Can't remove."* - there is nothing for it to remove. This
+  is not a lock that can be picked: the container simply has no package to
+  uninstall. In an image whose whole point is *having* a package manager, that
+  matters - remove slacker in a container with no gnupg, no curl and no wget
+  and there is no way back in. `ls /var/lib/pkgtools/packages` not showing
+  slacker is expected, not a broken build.
 - **`util-linux` is there for `installpkg`**, which needs `rev` to detect the
   package compression (without it every install fails with *"external
   compression utility missing"*). Some other util-linux tools (`su`, `login`,
@@ -94,6 +105,9 @@ them with another repo's build) will ever touch the image's foundation. The
 only way to remove one is a manual `removepkg` - which you should not do, it
 breaks the container. See [[Blacklist]] for how the mechanism works; edit
 `/etc/slacker/blacklist` if you really know better.
+
+slacker itself is not on that list and does not need to be: with no package
+database entry there is no removal path to block, by slacker or by pkgtools.
 
 ---
 
@@ -344,10 +358,15 @@ sudo bash slacker-docker.sh
 ```
 
 The script installs the 31 packages into a scratch rootfs with
-`installpkg --root`, installs everything from `BINS/`, writes the bootstrap
-config, strips docs/man/info and locales (~15MB), produces a single-layer
-`FROM scratch` image, and (optionally - uncomment the push lines) publishes it
-to GHCR / Docker Hub.
+`installpkg --root`, handles `BINS/`, writes the bootstrap config, strips
+docs/man/info and locales (~15MB), produces a single-layer `FROM scratch`
+image, and (optionally - uncomment the push lines) publishes it to GHCR /
+Docker Hub.
+
+`BINS/` is handled in two ways. Anything named `slacker-*` is unpacked with
+`tar -xf` into the rootfs and its `doinst.sh` is run under `chroot`, leaving no
+package database entry (see *What is inside*). Everything else in `BINS/` goes
+through `installpkg --root` as usual.
 
 Two build details that cost real debugging time, recorded here so nobody
 repeats them:
@@ -359,6 +378,13 @@ repeats them:
   during the build (it runs on the host, which has `rev`) and then fails
   *inside* the container if `util-linux` is missing. Test installs *in* the
   container, not just the build.
+- **Unpacking slacker by hand means running its `doinst.sh` by hand.** The
+  package ships `etc/slacker/slacker.conf.new`, and it is `doinst.sh` that
+  turns it into `slacker.conf`. Skip that step and the config the script writes
+  next has no file to write into: the image boots with the default
+  `VERIFY=all`, finds no gpg binary, and declares every repo invalid. Also
+  `rm -rf` the extracted `install/` directory afterwards - `installpkg` cleans
+  it up, `tar` does not.
 
 ---
 
@@ -372,6 +398,13 @@ closure table resolve `libstdc++`/`zlib`/`readline` needs to the always-present
 base bundle instead of dragging in gcc-g++. For comparison: debian-slim ~75MB,
 fedora ~180MB - and no other Slackware image is both this small and able to
 install the whole distribution correctly.
+
+**`slacker` is missing from `/var/lib/pkgtools/packages` - is the image broken?**
+No, that is the design. slacker is unpacked into the rootfs rather than
+installed as a package, so nothing in the database refers to it and
+`removepkg slacker` has nothing to act on. Use `slacker --version` to see what
+you have. If you need the version programmatically in CI, read it from there,
+not from the package database.
 
 **`slacker install` fails with "external compression utility missing".**
 Your image predates `util-linux` in the package list (installpkg needs its
