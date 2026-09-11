@@ -81,7 +81,7 @@ whole sequence for you:
 4. **Upgrade everything - priority bypassed.** For every installed package it
    takes the target distribution's build, **ignoring source priority, the
    blacklist and frozen state on purpose** - a release jump is precisely when
-   those must not apply. **Core** packages (`glibc-solibs`, `pkgtools`, `tar`,
+   those must not apply. **Core** packages (`aaa_glibc-solibs`, `pkgtools`, `tar`,
    `xz`, …) go first; the **GnuPG verification chain** (`gnupg`/`gnupg2` and its
    libraries) goes **last**, so package signatures keep being verified throughout
    the run instead of breaking mid-stream.
@@ -89,11 +89,27 @@ whole sequence for you:
    then `clean-system` (interactive - you review packages the new release no
    longer ships, including any now-disabled third-party ones), then a **second
    pass** to be certain nothing was missed.
-6. **Configs and kernel.** It reconciles `*.new` files (`new-config`), prints a
-   final `status`, and ends with a prominent **kernel / initrd / bootloader
-   reminder** - rebuild the initrd for the new kernel, run your bootloader
-   updater (`eliloconfig`/`lilo`), and reboot, keeping the old kernel as a
-   fallback.
+6. **Configs and kernel.** It reconciles `*.new` files (`new-config`), where a
+   dist-upgrade additionally offers **(A)ll new** - install every incoming config
+   and keep the previous one as `.bak`, the shape of the script in Patrick's
+   upgrade HOWTO. The five identity/network files (`/etc/passwd`, `/etc/shadow`,
+   `/etc/group`, `/etc/rc.d/rc.inet1.conf`, `/etc/rc.d/rc.local`) are never
+   replaced and are left for you to merge by hand. It then prints a final
+   `status` and ends with a prominent **kernel / initrd / bootloader reminder**,
+   following the upgrade HOWTO:
+
+   - `geninitrd` first - it builds the initrd for the new kernel **and** updates
+     `grub.cfg`;
+   - then reinstall the bootloader you actually use: `lilo` (after checking
+     `/etc/lilo.conf` points at a valid kernel), `grub-install` on UEFI,
+     `grub-install --target=i386-pc /dev/sdX` on a legacy BIOS, or `eliloconfig`
+     for ELILO;
+   - booting from a USB stick? copy the new kernel onto it in place of the old.
+
+   slacker **prints** these steps; it never runs them itself - the right
+   bootloader and device are yours to know, and a wrong guess leaves an
+   unbootable system after an otherwise finished upgrade. Reboot only after
+   this, keeping the old kernel as a fallback.
 
 ### Disk-safe by construction
 

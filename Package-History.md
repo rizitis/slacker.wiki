@@ -49,6 +49,11 @@ paged on a terminal (press `q` to quit).
 Each row: local date, the change, the package, the version (an upgrade reads
 `old -> new`), and the attributed source repo/tag.
 
+The source label describes **where the package ended up**, not where it came
+from: an upgrade that replaces an `_SBo` build with the official one reads
+`0.12.0-1_SBo -> 0.12.0-1  [slackware]`. Installs, removals, and an upgrade whose
+successor could not be identified describe the only build they have.
+
 ---
 
 ## How it reads the data

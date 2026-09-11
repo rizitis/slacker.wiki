@@ -103,7 +103,23 @@ Ein **PATTERN** auf der Kommandozeile kann sein:
 
 > Das `@` ist erforderlich, damit ein bloßes Wort nie für ein Repository gehalten
 > wird. Ein unbekanntes `@repo`/`@_tag` liefert einen „did you mean“-Vorschlag und
-> listet die verfügbaren Repositorys und Tags auf.
+> listet die verfügbaren Repositorys und Tags auf. Umgekehrt wird ein bloßes Wort,
+> das ein **Repository** statt eines Pakets benennt (`download fontforge ponce` —
+> ein vergessener `:`), nicht mit dem nächstliegenden Paketnamen beantwortet:
+> slacker sagt, dass es ein Repository ist, und nennt beide Formen,
+> `ponce:<package>` und `@ponce`.
+
+> **Mische keinen bloßen Paketnamen mit `@repo` in einem Befehl.** `install vlc
+> @alienbob` liest sich als „vlc **und** jedes Paket in alienbob“, was fast nie
+> gemeint ist — slacker lehnt es ab und verweist auf `alienbob:vlc`. Jede Form für
+> sich bleibt unberührt: `@repo` nimmt weiterhin ein ganzes Repository, mehrere
+> `@repo` lassen sich kombinieren, und ein `repo:name`-Pin darf neben `@repo`
+> stehen, da er sein Repository bereits benennt und sich nicht ausweiten kann.
+
+> **Ein Fehlschlag bricht den gesamten Befehl ab.** `install`, `upgrade`,
+> `reinstall`, `remove` und `download` wirken auf alle ihre Argumente oder auf
+> keines: passt eines auf nichts, geschieht nichts und der Fehlschlag wird benannt.
+> `-y` umgeht das nicht.
 
 Wenn ein Muster auf mehr als ein Paket passt, zeigen `install`/`upgrade`/`reinstall`/
 `remove` eine nummerierte Liste — Eingabetaste für alle, Zahlen/Bereiche wie
@@ -131,6 +147,12 @@ slacker add-tag   100 SBo _SBo
 slacker del-tag   _SBo
 slacker list-repos          # Priorität, verify, Flags, Anzahl installierter
 ```
+
+> **Diese Befehle nehmen bloße Repository-Namen, ohne `@`.** Das `@` existiert nur
+> dort, wo ein bloßes Wort sonst ein Paketname wäre; `install-new`, `clean-cache`,
+> `vet-repo`, `trust-repo`, `distrust-repo`, `del-repo` und `pri-repo` akzeptieren
+> nichts als Repositorys, es gibt also nichts zu unterscheiden. `install-new
+> @ponce` wird mit einem Vorschlag des bloßen Namens abgelehnt.
 
 `add-repo` validiert die Zeile und holt und **prüft (vets)** das Repository nach
 Bestätigung (siehe [[Security]]).

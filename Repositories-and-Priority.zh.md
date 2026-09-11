@@ -94,7 +94,19 @@ URL 指向包含 `PACKAGES.TXT` 的仓库**根**；对官方镜像而言，`MANI
 | `@_tag` | 带有该 build 标签的每个软件包（`remove @_SBo`） |
 
 > `@` 是必需的，以免一个裸词被误当作仓库。未知的 `@repo`/`@_tag` 会给出
-> 「did you mean」建议，并列出可用的仓库与标签。
+> 「did you mean」建议，并列出可用的仓库与标签。反过来，若一个裸词命名的是**仓库**
+> 而非软件包（`download fontforge ponce` —— 漏掉了 `:`），slacker 不会拿最相近的软件包
+> 名来回答：它会说明那是一个仓库，并同时给出两种写法，`ponce:<package>` 与 `@ponce`。
+
+> **不要在同一条命令里把裸的软件包名与 `@repo` 混用。** `install vlc @alienbob`
+> 读作「vlc **以及** alienbob 中的每一个软件包」，这几乎从来不是本意 —— slacker
+> 会拒绝它并指向 `alienbob:vlc`。各种写法单独使用均不受影响：`@repo` 仍取整个仓库，
+> 多个 `@repo` 可以合用，而 `repo:name` 形式的 pin 可以与 `@repo` 并列，因为它已经
+> 指明了自己的仓库，不会展开。
+
+> **只要有一个参数没有匹配，整条命令都会取消。** `install`、`upgrade`、`reinstall`、
+> `remove` 与 `download` 要么作用于全部参数，要么一个都不动：若其中之一什么都没匹配到，
+> 则什么也不做，并指出该参数。`-y` 不能绕过这一点。
 
 当一个模式匹配到多个软件包时，`install`/`upgrade`/`reinstall`/`remove` 会显示一个
 编号列表 —— 回车表示全部，像 `1 3 5` 或 `2-4` 这样的数字/范围，`n` 取消。
@@ -118,6 +130,11 @@ slacker add-tag   100 SBo _SBo
 slacker del-tag   _SBo
 slacker list-repos          # 优先级、verify、flag、已安装数量
 ```
+
+> **这些命令只接受裸的仓库名，不带 `@`。** `@` 只存在于裸词原本会是软件包名的地方；
+> `install-new`、`clean-cache`、`vet-repo`、`trust-repo`、`distrust-repo`、`del-repo`
+> 与 `pri-repo` 除仓库之外不接受别的，因此没有什么需要区分。`install-new @ponce`
+> 会被拒绝，并建议使用裸名。
 
 `add-repo` 会校验该行，并在确认后获取并**审查（vets）**该仓库（参见 [[Security]]）。
 

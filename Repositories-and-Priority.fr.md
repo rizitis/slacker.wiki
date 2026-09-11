@@ -102,7 +102,22 @@ Un **PATTERN** en ligne de commande peut être :
 
 > Le `@` est obligatoire, de sorte qu'un mot nu n'est jamais pris pour un dépôt.
 > Un `@repo`/`@_tag` inconnu donne une suggestion « did you mean » et liste les
-> dépôts et étiquettes disponibles.
+> dépôts et étiquettes disponibles. Inversement, un mot nu qui nomme un **dépôt**
+> et non un paquet (`download fontforge ponce` — un `:` oublié) n'obtient pas le
+> nom de paquet le plus proche : slacker dit qu'il s'agit d'un dépôt et donne les
+> deux formes, `ponce:<package>` et `@ponce`.
+
+> **Ne mélangez pas un nom de paquet nu avec `@repo` dans une même commande.**
+> `install vlc @alienbob` se lit « vlc **et** tous les paquets d'alienbob », ce qui
+> n'est presque jamais voulu — slacker le refuse et indique `alienbob:vlc`. Chaque
+> forme seule reste inchangée : `@repo` prend toujours un dépôt entier, plusieurs
+> `@repo` se combinent, et un pin `repo:name` peut côtoyer `@repo` puisqu'il nomme
+> déjà son dépôt et ne peut pas s'étendre.
+
+> **Un argument sans correspondance annule toute la commande.** `install`,
+> `upgrade`, `reinstall`, `remove` et `download` agissent sur tous leurs arguments
+> ou sur aucun : si l'un ne correspond à rien, rien n'est fait et l'argument fautif
+> est nommé. `-y` ne contourne pas cela.
 
 Quand un pattern correspond à plus d'un paquet, `install`/`upgrade`/`reinstall`/
 `remove` affichent une liste numérotée — Entrée pour tout, des numéros/plages comme
@@ -129,6 +144,12 @@ slacker add-tag   100 SBo _SBo
 slacker del-tag   _SBo
 slacker list-repos          # priorité, verify, flags, nombre d'installés
 ```
+
+> **Ces commandes prennent des noms de dépôt nus, sans `@`.** Le `@` n'existe que
+> là où un mot nu serait sinon un nom de paquet ; `install-new`, `clean-cache`,
+> `vet-repo`, `trust-repo`, `distrust-repo`, `del-repo` et `pri-repo` n'acceptent
+> que des dépôts, il n'y a donc rien à distinguer. `install-new @ponce` est refusé
+> avec une suggestion du nom nu.
 
 `add-repo` valide la ligne et, après confirmation, récupère et **contrôle (vets)**
 le dépôt (voir [[Security]]).

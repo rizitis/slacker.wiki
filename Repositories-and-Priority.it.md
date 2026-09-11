@@ -103,7 +103,22 @@ Un **PATTERN** sulla riga di comando può essere:
 
 > La `@` è obbligatoria, così una parola nuda non viene mai scambiata per un
 > repository. Un `@repo`/`@_tag` sconosciuto dà un suggerimento «did you mean» ed
-> elenca i repository e le etichette disponibili.
+> elenca i repository e le etichette disponibili. Al contrario, una parola nuda che
+> nomina un **repository** e non un pacchetto (`download fontforge ponce` — due
+> punti dimenticati) non riceve il nome di pacchetto più vicino: slacker dice che è
+> un repository e fornisce entrambe le forme, `ponce:<package>` e `@ponce`.
+
+> **Non mescolare un nome di pacchetto nudo con `@repo` nello stesso comando.**
+> `install vlc @alienbob` si legge come «vlc **e** ogni pacchetto di alienbob», che
+> non è quasi mai ciò che si intendeva — slacker lo rifiuta e indica
+> `alienbob:vlc`. Ogni forma da sola resta intatta: `@repo` prende ancora un
+> repository intero, più `@repo` si combinano, e un pin `repo:name` può stare
+> accanto a `@repo` perché nomina già il proprio repository e non può espandersi.
+
+> **Un argomento senza corrispondenza annulla l'intero comando.** `install`,
+> `upgrade`, `reinstall`, `remove` e `download` agiscono su tutti i loro argomenti
+> o su nessuno: se uno non corrisponde a nulla, non si fa nulla e l'argomento viene
+> nominato. `-y` non lo aggira.
 
 Quando un pattern corrisponde a più di un pacchetto, `install`/`upgrade`/`reinstall`/
 `remove` mostrano un elenco numerato — Invio per tutti, numeri/intervalli come
@@ -130,6 +145,12 @@ slacker add-tag   100 SBo _SBo
 slacker del-tag   _SBo
 slacker list-repos          # priorità, verify, flag, numero di installati
 ```
+
+> **Questi comandi prendono nomi di repository nudi, senza `@`.** La `@` esiste
+> solo dove una parola nuda sarebbe altrimenti un nome di pacchetto; `install-new`,
+> `clean-cache`, `vet-repo`, `trust-repo`, `distrust-repo`, `del-repo` e `pri-repo`
+> accettano solo repository, quindi non c'è nulla da distinguere. `install-new
+> @ponce` viene rifiutato suggerendo il nome nudo.
 
 `add-repo` valida la riga e, dopo conferma, scarica e **controlla (vets)** il
 repository (vedi [[Security]]).

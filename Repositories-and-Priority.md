@@ -100,7 +100,21 @@ A **PATTERN** on the command line may be:
 
 > The `@` is required, so a bare word is never mistaken for a repo. An unknown
 > `@repo`/`@_tag` gives a "did you mean" suggestion and lists the available repos
-> and tags.
+> and tags. Conversely, a bare word that names a **repo** rather than a package
+> (`download fontforge ponce` - a dropped `:`) is not answered with the closest
+> package name: slacker says it is a repo and gives both forms, `ponce:<package>`
+> and `@ponce`.
+
+> **Do not mix a bare package name with `@repo` in one command.** `install vlc
+> @alienbob` reads as "vlc **and** every package in alienbob", which is almost
+> never what was meant - slacker refuses it and points at `alienbob:vlc`. Each
+> form alone is unaffected: `@repo` still takes a whole repo, several `@repo`
+> still combine, and a `repo:name` pin may sit beside `@repo` because it already
+> names its own repo and cannot expand.
+
+> **A miss cancels the whole command.** `install`, `upgrade`, `reinstall`,
+> `remove` and `download` act on all of their arguments or none: if one matches
+> nothing, nothing is done and the miss is named. `-y` does not bypass it.
 
 When a pattern matches more than one package, `install`/`upgrade`/`reinstall`/
 `remove` show a numbered list - Enter for all, numbers/ranges like `1 3 5` or
@@ -126,6 +140,12 @@ slacker add-tag   100 SBo _SBo
 slacker del-tag   _SBo
 slacker list-repos          # priority, verify, flags, installed counts
 ```
+
+> **These commands take plain repo names, without `@`.** The `@` exists only where
+> a bare word would otherwise be a package name; `install-new`, `clean-cache`,
+> `vet-repo`, `trust-repo`, `distrust-repo`, `del-repo` and `pri-repo` accept
+> nothing but repos, so there is nothing to tell apart. Writing `install-new
+> @ponce` is refused with a suggestion of the plain name.
 
 `add-repo` validates the line and, on confirmation, fetches and **vets** the repo
 (see [[Security]]).

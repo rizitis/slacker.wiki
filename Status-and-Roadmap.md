@@ -54,7 +54,7 @@ slacker is in **beta / work-in-progress**. It is usable and tested, but evolving
   built for a different release than the running system (a foot-gun a signature
   cannot catch); `--yes` overrides, `upgrade-dist` is exempt. See [[Security]].
 - Templates, `clean-system`, `clean-cache`, `new-config`, and the rest of the
-  35 actions. See [[Commands]].
+  38 actions. See [[Commands]].
 
 ---
 

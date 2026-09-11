@@ -102,7 +102,22 @@ Un **PATTERN** en la línea de comandos puede ser:
 
 > El `@` es obligatorio, de modo que una palabra suelta nunca se confunde con un
 > repositorio. Un `@repo`/`@_tag` desconocido da una sugerencia «did you mean» y
-> lista los repositorios y etiquetas disponibles.
+> lista los repositorios y etiquetas disponibles. A la inversa, una palabra suelta
+> que nombra un **repositorio** y no un paquete (`download fontforge ponce` — unos
+> `:` olvidados) no se responde con el nombre de paquete más cercano: slacker dice
+> que es un repositorio y da ambas formas, `ponce:<package>` y `@ponce`.
+
+> **No mezcles un nombre de paquete suelto con `@repo` en la misma orden.**
+> `install vlc @alienbob` se lee como «vlc **y** todos los paquetes de alienbob»,
+> que casi nunca es lo que se quería — slacker lo rechaza y señala `alienbob:vlc`.
+> Cada forma por separado no cambia: `@repo` sigue tomando un repositorio entero,
+> varios `@repo` se combinan, y un pin `repo:name` puede ir junto a `@repo` porque
+> ya nombra su propio repositorio y no puede expandirse.
+
+> **Un fallo de coincidencia cancela toda la orden.** `install`, `upgrade`,
+> `reinstall`, `remove` y `download` actúan sobre todos sus argumentos o sobre
+> ninguno: si uno no coincide con nada, no se hace nada y se nombra el fallo. `-y`
+> no lo omite.
 
 Cuando un patrón coincide con más de un paquete, `install`/`upgrade`/`reinstall`/
 `remove` muestran una lista numerada — Intro para todos, números/rangos como
@@ -129,6 +144,12 @@ slacker add-tag   100 SBo _SBo
 slacker del-tag   _SBo
 slacker list-repos          # prioridad, verify, flags, número de instalados
 ```
+
+> **Estas órdenes toman nombres de repositorio sueltos, sin `@`.** El `@` existe
+> solo donde una palabra suelta sería, si no, un nombre de paquete; `install-new`,
+> `clean-cache`, `vet-repo`, `trust-repo`, `distrust-repo`, `del-repo` y `pri-repo`
+> no aceptan más que repositorios, así que no hay nada que distinguir. `install-new
+> @ponce` se rechaza sugiriendo el nombre suelto.
 
 `add-repo` valida la línea y, tras confirmar, obtiene y **examina (vets)** el
 repositorio (véase [[Security]]).

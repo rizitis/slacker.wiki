@@ -101,7 +101,22 @@ Um **PATTERN** na linha de comandos pode ser:
 
 > O `@` é obrigatório, para que uma palavra solta nunca seja confundida com um
 > repositório. Um `@repo`/`@_tag` desconhecido dá uma sugestão «did you mean» e
-> lista os repositórios e etiquetas disponíveis.
+> lista os repositórios e etiquetas disponíveis. Inversamente, uma palavra solta
+> que nomeia um **repositório** e não um pacote (`download fontforge ponce` — uns
+> `:` esquecidos) não é respondida com o nome de pacote mais próximo: o slacker diz
+> que é um repositório e dá ambas as formas, `ponce:<package>` e `@ponce`.
+
+> **Não misture um nome de pacote solto com `@repo` no mesmo comando.** `install
+> vlc @alienbob` lê-se como «vlc **e** todos os pacotes do alienbob», o que quase
+> nunca é o pretendido — o slacker recusa-o e aponta para `alienbob:vlc`. Cada
+> forma isolada fica intacta: `@repo` continua a levar um repositório inteiro,
+> vários `@repo` combinam-se, e um pin `repo:name` pode ficar ao lado de `@repo`
+> porque já nomeia o seu repositório e não pode expandir-se.
+
+> **Um argumento sem correspondência cancela o comando inteiro.** `install`,
+> `upgrade`, `reinstall`, `remove` e `download` agem sobre todos os seus argumentos
+> ou sobre nenhum: se um não corresponder a nada, nada é feito e o argumento é
+> nomeado. `-y` não o contorna.
 
 Quando um padrão corresponde a mais de um pacote, `install`/`upgrade`/`reinstall`/
 `remove` mostram uma lista numerada — Enter para todos, números/intervalos como
@@ -128,6 +143,12 @@ slacker add-tag   100 SBo _SBo
 slacker del-tag   _SBo
 slacker list-repos          # prioridade, verify, flags, número de instalados
 ```
+
+> **Estes comandos levam nomes de repositório soltos, sem `@`.** O `@` existe
+> apenas onde uma palavra solta seria, de outro modo, um nome de pacote;
+> `install-new`, `clean-cache`, `vet-repo`, `trust-repo`, `distrust-repo`,
+> `del-repo` e `pri-repo` não aceitam senão repositórios, pelo que não há nada a
+> distinguir. `install-new @ponce` é recusado com uma sugestão do nome solto.
 
 O `add-repo` valida a linha e, após confirmação, obtém e **examina (vets)** o
 repositório (ver [[Security]]).
