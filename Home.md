@@ -6,8 +6,8 @@
 [![Rust](https://img.shields.io/badge/Rust-1.85.1%2B-0d1117?style=flat-square&logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Slackware](https://img.shields.io/badge/Slackware-current-2ea043?style=flat-square)](https://www.slackware.com/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-6e7781?style=flat-square)](https://www.apache.org/licenses/LICENSE-2.0)
-[![status](https://img.shields.io/badge/status-beta%20%C2%B7%20WIP-0d1117?style=flat-square)](https://forge.slackware.nl/rizitis/slacker)
-[![release](https://img.shields.io/badge/release-beta.4-2ea043?style=flat-square)](https://forge.slackware.nl/rizitis/slacker/releases)
+[![status](https://img.shields.io/badge/status-beta-0d1117?style=flat-square)](https://forge.slackware.nl/rizitis/slacker)
+[![release](https://img.shields.io/badge/release-2ea043?style=flat-square)](https://forge.slackware.nl/rizitis/slacker/releases)
 
 # slacker
 
