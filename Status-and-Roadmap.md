@@ -1,6 +1,8 @@
 # Status and Roadmap
 
 slacker is in **beta / work-in-progress**. It is usable and tested, but evolving.
+It is **not released yet**: until Slackware 16.0 it targets the development
+branch only, and it will be released with 16.0.
 
 ---
 
@@ -8,11 +10,12 @@ slacker is in **beta / work-in-progress**. It is usable and tested, but evolving
 
 | Target | Status |
 |---|---|
-| **Slackware-current (64-bit, x86_64)** | builds and runs - **for testers** |
-| **Slackware-current (32-bit, i586/i686)** | builds and runs - **for testers** (new in 0.9.0, live-validated) |
+| **Development branch (64-bit, x86_64)** | builds and runs - **for testers** |
+| **Development branch (32-bit, i586/i686)** | builds and runs - **for testers** (new in 0.9.0, live-validated) |
+| Slackware 16.0 | the first official release of slacker will be built for it |
 | Slackware 15.0 (any arch) | **not** built for it, and never will be |
 
-> Current releases at
+> Test builds at
 > <https://forge.slackware.nl/rizitis/slacker/releases>.
 
 ---
@@ -45,9 +48,10 @@ slacker is in **beta / work-in-progress**. It is usable and tested, but evolving
   rank the fastest up-to-date mirrors for your location (it runs even before a
   mirror is configured). See [[Commands]].
 - **Distribution upgrade (`upgrade-dist`)** - migrate a whole system to a new
-  Slackware release (15.0 → -current, or → a newer stable), re-pointing the mirror
-  and repos and replacing every package, with a release-guard for normal installs.
-  The network path has been run end-to-end on a test VM; the **local-source path
+  Slackware release, re-pointing the mirror and repos and replacing every
+  package, with a release-guard for normal installs. It is meant for the release
+  jumps from 16.0 onwards; the allowed routes are added with 16.0. The network
+  path has been run end-to-end on a test VM; the **local-source path
   (`DISTRO_UPGRADE_MIRROR`) is implemented but not yet tested**. See
   [[Distribution Upgrade]].
 - **Release-match guard** - normal install/upgrade refuse a package from a repo
@@ -55,6 +59,10 @@ slacker is in **beta / work-in-progress**. It is usable and tested, but evolving
   cannot catch); `--yes` overrides, `upgrade-dist` is exempt. See [[Security]].
 - Templates, `clean-system`, `clean-cache`, `new-config`, and the rest of the
   38 actions. See [[Commands]].
+- **slacker-gui** - a GTK4/libadwaita front-end shipped in the same package. It
+  runs the slacker binary and shows its output; read-only views run as the user,
+  changes run as root through polkit (`pkexec`), and slacker's own questions are
+  answered in the window.
 
 ---
 

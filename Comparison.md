@@ -24,7 +24,8 @@ excellent and slacker borrows their best ideas on purpose.
 | Misbehaving-repo quarantine | no | no | **yes** (`vet`/`trust`/`distrust`) |
 | Package-change history | no | no | **yes** (`history`, even for changes by other tools) |
 | Roll back to a previous version | no | no | **yes** (`revert-pkg`, from the cumulative -current archive, GPG-verified) |
-| One-command distribution upgrade | manual procedure | manual procedure | **yes** (`upgrade-dist`: re-points repos, replaces every package, release-guard elsewhere) |
+| One-command distribution upgrade | manual procedure | manual procedure | **yes** (`upgrade-dist`: re-points repos, replaces every package, release-guard elsewhere; from 16.0 onwards) |
+| Graphical front-end | no | no | **yes** (slacker-gui: GTK4, runs slacker itself, changes through polkit) |
 | Blacklist | series + name + regex | series + name + regex | **glob + regex + `series/` + `@repo` scoping**, frozen vs hidden |
 | Templates | yes | yes | yes (generate/install/remove/delete) |
 | `clean-system` baseline | official | official | **official + `immutable` repos** |
@@ -68,9 +69,9 @@ entirely; slacker only *honours* them when a repo provides them (below).
   version from the cumulative archive, GPG-verified - a safety net for a bad
   upgrade. See [[Common Workflows]].
 - **One-command distribution upgrade.** `upgrade-dist` migrates a whole system to
-  a new Slackware release (15.0 → -current, or → a newer stable), re-pointing the
-  mirror and repos and replacing every package - the one operation where slacker
-  deliberately steps outside the priority model. A complementary **release-match
+  a new Slackware release (from 16.0 onwards), re-pointing the mirror and repos
+  and replacing every package - the one operation where slacker deliberately
+  steps outside the priority model. A complementary **release-match
   guard** stops normal installs from mixing a different release's packages into
   the system. See [[Distribution Upgrade]] and [[Security]].
 - **It respects a repo's own dependency data, when the repo provides it.** This
@@ -92,5 +93,6 @@ entirely; slacker only *honours* them when a repo provides them (below).
   declared `.dep` dependencies; it does not build from SlackBuilds. Pair it with
   SBo tooling for that (and protect those builds with a tag priority).
 - It does **not** guess dependencies. No `.dep`, no automatic deps - by design.
-- It is **beta / WIP**: built for Slackware -current (64-bit and, as of 0.9.0,
-  32-bit i586/i686), for testers. See [[Status and Roadmap]].
+- It is **beta / WIP and not released yet**: until Slackware 16.0 it targets the
+  development branch only (64-bit and, as of 0.9.0, 32-bit i586/i686), for
+  testers, and it will be released with 16.0. See [[Status and Roadmap]].

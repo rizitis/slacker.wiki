@@ -6,6 +6,12 @@ It is the **only** command that deliberately steps outside the priority model
 (see below), because a release jump is exactly when "keep what you have" is the
 wrong default.
 
+> **For the releases to come.** slacker targets the development branch until
+> Slackware 16.0 and is not built for 15.0, so `upgrade-dist` is meant for the
+> release jumps from 16.0 onwards. The routes it allows today are still the
+> 15.0 ones used during development and are replaced with the 16.0 routes when
+> 16.0 is out.
+
 > **Beta / handle with care.** A distribution upgrade rewrites your mirror and
 > repo configuration and replaces essentially every installed package. Always do
 > a `--dry-run` first, and have backups. The **network** path
@@ -38,28 +44,27 @@ flowchart TB
 ## The target is where you are *going*
 
 ```sh
-slacker upgrade-dist current     # move a stable release to -current
-slacker upgrade-dist 15.1         # move to a newer stable (example)
+slacker upgrade-dist current     # move a stable release to the development branch
+slacker upgrade-dist 17.0         # move to a newer stable (example)
 ```
 
 `TARGET` is an **explicit argument**, never read from your mirror: `current` for
-the rolling release, or a stable version like `15.1`. The **running** release is
+the development branch, or a stable version like `17.0`. The **running** release is
 read from `/etc/os-release`; the target comes from the argument, and
 `upgrade-dist` re-points the mirror and repos itself to match.
 
 ### Allowed directions only (a fail-closed gate)
 
-Before anything happens, the route is checked against a **whitelist**. Currently
-allowed: **15.0 → -current** and **15.0 → a newer stable**. Every other direction
-- already on `-current`, going backward, an unknown release - is **refused** with
-no changes made. The gate decides only the *direction*; the work it does is the
-same for every allowed route.
+Before anything happens, the route is checked against a **whitelist**: a stable
+release to the development branch, or a stable release to a newer stable. Every
+other direction - already on the development branch, going backward, an unknown
+release - is **refused** with no changes made. The gate decides only the
+*direction*; the work it does is the same for every allowed route.
 
-> **Which binary runs where.** The distributed slacker package is built for
-> `-current`. To upgrade a **15.0** system you therefore need a `slacker` binary
-> that runs on 15.0's older glibc; a normally-built `-current` binary will not
-> start there. A future stable→stable jump (e.g. a later 16.0 → 17.0) needs no
-> such trick, because an older-glibc binary keeps running on a newer system.
+> **Which binary runs where.** Run the slacker package built for the release you
+> are *on* (e.g. 16.0). An older-glibc binary keeps running on the newer system
+> throughout the upgrade; afterwards, install the slacker package built for the
+> new release.
 
 ---
 

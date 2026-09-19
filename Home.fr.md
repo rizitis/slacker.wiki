@@ -20,10 +20,11 @@ une priorité élevée et distincte **verrouille** les paquets d'un dépôt pour
 rien de priorité inférieure ne puisse jamais les remplacer ou les rétrograder en
 silence.
 
-> **État : bêta / en cours de développement.** slacker se compile et tourne sur
-> **Slackware -current** — 64 bits (x86_64) et, depuis la 0.9.0, 32 bits
-> (i586/i686) — et est proposé aux testeurs. Il n'est *pas* prévu pour Slackware
-> 15.0 et ne le sera jamais. Voir [[Status and Roadmap]].
+> **État : bêta / en cours de développement.** slacker **n'est pas encore
+> publié**. Jusqu'à Slackware 16.0, il ne vise que la **branche de développement**
+> — 64 bits (x86_64) et, depuis la 0.9.0, 32 bits (i586/i686) — et est proposé aux
+> testeurs ; il sera publié avec la 16.0. Il n'est *pas* prévu pour Slackware 15.0
+> et ne le sera jamais. Voir [[Status and Roadmap]].
 
 ---
 

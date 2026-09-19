@@ -9,7 +9,10 @@ tutto al suo posto per te:
 
 - l'eseguibile `slacker` (`/usr/bin/slacker`),
 - la pagina di manuale (`man slacker`),
-- i file di configurazione in testo semplice sotto `/etc/slacker/`.
+- i file di configurazione in testo semplice sotto `/etc/slacker/`,
+- il completamento automatico della shell per bash, zsh e fish,
+- **slacker-gui** (`/usr/bin/slacker-gui`), con la voce del desktop, le icone e la
+  policy polkit che usa per eseguire le modifiche come root.
 
 **Non copi nulla.** Dopo aver installato il pacchetto, l'unica configurazione è
 modificare due file — scegliere un mirror in `mirrors` e impostare le priorità dei
@@ -30,13 +33,16 @@ La compilazione richiede **Rust 1.85.1 o più recente** — la versione minima d
 
 ```sh
 cargo build --release
-install -m0755 target/release/slacker /usr/sbin/slacker
-install -m0644 slacker.8 /usr/man/man8/slacker.8
-mkdir -p /etc/slacker/templates
-for f in slacker.conf mirrors repos blacklist; do
-  install -m0644 examples/etc-slacker/current/$f /etc/slacker/$f
+install -m0755 target/release/slacker /usr/bin/slacker
+install -m0644 man/slacker.8 /usr/man/man8/slacker.8
+mkdir -p /etc/slacker
+for f in slacker.conf distro-upgrade.conf mirrors repos blacklist; do
+  install -m0644 CONF/etc-slacker/current/$(uname -m)/$f /etc/slacker/$f
 done
 ```
+
+(`/etc/slacker/templates/` viene creata da slacker stesso al primo
+`generate-template`.)
 
 Non serve root per compilare né per eseguire la suite di test; solo i comandi che
 modificano il sistema richiedono root.
@@ -49,20 +55,26 @@ cargo test            # tutti i test passano; la compilazione è senza avvisi
 ### Dipendenze
 
 slacker è deliberatamente leggero in dipendenze. Crate dirette: `clap`, `ureq`,
-`md-5`, `regex`. Tutto ciò che è pesante è delegato agli strumenti che Slackware già
+`md-5`, `regex`, `rusqlite`. Tutto ciò che è pesante è delegato agli strumenti che Slackware già
 fornisce:
 
 - `installpkg` / `upgradepkg` / `removepkg` per le operazioni sui pacchetti,
-- `gpg` per la verifica delle firme,
+- `gpg2` (o `gpg` se manca) per la verifica delle firme,
 - `bzip2` per il MANIFEST,
-- `sha256sum` per le somme SHA.
+- `sha256sum` per le somme SHA,
+- `diff` per `new-config`.
 
 Il TLS è gestito nel processo stesso da **rustls** (tramite la feature `tls` di
-`ureq`), perciò slacker **non ha alcuna dipendenza da `libssl`/OpenSSL di sistema**.
-È deliberato: un binario senza `libssl` da soddisfare continua a funzionare su una
-base più vecchia di quella su cui è stato compilato — ed è ciò che consente a uno
-slacker compilato su `-current` di guidare un aggiornamento di distribuzione su una
-macchina 15.0 (vedi [[Distribution Upgrade]]).
+`ureq`), e SQLite (letto da `resolve-stock`) è compilato all'interno tramite la
+feature `bundled` di `rusqlite`, perciò slacker **non collega né OpenSSL né SQLite
+di sistema**. Al binario serve dal sistema poco più della libreria C.
+
+### slacker-gui
+
+L'interfaccia grafica è separata da slacker e non è leggera in dipendenze: collega
+**GTK4** e **libadwaita (>= 1.5)**, e richiede **polkit** (`pkexec`) con un agente
+di autenticazione nella sessione per le azioni che modificano il sistema. slacker
+stesso non dipende da essa.
 
 ### Note di pacchettizzazione
 

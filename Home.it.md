@@ -19,10 +19,11 @@ priorità scegli *tu*, quindi può collocarsi ovunque nella tua pila — e una p
 alta e distinta **blocca** i pacchetti di un repository, così che nulla di priorità
 inferiore possa mai sostituirli o retrocederli in silenzio.
 
-> **Stato: beta / in sviluppo.** slacker si compila e funziona su
-> **Slackware -current** — 64 bit (x86_64) e, dalla 0.9.0, 32 bit (i586/i686) — ed
-> è offerto a chi vuole provarlo. *Non* è pensato per Slackware 15.0 e non lo sarà
-> mai. Vedi [[Status and Roadmap]].
+> **Stato: beta / in sviluppo.** slacker **non è ancora stato rilasciato**. Fino a
+> Slackware 16.0 si rivolge solo al **ramo di sviluppo** — 64 bit (x86_64) e, dalla
+> 0.9.0, 32 bit (i586/i686) — ed è offerto a chi vuole provarlo; sarà rilasciato
+> con la 16.0. *Non* è pensato per Slackware 15.0 e non lo sarà mai. Vedi
+> [[Status and Roadmap]].
 
 ---
 

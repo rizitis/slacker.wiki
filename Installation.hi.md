@@ -9,7 +9,10 @@ Slackware पर आप SlackBuild से बनी **बाइनरी पै�
 
 - निष्पाद्य `slacker` (`/usr/bin/slacker`),
 - man पृष्ठ (`man slacker`),
-- `/etc/slacker/` के अंतर्गत सादा-पाठ विन्यास फ़ाइलें।
+- `/etc/slacker/` के अंतर्गत सादा-पाठ विन्यास फ़ाइलें,
+- bash, zsh और fish के लिए शेल कम्प्लीशन,
+- **slacker-gui** (`/usr/bin/slacker-gui`), उसकी डेस्कटॉप प्रविष्टि, आइकन और वह polkit
+  नीति जिसके ज़रिए वह परिवर्तन root के रूप में करता है।
 
 **आप कुछ भी प्रतिलिपि नहीं करते।** पैकेज स्थापित करने के बाद, एकमात्र विन्यास दो फ़ाइलें
 संपादित करना है — `mirrors` में एक मिरर चुनना और `repos` में अपने रिपॉज़िटरी की
@@ -30,13 +33,16 @@ Slackware पर आप SlackBuild से बनी **बाइनरी पै�
 
 ```sh
 cargo build --release
-install -m0755 target/release/slacker /usr/sbin/slacker
-install -m0644 slacker.8 /usr/man/man8/slacker.8
-mkdir -p /etc/slacker/templates
-for f in slacker.conf mirrors repos blacklist; do
-  install -m0644 examples/etc-slacker/current/$f /etc/slacker/$f
+install -m0755 target/release/slacker /usr/bin/slacker
+install -m0644 man/slacker.8 /usr/man/man8/slacker.8
+mkdir -p /etc/slacker
+for f in slacker.conf distro-upgrade.conf mirrors repos blacklist; do
+  install -m0644 CONF/etc-slacker/current/$(uname -m)/$f /etc/slacker/$f
 done
 ```
+
+(`/etc/slacker/templates/` को slacker पहली बार `generate-template` चलने पर स्वयं
+बनाता है।)
 
 बनाने या परीक्षण-समूह चलाने के लिए root की आवश्यकता नहीं; केवल तंत्र बदलने वाले आदेशों
 को root चाहिए।
@@ -49,18 +55,24 @@ cargo test            # सभी परीक्षण उत्तीर्ण
 ### निर्भरताएँ
 
 slacker जानबूझकर कम-निर्भरता वाला है। प्रत्यक्ष क्रेट: `clap`, `ureq`, `md-5`,
-`regex`। हर भारी काम उन्हीं उपकरणों को सौंपा जाता है जो Slackware पहले से देता है:
+`regex`, `rusqlite`। हर भारी काम उन्हीं उपकरणों को सौंपा जाता है जो Slackware पहले से देता है:
 
 - `installpkg` / `upgradepkg` / `removepkg` — असली पैकेज संक्रियाओं के लिए,
-- `gpg` — हस्ताक्षर सत्यापन के लिए,
+- `gpg2` (न हो तो `gpg`) — हस्ताक्षर सत्यापन के लिए,
 - `bzip2` — MANIFEST के लिए,
-- `sha256sum` — SHA चेकसम के लिए।
+- `sha256sum` — SHA चेकसम के लिए,
+- `diff` — `new-config` के लिए।
 
 TLS को प्रक्रिया के भीतर ही **rustls** संभालता है (`ureq` के `tls` फ़ीचर के माध्यम से),
-इसलिए slacker की **`libssl`/तंत्र-OpenSSL पर कोई निर्भरता बिलकुल नहीं** है। यह जानबूझकर
-है: जिस बाइनरी को `libssl` संतुष्ट करने की ज़रूरत नहीं, वह उस आधार से पुराने आधार पर भी
-चलती रहती है जिस पर वह बनी थी — यही वह बात है जो `-current` पर बनी slacker को 15.0 मशीन
-पर वितरण-उन्नयन चलाने देती है (देखें [[Distribution Upgrade]])।
+और SQLite (जिसे `resolve-stock` पढ़ता है) `rusqlite` के `bundled` फ़ीचर से बाइनरी में ही
+कम्पाइल होता है, इसलिए slacker **न तंत्र के OpenSSL से लिंक होता है, न तंत्र के SQLite
+से**। बाइनरी को तंत्र से C लाइब्रेरी के अलावा लगभग कुछ नहीं चाहिए।
+
+### slacker-gui
+
+ग्राफ़िकल फ़्रंट-एंड slacker से अलग है और कम-निर्भरता वाला नहीं है: यह **GTK4** और
+**libadwaita (>= 1.5)** से लिंक होता है, और तंत्र बदलने वाली क्रियाओं के लिए सत्र में
+प्रमाणीकरण एजेंट के साथ **polkit** (`pkexec`) चाहिए। slacker स्वयं इस पर निर्भर नहीं है।
 
 ### पैकेजिंग टिप्पणियाँ
 

@@ -9,7 +9,10 @@
 
 - το εκτελέσιμο `slacker` (`/usr/bin/slacker`),
 - τη σελίδα man (`man slacker`),
-- τα αρχεία ρυθμίσεων απλού κειμένου κάτω από το `/etc/slacker/`.
+- τα αρχεία ρυθμίσεων απλού κειμένου κάτω από το `/etc/slacker/`,
+- τα shell completions για bash, zsh και fish,
+- το **slacker-gui** (`/usr/bin/slacker-gui`), με το desktop entry, τα εικονίδια και
+  το polkit policy που χρησιμοποιεί για να κάνει τις αλλαγές ως root.
 
 **Δεν αντιγράφεις τίποτα.** Μετά την εγκατάσταση του πακέτου, το μόνο στήσιμο είναι
 να επεξεργαστείς δύο αρχεία — να διαλέξεις mirror στο `mirrors` και να ορίσεις τις
@@ -31,13 +34,16 @@
 
 ```sh
 cargo build --release
-install -m0755 target/release/slacker /usr/sbin/slacker
-install -m0644 slacker.8 /usr/man/man8/slacker.8
-mkdir -p /etc/slacker/templates
-for f in slacker.conf mirrors repos blacklist; do
-  install -m0644 examples/etc-slacker/current/$f /etc/slacker/$f
+install -m0755 target/release/slacker /usr/bin/slacker
+install -m0644 man/slacker.8 /usr/man/man8/slacker.8
+mkdir -p /etc/slacker
+for f in slacker.conf distro-upgrade.conf mirrors repos blacklist; do
+  install -m0644 CONF/etc-slacker/current/$(uname -m)/$f /etc/slacker/$f
 done
 ```
+
+(Το `/etc/slacker/templates/` το φτιάχνει ο ίδιος ο slacker στο πρώτο
+`generate-template`.)
 
 Δε χρειάζεται root για να χτίσεις ή να τρέξεις τη σουίτα tests· μόνο οι εντολές που
 μεταβάλλουν το σύστημα χρειάζονται root.
@@ -50,20 +56,27 @@ cargo test            # όλα τα tests περνούν· το build είναι
 ### Εξαρτήσεις
 
 Ο slacker είναι σκόπιμα ελαφρύς σε εξαρτήσεις. Άμεσα crates: `clap`, `ureq`,
-`md-5`, `regex`. Κάθε τι βαρύ εκτελείται μέσω των εργαλείων που ήδη έρχονται με το
+`md-5`, `regex`, `rusqlite`. Κάθε τι βαρύ εκτελείται μέσω των εργαλείων που ήδη έρχονται με το
 Slackware:
 
 - `installpkg` / `upgradepkg` / `removepkg` για τις πραγματικές ενέργειες πακέτων,
-- `gpg` για την επαλήθευση υπογραφών,
+- `gpg2` (ή `gpg` αν λείπει) για την επαλήθευση υπογραφών,
 - `bzip2` για το MANIFEST,
-- `sha256sum` για τα SHA checksums.
+- `sha256sum` για τα SHA checksums,
+- `diff` για το `new-config`.
 
 Το TLS το χειρίζεται in-process το **rustls** (μέσω του feature `tls` του `ureq`),
-οπότε ο slacker **δεν έχει καθόλου εξάρτηση από `libssl`/system-OpenSSL**. Αυτό
-είναι σκόπιμο: ένα binary χωρίς `libssl` να ικανοποιήσει συνεχίζει να τρέχει πάνω
-σ' ένα παλιότερο base απ' αυτό που χτίστηκε — κι αυτό είναι που επιτρέπει σ' έναν
-slacker χτισμένο σε `-current` να οδηγήσει μια αναβάθμιση διανομής σ' ένα μηχάνημα
-15.0 (δες [[Distribution Upgrade]]).
+και η SQLite (που τη διαβάζει το `resolve-stock`) μπαίνει μέσα στο binary μέσω του
+feature `bundled` του `rusqlite`, οπότε ο slacker **δεν κάνει link ούτε σε
+system-OpenSSL ούτε σε system-SQLite**. Από το σύστημα χρειάζεται ελάχιστα
+περισσότερα από τη βιβλιοθήκη C.
+
+### slacker-gui
+
+Το γραφικό front-end είναι ξεχωριστό από τον slacker και δεν είναι ελαφρύ σε
+εξαρτήσεις: κάνει link σε **GTK4** και **libadwaita (>= 1.5)**, και χρειάζεται
+**polkit** (`pkexec`) με authentication agent στη συνεδρία για τις ενέργειες που
+αλλάζουν το σύστημα. Ο ίδιος ο slacker δεν εξαρτάται από αυτό.
 
 ### Σημειώσεις packaging
 

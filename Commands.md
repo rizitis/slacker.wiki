@@ -23,7 +23,7 @@ The full reference for all **38 actions**, with the exact descriptions printed b
 |---|---|
 | `update [gpg]` | Refresh metadata from every repo. `update gpg` imports repo GPG keys. A repo whose metadata cannot be fetched (bad URL, 404, DNS) is listed as **unreachable**, never as having new content - it is still retried, but nothing is promised that will not happen. |
 | `check-updates` | Check every configured repo for pending updates (**exit 100** if any). A repo that cannot be reached is reported as **unreachable (check its URL)**, distinct from one that was never updated. |
-| `show-changelog [REPO]` | Print a repo's cached ChangeLog. With no argument, the official (tracked) repo; name a repo to fetch and show that one instead. |
+| `show-changelog [REPO]` | Print a repo's ChangeLog, read from the repo's URL each time (a `file://` repo is read from disk); a cached copy is shown only when the repo cannot be reached. With no argument, the official (tracked) repo; name a repo to show that one instead. |
 | `history [NAME]` | Show a chronological log of package changes - installed, upgraded and removed, and when - newest first. Derived from the pkgtools admin directories, so it also reflects changes made outside slacker. See [[Package History]]. |
 
 ## Querying (read-only, no root)
@@ -60,7 +60,7 @@ The full reference for all **38 actions**, with the exact descriptions printed b
 | Command | What it does |
 |---|---|
 | `upgrade-all` | Upgrade every installed package that has a newer revision - honouring priority (no migration, no downgrade). |
-| `upgrade-dist {current\|VERSION}` | **Distribution upgrade** to a different Slackware release (e.g. 15.0 → -current). The target is an explicit argument; allowed routes are a fail-closed whitelist. UNLIKE every other command it deliberately ignores source priority and the blacklist and takes the target's version of every package. Re-points the mirror/repos, upgrades everything (core first, GnuPG chain last), runs install-new + clean-system + a second pass, and ends with a kernel reminder. `--dry-run` first. See [[Distribution Upgrade]]. |
+| `upgrade-dist {current\|VERSION}` | **Distribution upgrade** to a different Slackware release (from 16.0 onwards). The target is an explicit argument; allowed routes are a fail-closed whitelist. UNLIKE every other command it deliberately ignores source priority and the blacklist and takes the target's version of every package. Re-points the mirror/repos, upgrades everything (core first, GnuPG chain last), runs install-new + clean-system + a second pass, and ends with a kernel reminder. `--dry-run` first. See [[Distribution Upgrade]]. |
 | `install-new [REPO...]` | Install every package the selected repos provide that you don't already have - the "fill what's missing" counterpart to `install @repo`. Catches both packages newly added to the distribution and ones you removed, and stays correct across any number of updates. Honours source/tag priority and the blacklist (frozen packages are skipped); a new build/version of an installed package is an upgrade (use `upgrade-all`), not new. Default: official repo(s) only; name repos to use those instead. |
 | `clean-system` | Remove installed packages no longer in the official baseline - the official repo plus any `immutable` repo. slackpkg-style: a package the distribution dropped is removed even if a third-party repo still ships the name. Kept by the blacklist, an `IGNORE_TAGS` build tag, or an immutable repo. See [[Common Workflows]]. |
 | `clean-cache [REPO...]` | Delete downloaded package files from the cache. Repo metadata and GPG keys are never touched. Optionally limit to named repos. |
@@ -198,8 +198,9 @@ flowchart LR
 
 ## Privileges and locking
 
-Read-only commands (`search`, `info`, `file-search`, `check-updates`,
-`show-changelog`, `history`, `find-mirror`) run as **any user**. Everything that changes the
+Read-only commands (`search`, `info`, `file-search`, `list-repos`, `status`,
+`check-updates`, `show-changelog`, `history`, `find-mirror`) run as **any
+user**. Everything that changes the
 system, cache, or config must be run as **root**. Mutating commands take an
 exclusive lock (`/run/slacker.lock`) so only one runs at a time; queries take no
 lock and run freely in parallel.

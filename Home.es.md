@@ -19,10 +19,11 @@ dependencias. El mirror oficial es solo un repositorio más cuya prioridad elige
 distinta **bloquea** los paquetes de un repositorio para que nada de menor
 prioridad pueda nunca reemplazarlos ni degradarlos en silencio.
 
-> **Estado: beta / en desarrollo.** slacker se compila y funciona en
-> **Slackware -current** — 64 bits (x86_64) y, desde la 0.9.0, 32 bits
-> (i586/i686) — y se ofrece a quienes quieran probarlo. *No* está pensado para
-> Slackware 15.0 y nunca lo estará. Véase [[Status and Roadmap]].
+> **Estado: beta / en desarrollo.** slacker **aún no se ha publicado**. Hasta
+> Slackware 16.0 solo se dirige a la **rama de desarrollo** — 64 bits (x86_64) y,
+> desde la 0.9.0, 32 bits (i586/i686) — y se ofrece a quienes quieran probarlo; se
+> publicará con 16.0. *No* está pensado para Slackware 15.0 y nunca lo estará.
+> Véase [[Status and Roadmap]].
 
 ---
 

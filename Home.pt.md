@@ -20,9 +20,10 @@ uma prioridade alta e distinta **tranca** os pacotes de um repositório, de modo
 nada de prioridade inferior possa alguma vez substituí-los ou rebaixá-los em
 silêncio.
 
-> **Estado: beta / em desenvolvimento.** O slacker compila e corre em
-> **Slackware -current** — 64 bits (x86_64) e, desde a 0.9.0, 32 bits (i586/i686)
-> — e é disponibilizado a quem quiser testar. *Não* se destina ao Slackware 15.0 e
+> **Estado: beta / em desenvolvimento.** O slacker **ainda não foi lançado**. Até
+> ao Slackware 16.0 destina-se apenas ao **ramo de desenvolvimento** — 64 bits
+> (x86_64) e, desde a 0.9.0, 32 bits (i586/i686) — e é disponibilizado a quem
+> quiser testar; será lançado com o 16.0. *Não* se destina ao Slackware 15.0 e
 > nunca se destinará. Ver [[Status and Roadmap]].
 
 ---

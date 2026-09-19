@@ -9,7 +9,10 @@
 
 - исполняемый файл `slacker` (`/usr/bin/slacker`),
 - man-страницу (`man slacker`),
-- текстовые файлы конфигурации в `/etc/slacker/`.
+- текстовые файлы конфигурации в `/etc/slacker/`,
+- автодополнение для bash, zsh и fish,
+- **slacker-gui** (`/usr/bin/slacker-gui`) с ярлыком рабочего стола, значками и
+  правилом polkit, через которое он выполняет изменения от root.
 
 **Вы ничего не копируете.** После установки пакета единственная настройка — это
 отредактировать два файла (выбрать зеркало в `mirrors` и задать приоритеты
@@ -30,13 +33,15 @@
 
 ```sh
 cargo build --release
-install -m0755 target/release/slacker /usr/sbin/slacker
-install -m0644 slacker.8 /usr/man/man8/slacker.8
-mkdir -p /etc/slacker/templates
-for f in slacker.conf mirrors repos blacklist; do
-  install -m0644 examples/etc-slacker/current/$f /etc/slacker/$f
+install -m0755 target/release/slacker /usr/bin/slacker
+install -m0644 man/slacker.8 /usr/man/man8/slacker.8
+mkdir -p /etc/slacker
+for f in slacker.conf distro-upgrade.conf mirrors repos blacklist; do
+  install -m0644 CONF/etc-slacker/current/$(uname -m)/$f /etc/slacker/$f
 done
 ```
+
+(`/etc/slacker/templates/` slacker создаёт сам при первом `generate-template`.)
 
 Для сборки и запуска набора тестов root не нужен; root требуется только командам,
 изменяющим систему.
@@ -49,20 +54,27 @@ cargo test            # все тесты проходят; сборка без 
 ### Зависимости
 
 slacker намеренно лёгок по зависимостям. Прямые крейты: `clap`, `ureq`, `md-5`,
-`regex`. Всё тяжёлое вынесено во внешние инструменты, которые Slackware уже
+`regex`, `rusqlite`. Всё тяжёлое вынесено во внешние инструменты, которые Slackware уже
 поставляет:
 
 - `installpkg` / `upgradepkg` / `removepkg` — для собственно операций с пакетами,
-- `gpg` — для проверки подписей,
+- `gpg2` (или `gpg`, если его нет) — для проверки подписей,
 - `bzip2` — для MANIFEST,
-- `sha256sum` — для контрольных сумм SHA.
+- `sha256sum` — для контрольных сумм SHA,
+- `diff` — для `new-config`.
 
 TLS обрабатывается внутри процесса библиотекой **rustls** (через feature `tls`
-крейта `ureq`), так что у slacker **вовсе нет зависимости от `libssl`/системного
-OpenSSL**. Это сделано намеренно: бинарник, которому не нужен `libssl`, продолжает
-работать на более старой базе, чем та, на которой он был собран, — именно это
-позволяет slacker, собранному на `-current`, провести обновление дистрибутива на
-машине 15.0 (см. [[Distribution Upgrade]]).
+крейта `ureq`), а SQLite (её читает `resolve-stock`) встроена в бинарник через
+feature `bundled` крейта `rusqlite`, поэтому slacker **не линкуется ни с
+системным OpenSSL, ни с системной SQLite**. От системы бинарнику нужно немногим
+больше, чем библиотека C.
+
+### slacker-gui
+
+Графический интерфейс отделён от slacker и не лёгок по зависимостям: он
+линкуется с **GTK4** и **libadwaita (>= 1.5)** и требует **polkit** (`pkexec`) с
+агентом аутентификации в сеансе для действий, изменяющих систему. Сам slacker от
+него не зависит.
 
 ### Заметки по упаковке
 

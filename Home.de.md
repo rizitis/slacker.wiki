@@ -20,10 +20,11 @@ beliebiger Stelle deines Stapels stehen, und eine eigene, hohe Priorität
 **sperrt** die Pakete eines Repositorys, sodass nichts von niedrigerer Priorität
 sie jemals stillschweigend ersetzen oder herabstufen kann.
 
-> **Status: Beta / in Entwicklung.** slacker baut und läuft auf
-> **Slackware -current** — 64-Bit (x86_64) und, seit 0.9.0, 32-Bit (i586/i686) —
-> und wird Testern angeboten. Es ist *nicht* für Slackware 15.0 gedacht und wird
-> es nie sein. Siehe [[Status and Roadmap]].
+> **Status: Beta / in Entwicklung.** slacker ist **noch nicht veröffentlicht**. Bis
+> Slackware 16.0 richtet es sich nur an den **Entwicklungszweig** — 64-Bit (x86_64)
+> und, seit 0.9.0, 32-Bit (i586/i686) — und wird Testern angeboten; veröffentlicht
+> wird es mit 16.0. Es ist *nicht* für Slackware 15.0 gedacht und wird es nie sein.
+> Siehe [[Status and Roadmap]].
 
 ---
 

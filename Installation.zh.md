@@ -8,7 +8,10 @@
 
 - 可执行文件 `slacker`（`/usr/bin/slacker`），
 - man 手册页（`man slacker`），
-- `/etc/slacker/` 下的纯文本配置文件。
+- `/etc/slacker/` 下的纯文本配置文件，
+- bash、zsh 和 fish 的 shell 补全，
+- **slacker-gui**（`/usr/bin/slacker-gui`），以及它的桌面条目、图标和它用来以 root
+  身份执行更改的 polkit 策略。
 
 **你无需复制任何东西。** 安装软件包之后，唯一的配置就是编辑两个文件 —— 在 `mirrors`
 中选一个镜像，在 `repos` 中设定仓库优先级 —— 然后运行 `slacker status`（它会检查
@@ -27,13 +30,15 @@ Slackware 附带 Rust 1.96，完全可用。（crate 本身是 edition 2021，�
 
 ```sh
 cargo build --release
-install -m0755 target/release/slacker /usr/sbin/slacker
-install -m0644 slacker.8 /usr/man/man8/slacker.8
-mkdir -p /etc/slacker/templates
-for f in slacker.conf mirrors repos blacklist; do
-  install -m0644 examples/etc-slacker/current/$f /etc/slacker/$f
+install -m0755 target/release/slacker /usr/bin/slacker
+install -m0644 man/slacker.8 /usr/man/man8/slacker.8
+mkdir -p /etc/slacker
+for f in slacker.conf distro-upgrade.conf mirrors repos blacklist; do
+  install -m0644 CONF/etc-slacker/current/$(uname -m)/$f /etc/slacker/$f
 done
 ```
+
+（`/etc/slacker/templates/` 由 slacker 在第一次 `generate-template` 时自行创建。）
 
 构建或运行测试套件无需 root；只有会改动系统的命令才需要 root。
 
@@ -44,19 +49,25 @@ cargo test            # 所有测试通过；构建无任何警告
 
 ### 依赖
 
-slacker 在依赖上刻意保持精简。直接 crate：`clap`、`ureq`、`md-5`、`regex`。一切
+slacker 在依赖上刻意保持精简。直接 crate：`clap`、`ureq`、`md-5`、`regex`、`rusqlite`。一切
 繁重的工作都交给 Slackware 本就附带的工具：
 
 - `installpkg` / `upgradepkg` / `removepkg` —— 实际的软件包操作，
-- `gpg` —— 签名校验，
+- `gpg2`（缺失时用 `gpg`）—— 签名校验，
 - `bzip2` —— MANIFEST，
-- `sha256sum` —— SHA 校验和。
+- `sha256sum` —— SHA 校验和，
+- `diff` —— `new-config`。
 
-TLS 由 **rustls** 在进程内处理（通过 `ureq` 的 `tls` feature），因此 slacker
-**完全不依赖 `libssl`/系统 OpenSSL**。这是有意为之：一个无需满足 `libssl` 的二进制
-文件，能在比其构建环境更旧的基础系统上继续运行 —— 正是这一点，让一个在 `-current`
-上构建的 slacker 能够在 15.0 的机器上驱动一次发行版升级（参见
-[[Distribution Upgrade]]）。
+TLS 由 **rustls** 在进程内处理（通过 `ureq` 的 `tls` feature），SQLite（供
+`resolve-stock` 读取）则通过 `rusqlite` 的 `bundled` feature 编译进二进制，因此
+slacker **既不链接系统 OpenSSL，也不链接系统 SQLite**。除了 C 库之外，这个二进制
+几乎不需要系统提供别的东西。
+
+### slacker-gui
+
+图形前端与 slacker 相互独立，并不精简依赖：它链接 **GTK4** 和
+**libadwaita（>= 1.5）**，并且需要 **polkit**（`pkexec`）以及会话中的认证代理，
+用于执行会改动系统的操作。slacker 本身不依赖它。
 
 ### 打包说明
 

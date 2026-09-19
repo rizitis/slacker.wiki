@@ -33,10 +33,11 @@ flowchart LR
   class W green
 ```
 
-> **Status: beta / work in progress.** slacker builds and runs on
-> **Slackware -current** - 64-bit (x86_64) and, as of 0.9.0, 32-bit (i586/i686) -
-> and is offered for testers. It is *not* built for Slackware 15.0 and never will
-> be. See [[Status and Roadmap]].
+> **Status: beta / work in progress.** slacker is **not released yet**. Until
+> Slackware 16.0 it targets the **development branch** only - 64-bit (x86_64) and,
+> as of 0.9.0, 32-bit (i586/i686) - and is offered for testers; it will be
+> released with 16.0. It is *not* built for Slackware 15.0 and never will be. See
+> [[Status and Roadmap]].
 
 ---
 
@@ -91,7 +92,7 @@ Full walkthrough: [[Quick Start]].
 
 | | |
 |---|---|
-| [[Installation]] | binary package and building from source |
+| [[Installation]] | binary package (slacker + slacker-gui) and building from source |
 | [[Quick Start]] | first-time setup, step by step |
 | [[Configuration]] | `slacker.conf`, `mirrors`, `repos`, `blacklist` |
 | [[Repositories and Priority]] | the priority model, `subtree`, pins, `@` selectors |

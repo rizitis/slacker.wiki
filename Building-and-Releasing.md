@@ -88,11 +88,15 @@ Run this when you finalise a release against the target Slackware's rustc.
 
 ## Tips and pitfalls
 
-- **No OpenSSL to vendor or link.** TLS is `rustls` (via `ureq`'s `tls` feature),
-  pure-Rust and vendored with everything else - there is no `native-tls`/system
-  OpenSSL dependency. The shipped binary has **no `libssl`** to satisfy, which is
-  deliberate: it keeps slacker running on an older base than it was built on (the
-  reason a `-current` binary can drive `upgrade-dist` on a 15.0 box).
+- **No OpenSSL or SQLite to link.** TLS is `rustls` (via `ureq`'s `tls`
+  feature), pure-Rust and vendored with everything else - there is no
+  `native-tls`/system OpenSSL dependency. SQLite comes from `rusqlite`'s `bundled`
+  feature: its C source is vendored with the crate and compiled in, so the build
+  needs a C compiler but the shipped binary links **no system `libsqlite3`**.
+- **slacker-gui** is a second crate with its own `Cargo.toml` and `Cargo.lock`
+  (gtk4-rs 0.10, libadwaita-rs 0.8). Freeze and vendor it the same way. Unlike
+  slacker it links system libraries (GTK4, libadwaita), so it builds only
+  against the GTK stack of the release it is built for.
 - The danger is one-way: only **newer crates** threaten you, never a newer rustc.
   Lock + vendor → builds with the same or newer toolchain indefinitely.
 - **Unfreezing** is deliberate: `cargo update` → `cargo vendor` again → re-test →

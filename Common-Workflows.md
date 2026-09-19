@@ -41,8 +41,8 @@ fresh install. See [[Quick Start]].
 
 ## Upgrade the whole system to a new Slackware release
 
-A distribution upgrade (e.g. 15.0 → -current) is one command - but a big, one-way
-one. **Always preview it first:**
+A distribution upgrade (a move to a new Slackware release, from 16.0 onwards) is
+one command - but a big, one-way one. **Always preview it first:**
 
 ```sh
 slacker --dry-run upgrade-dist current     # show the route + plan, change nothing
