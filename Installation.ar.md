@@ -9,7 +9,7 @@
 على Slackware تُثبِّت **الحزمة الثنائية** المبنيّة من SlackBuild. وهي تضع كل شيءٍ
 في موضعه نيابةً عنك:
 
-- الملفُّ التنفيذيُّ `slacker` (`/usr/local/sbin/slacker`)،
+- الملفُّ التنفيذيُّ `slacker` (`/usr/bin/slacker`)،
 - صفحة الدليل (`man slacker`)،
 - ملفّات الإعداد النصّية الصِّرفة تحت `/etc/slacker/`.
 

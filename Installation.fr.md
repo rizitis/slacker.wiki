@@ -7,7 +7,7 @@
 Sur Slackware, vous installez le **paquet binaire** construit à partir du
 SlackBuild. Il met tout en place pour vous :
 
-- l'exécutable `slacker` (`/usr/local/sbin/slacker`),
+- l'exécutable `slacker` (`/usr/bin/slacker`),
 - la page de manuel (`man slacker`),
 - les fichiers de configuration en texte brut sous `/etc/slacker/`.
 

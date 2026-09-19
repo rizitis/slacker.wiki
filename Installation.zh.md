@@ -6,7 +6,7 @@
 
 在 Slackware 上，你安装由 SlackBuild 构建的**二进制软件包**。它会替你把一切就位：
 
-- 可执行文件 `slacker`（`/usr/local/sbin/slacker`），
+- 可执行文件 `slacker`（`/usr/bin/slacker`），
 - man 手册页（`man slacker`），
 - `/etc/slacker/` 下的纯文本配置文件。
 

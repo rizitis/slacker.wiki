@@ -7,7 +7,7 @@
 Slackware पर आप SlackBuild से बनी **बाइनरी पैकेज** स्थापित करते हैं। यह आपके लिए सब कुछ
 यथास्थान रख देता है:
 
-- निष्पाद्य `slacker` (`/usr/local/sbin/slacker`),
+- निष्पाद्य `slacker` (`/usr/bin/slacker`),
 - man पृष्ठ (`man slacker`),
 - `/etc/slacker/` के अंतर्गत सादा-पाठ विन्यास फ़ाइलें।
 

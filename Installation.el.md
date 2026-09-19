@@ -7,7 +7,7 @@
 Στο Slackware εγκαθιστάς το **δυαδικό πακέτο** που χτίστηκε από το SlackBuild. Σου
 βάζει τα πάντα στη θέση τους:
 
-- το εκτελέσιμο `slacker` (`/usr/local/sbin/slacker`),
+- το εκτελέσιμο `slacker` (`/usr/bin/slacker`),
 - τη σελίδα man (`man slacker`),
 - τα αρχεία ρυθμίσεων απλού κειμένου κάτω από το `/etc/slacker/`.
 

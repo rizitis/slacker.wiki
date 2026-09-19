@@ -7,7 +7,7 @@
 Su Slackware installi il **pacchetto binario** costruito dal SlackBuild. Mette
 tutto al suo posto per te:
 
-- l'eseguibile `slacker` (`/usr/local/sbin/slacker`),
+- l'eseguibile `slacker` (`/usr/bin/slacker`),
 - la pagina di manuale (`man slacker`),
 - i file di configurazione in testo semplice sotto `/etc/slacker/`.
 
