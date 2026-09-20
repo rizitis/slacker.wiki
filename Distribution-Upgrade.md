@@ -97,9 +97,11 @@ whole sequence for you:
 6. **Configs and kernel.** It reconciles `*.new` files (`new-config`), where a
    dist-upgrade additionally offers **(A)ll new** - install every incoming config
    and keep the previous one as `.bak`, the shape of the script in Patrick's
-   upgrade HOWTO. The five identity/network files (`/etc/passwd`, `/etc/shadow`,
-   `/etc/group`, `/etc/rc.d/rc.inet1.conf`, `/etc/rc.d/rc.local`) are never
-   replaced and are left for you to merge by hand. It then prints a final
+   upgrade HOWTO. The six protected files (`/etc/passwd`, `/etc/shadow`,
+   `/etc/group`, `/etc/rc.d/rc.inet1.conf`, `/etc/rc.d/rc.local`,
+   `/etc/rc.d/rc.local_shutdown`) are never replaced and are left for you to
+   merge by hand: the five Patrick's script skips, plus `rc.local_shutdown`,
+   slacker's own addition. It then prints a final
    `status` and ends with a prominent **kernel / initrd / bootloader reminder**,
    following the upgrade HOWTO:
 
