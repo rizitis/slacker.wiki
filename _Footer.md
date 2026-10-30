@@ -1,1 +1,1 @@
-slacker - slackpkg + slackpkg+ in one - Apache-2.0 - by Ioannis Anagnostakis (rizitis) - beta / WIP, for Slackware -current (64-bit & 32-bit)
+slacker - a real package manager - Apache-2.0 - by Ioannis Anagnostakis (rizitis) - for Slackware systems (64-bit, 32-bit & aarch64)
