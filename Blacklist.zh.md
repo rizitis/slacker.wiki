@@ -2,9 +2,10 @@
 
 # 黑名单（blacklist）
 
-黑名单会冻结你不想被触动的软件包，并隐藏你不想被推荐的软件包。规则存放在
-`/etc/slacker/blacklist`（每行一条，`#` 表示注释），也可由 `frozen` 和 `unfrozen`
-命令替你添加和移除。
+黑名单会冻结你不想被触动的软件包，并隐藏你不想被推荐的软件包。同一文件也存放
+**pin** 和**依赖排除**（见下文）。规则存放在 `/etc/slacker/blacklist`（每行一条，`#`
+表示注释），也可由 `frozen`/`unfrozen`、`pin`/`unpin` 和 `nodep`/`undep` 命令替你添加
+和移除。
 
 > 黑名单与命令行的 PATTERN 匹配**不同**。PATTERN 是子串 + 系列 + 精确；而**黑名单
 > 规则是 glob 或未锚定的正则表达式**（外加 `series/` 和 `@repo` 限定），针对完整的
@@ -31,6 +32,8 @@
 - 可选的 **`@repo`** 前缀把规则限定到一个仓库 —— 按仓库**名称**或构建**标签**匹配：
   对可用软件包，是它的候选仓库；对已安装的，是它的来源。于是 `@testing xf86-.*`
   限定到 `testing` 仓库，而 `@_SBo foo` 限定到带有 `_SBo` 构建标签的软件包。
+  已安装软件包的来源，是提供该确切构建的仓库（否则是同名且同构建标签的仓库），也就是
+  `list-repos` 统计它时所归属的同一来源。
 
 ### 冻结 vs 隐藏
 
@@ -40,6 +43,10 @@
 | **未安装** | 从 `install-new`、升级和 `check-updates` 中**被隐藏**，但仍会在 `search`/`info` 中以 `[blacklisted]` 标记显示 |
 
 黑名单受**每一条会改动系统的命令**所遵守（包括 `reinstall`）。
+
+被冻结的软件包也永远不会作为依赖被拉入。但冻结对每个需要它的软件包都生效；若只想对
+**一个**软件包排除某个依赖，请改用依赖排除（见下文）。无论哪种情况，方案都会为被排除
+的依赖打印一行 `note:`。
 
 #### 冻结是回退，而非固定
 
@@ -166,6 +173,55 @@ pin 会以一个 `100%` 标记写入 `blacklist` 文件，因此你也可以手�
 Pin 与上面示例中的限定冻结之别：`@alienbob vlc` *冻结* alienbob 的 vlc（并允许其他
 仓库按优先级更新它）；`@alienbob 100% vlc` 把 vlc *pin* 到 alienbob（并不允许任何
 其他仓库提供它）。二者相反。
+
+---
+
+## 依赖排除：只对一个软件包不拉入某个依赖
+
+打包者有时会声明你并不需要的依赖：一个构建工具，或你不使用的数据库的驱动。**依赖
+排除**会阻止某个依赖为某一个软件包被拉入，而其他需要它的软件包仍会得到它。
+
+```
+slacker nodep python-sqlalchemy:python-psycopg2   # sqlalchemy 不带 psycopg2
+slacker nodep '*:cargo-auditable'                 # 对所有软件包（给 * 加引号）
+slacker nodep blueprint-compiler:xvfb-run python-sqlalchemy:python-mysqlclient
+slacker nodep                                      # （无参数）列出它们
+slacker undep python-sqlalchemy:python-psycopg2   # 移除一条
+```
+
+每条规则是 `blacklist` 文件中的一行，以 `!` 开头：
+
+```
+!python-sqlalchemy:python-psycopg2
+!*:cargo-auditable
+```
+
+它的行为：
+
+- 安装或升级 `python-sqlalchemy` 时，`python-psycopg2`（以及只有它才会拉入的东西，
+  如 `postgresql`）被排除在外。`python-sqlalchemy` 的其他依赖仍会照常拉入，之后新增的
+  依赖也一样。
+- 任何**其他**需要 `python-psycopg2` 的软件包（例如 `pgadmin`）仍会拉入它，
+  `install python-psycopg2` 也照常可用。这就是与冻结该依赖的区别：冻结对所有软件包
+  生效，并且也会阻止按名称安装它。
+- 方案会说明排除了什么：
+  `note: not pulling in 'python-psycopg2' for 'python-sqlalchemy' (!python-sqlalchemy:python-psycopg2)`。
+- `slacker info python-sqlalchemy` 会显示依赖并标出被排除的：
+  `requires: python-psycopg2 (not pulled in: !python-sqlalchemy:python-psycopg2), python-greenlet`。
+- 规则只作用于软件包**自身**所需的依赖。请写出真正需要该依赖的软件包（方案的
+  `for ...` 列会显示它）。`ghostty` 并不需要 `xvfb-run`；需要它的是
+  `blueprint-compiler`（`ghostty` 的一个依赖），所以规则是
+  `blueprint-compiler:xvfb-run`。如果你写成 `ghostty:xvfb-run`，`nodep` 会警告这条
+  规则不起作用，并给出 `blueprint-compiler:xvfb-run`（它只往下看一层；方案会显示所有
+  路径）。规则仍会被写入，因为仓库以后可能会加上这个依赖。
+- **仅限确切名称**，每条规则一个依赖，不含空格：`!a:b,c`、`!a :b` 或 `!py*:b` 会被
+  拒绝（若出现在文件中，`status` 会报告并忽略它们）。一个软件包的两个依赖请给出两个
+  参数；每个都会成为单独的一行，这样 `undep` 恰好移除一条。
+- `nodep` 会在写入任何内容之前检查所有参数，并一次性报告所有问题。没有任何仓库提供的
+  名称仍会被写入，并附带可能拼写错误的提示。
+- 不带参数的 `frozen` 不会列出这些规则；`nodep` 会列出。
+- `upgrade-dist` 会清空黑名单（保留 `blacklist.bak`），从而连同冻结和 pin 一起清除
+  这些规则。
 
 ---
 

@@ -3,9 +3,11 @@
 # Sperrliste (blacklist)
 
 Die Sperrliste friert Pakete ein, die du nicht angerührt haben willst, und
-verbirgt jene, die dir nicht angeboten werden sollen. Die Regeln leben in
+verbirgt jene, die dir nicht angeboten werden sollen. Dieselbe Datei enthält auch
+**Pins** und **Abhängigkeitsausschlüsse** (siehe unten). Die Regeln leben in
 `/etc/slacker/blacklist` (eine pro Zeile, `#` für Kommentare) oder werden für dich
-von den Befehlen `frozen` und `unfrozen` hinzugefügt und entfernt.
+von den Befehlen `frozen`/`unfrozen`, `pin`/`unpin` und `nodep`/`undep` hinzugefügt
+und entfernt.
 
 > Die Sperrliste ist **verschieden** vom PATTERN-Abgleich auf der Kommandozeile.
 > PATTERNs sind Teilzeichenkette + Serie + exakt; **Sperrlistenregeln sind Globs
@@ -40,6 +42,9 @@ von den Befehlen `frozen` und `unfrozen` hinzugefügt und entfernt.
   Kandidaten-Repository; für ein installiertes dessen Quelle. So grenzt `@testing
   xf86-.*` auf das Repo `testing` ein, während `@_SBo foo` auf Pakete mit dem
   Build-Tag `_SBo` eingrenzt.
+  Die Quelle eines installierten Pakets ist das Repo, das genau diesen Build anbietet
+  (sonst denselben Namen mit demselben Build-Tag), dieselbe Quelle, unter der
+  `list-repos` es zählt.
 
 ### Eingefroren vs. verborgen
 
@@ -50,6 +55,12 @@ von den Befehlen `frozen` und `unfrozen` hinzugefügt und entfernt.
 
 Die Sperrliste wird von **jedem das System verändernden Befehl** beachtet
 (einschließlich `reinstall`).
+
+Ein eingefrorenes Paket wird auch nie als Abhängigkeit hereingezogen. Ein
+Einfrieren gilt aber für jedes Paket, das es benötigt; um eine Abhängigkeit nur für
+**ein** Paket draußen zu lassen, verwende stattdessen einen Abhängigkeitsausschluss
+(unten). In beiden Fällen gibt der Plan eine `note:`-Zeile für die ausgelassene
+Abhängigkeit aus.
 
 #### Einfrieren ist ein Fallback, kein Pin
 
@@ -208,6 +219,64 @@ Pin vs. das eingegrenzte Einfrieren aus dem obigen Beispiel: `@alienbob vlc`
 *friert* alienbobs vlc *ein* (und lässt andere Repositorys es nach Priorität
 aktualisieren); `@alienbob 100% vlc` *pinnt* vlc an alienbob (und lässt kein anderes
 Repository es bereitstellen). Sie sind Gegensätze.
+
+---
+
+## Abhängigkeitsausschlüsse: eine Abhängigkeit für ein einzelnes Paket auslassen
+
+Manchmal deklariert ein Paketierer eine Abhängigkeit, die du nicht brauchst: ein
+Build-Werkzeug oder den Treiber für eine Datenbank, die du nicht nutzt. Ein
+**Abhängigkeitsausschluss** verhindert, dass eine Abhängigkeit für ein Paket
+hereingezogen wird, während jedes andere Paket, das sie benötigt, sie weiterhin
+bekommt.
+
+```
+slacker nodep python-sqlalchemy:python-psycopg2   # sqlalchemy ohne psycopg2
+slacker nodep '*:cargo-auditable'                 # für jedes Paket (das * in Anführungszeichen)
+slacker nodep blueprint-compiler:xvfb-run python-sqlalchemy:python-mysqlclient
+slacker nodep                                      # (ohne Argument) auflisten
+slacker undep python-sqlalchemy:python-psycopg2   # einen entfernen
+```
+
+Jede Regel ist eine Zeile in der `blacklist`-Datei, mit einem vorangestellten `!`:
+
+```
+!python-sqlalchemy:python-psycopg2
+!*:cargo-auditable
+```
+
+Wie er sich verhält:
+
+- Wenn `python-sqlalchemy` installiert oder aktualisiert wird, bleibt
+  `python-psycopg2` draußen (und alles, was nur es hereingezogen hätte, etwa
+  `postgresql`). Die übrigen Abhängigkeiten von `python-sqlalchemy` kommen weiterhin,
+  ebenso solche, die später hinzukommen.
+- Jedes **andere** Paket, das `python-psycopg2` benötigt (etwa ein `pgadmin`), zieht es
+  weiterhin herein, und `install python-psycopg2` funktioniert weiterhin. Das ist der
+  Unterschied zum Einfrieren der Abhängigkeit: Ein Einfrieren gilt für alle Pakete
+  und blockiert auch die Installation per Namen.
+- Der Plan sagt, was ausgelassen wurde:
+  `note: not pulling in 'python-psycopg2' for 'python-sqlalchemy' (!python-sqlalchemy:python-psycopg2)`.
+- `slacker info python-sqlalchemy` zeigt die Abhängigkeiten und markiert die
+  ausgeschlossenen: `requires: python-psycopg2 (not pulled in: !python-sqlalchemy:python-psycopg2), python-greenlet`.
+- Eine Regel wirkt nur auf das, was das Paket **selbst** benötigt. Nenne das Paket, das
+  die Abhängigkeit tatsächlich verlangt (die Spalte `for ...` im Plan zeigt es).
+  `ghostty` benötigt `xvfb-run` nicht; `blueprint-compiler` (eine Abhängigkeit von
+  `ghostty`) benötigt es, also lautet die Regel `blueprint-compiler:xvfb-run`.
+  Schreibst du `ghostty:xvfb-run`, warnt `nodep`, dass die Regel nichts bewirkt, und
+  schlägt `blueprint-compiler:xvfb-run` vor (es schaut eine Ebene tiefer; der Plan
+  zeigt alle Wege). Die Regel wird trotzdem geschrieben, da ein Repo die Abhängigkeit
+  später hinzufügen kann.
+- **Nur exakte Namen**, eine Abhängigkeit pro Regel, keine Leerzeichen: `!a:b,c`,
+  `!a :b` oder `!py*:b` werden abgelehnt (in der Datei meldet `status` sie, und sie
+  werden ignoriert). Für zwei Abhängigkeiten eines Pakets gib zwei Argumente an; jedes
+  wird eine eigene Zeile, sodass `undep` genau eine entfernt.
+- `nodep` prüft alle Argumente, bevor es etwas schreibt, und meldet alle Probleme
+  gemeinsam. Ein Name, den kein Repo anbietet, wird trotzdem geschrieben, mit einem
+  Hinweis auf einen möglichen Tippfehler.
+- `frozen` ohne Argument listet diese Regeln nicht auf; `nodep` tut es.
+- `upgrade-dist` leert die Sperrliste (und behält `blacklist.bak`), wodurch diese
+  Regeln zusammen mit Einfrierungen und Pins gelöscht werden.
 
 ---
 

@@ -3,9 +3,10 @@
 # Blacklist
 
 The blacklist freezes packages you do not want touched, and hides ones you do not
-want offered. Rules live in `/etc/slacker/blacklist` (one per line, `#` for
-comments), or are added and removed for you by the `frozen` and `unfrozen`
-commands.
+want offered. The same file also holds **pins** and **dependency exclusions**
+(see below). Rules live in `/etc/slacker/blacklist` (one per line, `#` for
+comments), or are added and removed for you by the `frozen`/`unfrozen`,
+`pin`/`unpin` and `nodep`/`undep` commands.
 
 > The blacklist is **different** from command-line PATTERN matching. PATTERNs are
 > substring + series + exact; **blacklist rules are globs or unanchored regular
@@ -34,8 +35,10 @@ commands.
     Anchor with `^...$` for an exact match.
 - The optional **`@repo`** prefix scopes the rule to one repository — matched by
   repo **name** *or* build **tag**: for an available package, its candidate repo;
-  for an installed one, its source. So `@testing xf86-.*` scopes to the `testing`
-  repo, while `@_SBo foo` scopes to packages carrying the `_SBo` build tag.
+  for an installed one, its source - the repo that ships that build (else the
+  same name with the same build tag), the same source `list-repos` counts it
+  under. So `@testing xf86-.*` scopes to the `testing` repo, while `@_SBo foo`
+  scopes to packages carrying the `_SBo` build tag.
 
 ### Frozen vs hidden
 
@@ -45,6 +48,10 @@ commands.
 | **not installed** | **hidden** from `install-new`, upgrades, and `check-updates`, but still shown by `search`/`info` marked `[blacklisted]` |
 
 The blacklist is honoured by **every mutating command** (including `reinstall`).
+A frozen package is also never pulled in as a dependency. A freeze applies to
+every package that requires it, though, so to keep a dependency out for **one**
+package only, use a dependency exclusion instead (below). Either way the plan
+prints a `note:` line for the dependency left out.
 
 #### Freeze is a fallback, not a pin
 
@@ -192,6 +199,61 @@ How it behaves:
 Pin vs the scoped freeze from the worked example above: `@alienbob vlc` *freezes*
 alienbob's vlc (and lets other repos update it by priority); `@alienbob 100% vlc`
 *pins* vlc to alienbob (and lets no other repo provide it). They are opposites.
+
+---
+
+## Dependency exclusions: leave one dependency out for one package
+
+Packagers sometimes list a dependency you do not need - a build tool, or the
+driver for a database you do not use. A **dependency exclusion** stops one
+dependency being pulled in for one package, while every other package that
+requires it still gets it.
+
+```
+slacker nodep python-sqlalchemy:python-psycopg2   # sqlalchemy without psycopg2
+slacker nodep '*:cargo-auditable'                 # for every package (quote the *)
+slacker nodep blueprint-compiler:xvfb-run python-sqlalchemy:python-mysqlclient
+slacker nodep                                      # (no argument) list them
+slacker undep python-sqlalchemy:python-psycopg2   # remove one
+```
+
+Each rule is one line in the `blacklist` file, with a leading `!`:
+
+```
+!python-sqlalchemy:python-psycopg2
+!*:cargo-auditable
+```
+
+How it behaves:
+
+- When `python-sqlalchemy` is installed or upgraded, `python-psycopg2` - and
+  whatever only it would have pulled in, such as `postgresql` - stays out. The
+  other dependencies of `python-sqlalchemy` still come in, and so do any new ones
+  it gains later.
+- Any **other** package that requires `python-psycopg2` (a `pgadmin`, say) still
+  pulls it in, and `install python-psycopg2` still works. That is the difference
+  from freezing the dependency: a freeze applies to every package, and blocks
+  installing it by name too.
+- The plan says what was left out:
+  `note: not pulling in 'python-psycopg2' for 'python-sqlalchemy' (!python-sqlalchemy:python-psycopg2)`.
+- `slacker info python-sqlalchemy` shows the dependencies and marks the excluded
+  ones: `requires: python-psycopg2 (not pulled in: !python-sqlalchemy:python-psycopg2), python-greenlet`.
+- A rule acts only on what the package **itself** requires. Name the package
+  that actually asks for the dependency - the plan's `for ...` column shows it.
+  `ghostty` does not require `xvfb-run`; `blueprint-compiler` (a dependency of
+  `ghostty`) does, so the rule is `blueprint-compiler:xvfb-run`. If you write
+  `ghostty:xvfb-run`, `nodep` warns that the rule does nothing and names
+  `blueprint-compiler:xvfb-run` (it looks one level down; the plan shows every
+  path). The rule is still written, since a repo may add the dependency later.
+- **Exact names only**, one dependency per rule, no spaces: `!a:b,c`, `!a :b` or
+  `!py*:b` are refused (in the file they are reported by `status` and ignored).
+  For two dependencies of one package, give two arguments; each becomes its own
+  line, so `undep` removes exactly one.
+- `nodep` checks every argument before writing anything and reports all problems
+  together. A name no repo offers is written anyway, with a typo hint.
+- `frozen` with no argument does not list these rules; `nodep` does.
+- `upgrade-dist` empties the blacklist (keeping `blacklist.bak`), which clears
+  these rules along with freezes and pins.
 
 ---
 

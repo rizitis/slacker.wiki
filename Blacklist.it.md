@@ -3,9 +3,10 @@
 # Lista nera (blacklist)
 
 La lista nera congela i pacchetti che non vuoi vengano toccati, e nasconde quelli
-che non vuoi ti vengano proposti. Le regole vivono in `/etc/slacker/blacklist` (una
-per riga, `#` per i commenti), oppure sono aggiunte e rimosse per te dai comandi
-`frozen` e `unfrozen`.
+che non vuoi ti vengano proposti. Lo stesso file contiene anche i **pin** e le
+**esclusioni di dipendenze** (vedi sotto). Le regole vivono in
+`/etc/slacker/blacklist` (una per riga, `#` per i commenti), oppure sono aggiunte e
+rimosse per te dai comandi `frozen`/`unfrozen`, `pin`/`unpin` e `nodep`/`undep`.
 
 > La lista nera è **diversa** dalla corrispondenza di PATTERN sulla riga di comando.
 > I PATTERN sono sottostringa + serie + esatto; **le regole di lista nera sono glob
@@ -38,6 +39,9 @@ per riga, `#` per i commenti), oppure sono aggiunte e rimosse per te dai comandi
   disponibile, il suo repository candidato; per uno installato, la sua sorgente.
   Così `@testing xf86-.*` si restringe al repo `testing`, mentre `@_SBo foo` si
   restringe ai pacchetti che portano il tag di build `_SBo`.
+  La sorgente di un pacchetto installato è il repo che fornisce esattamente quel build
+  (altrimenti lo stesso nome con lo stesso tag di build), la stessa sorgente sotto cui
+  lo conta `list-repos`.
 
 ### Congelato vs nascosto
 
@@ -48,6 +52,11 @@ per riga, `#` per i commenti), oppure sono aggiunte e rimosse per te dai comandi
 
 La lista nera è rispettata da **ogni comando che modifica il sistema** (incluso
 `reinstall`).
+
+Un pacchetto congelato non viene mai tirato dentro nemmeno come dipendenza. Ma un
+congelamento vale per ogni pacchetto che lo richiede; per tenere fuori una dipendenza
+per **un solo** pacchetto, usa invece un'esclusione di dipendenza (sotto). In entrambi
+i casi il piano stampa una riga `note:` per la dipendenza lasciata fuori.
 
 #### Il congelamento è un ripiego, non un pin
 
@@ -201,6 +210,63 @@ Pin vs il congelamento ristretto dell'esempio sopra: `@alienbob vlc` *congela* i
 vlc di alienbob (e lascia che altri repository lo aggiornino per priorità);
 `@alienbob 100% vlc` *pinna* vlc ad alienbob (e non lascia che nessun altro
 repository lo fornisca). Sono opposti.
+
+---
+
+## Esclusioni di dipendenze: lasciare fuori una dipendenza per un solo pacchetto
+
+A volte un pacchettizzatore dichiara una dipendenza che non ti serve: uno strumento di
+build, o il driver di un database che non usi. Un'**esclusione di dipendenza**
+impedisce che una dipendenza venga tirata dentro per un pacchetto, mentre ogni altro
+pacchetto che la richiede continua a ottenerla.
+
+```
+slacker nodep python-sqlalchemy:python-psycopg2   # sqlalchemy senza psycopg2
+slacker nodep '*:cargo-auditable'                 # per ogni pacchetto (metti il * tra apici)
+slacker nodep blueprint-compiler:xvfb-run python-sqlalchemy:python-mysqlclient
+slacker nodep                                      # (senza argomento) elencarle
+slacker undep python-sqlalchemy:python-psycopg2   # rimuoverne una
+```
+
+Ogni regola è una riga del file `blacklist`, con un `!` davanti:
+
+```
+!python-sqlalchemy:python-psycopg2
+!*:cargo-auditable
+```
+
+Come si comporta:
+
+- Quando `python-sqlalchemy` viene installato o aggiornato, `python-psycopg2` (e tutto
+  ciò che solo esso avrebbe tirato dentro, come `postgresql`) resta fuori. Le altre
+  dipendenze di `python-sqlalchemy` arrivano comunque, e così quelle che aggiungerà in
+  seguito.
+- Ogni **altro** pacchetto che richiede `python-psycopg2` (un `pgadmin`, per esempio) lo
+  tira comunque dentro, e `install python-psycopg2` funziona comunque. Questa è la
+  differenza dal congelare la dipendenza: un congelamento vale per tutti i pacchetti e
+  blocca anche l'installazione per nome.
+- Il piano dice cosa è rimasto fuori:
+  `note: not pulling in 'python-psycopg2' for 'python-sqlalchemy' (!python-sqlalchemy:python-psycopg2)`.
+- `slacker info python-sqlalchemy` mostra le dipendenze e segna quelle escluse:
+  `requires: python-psycopg2 (not pulled in: !python-sqlalchemy:python-psycopg2), python-greenlet`.
+- Una regola agisce solo su ciò che il pacchetto richiede **lui stesso**. Indica il
+  pacchetto che chiede davvero la dipendenza (lo mostra la colonna `for ...` del
+  piano). `ghostty` non richiede `xvfb-run`; lo richiede `blueprint-compiler` (una
+  dipendenza di `ghostty`), quindi la regola è `blueprint-compiler:xvfb-run`. Se scrivi
+  `ghostty:xvfb-run`, `nodep` avverte che la regola non fa nulla e propone
+  `blueprint-compiler:xvfb-run` (guarda un livello più sotto; il piano mostra tutti i
+  percorsi). La regola viene scritta comunque, perché un repo può aggiungere la
+  dipendenza in seguito.
+- **Solo nomi esatti**, una dipendenza per regola, senza spazi: `!a:b,c`, `!a :b` o
+  `!py*:b` sono rifiutati (nel file, `status` li segnala e vengono ignorati). Per due
+  dipendenze di un pacchetto, dai due argomenti; ognuno diventa una riga a sé, così
+  `undep` ne rimuove esattamente una.
+- `nodep` controlla tutti gli argomenti prima di scrivere qualsiasi cosa e segnala tutti
+  i problemi insieme. Un nome che nessun repo offre viene scritto comunque, con un
+  suggerimento in caso di refuso.
+- `frozen` senza argomento non elenca queste regole; `nodep` sì.
+- `upgrade-dist` svuota la lista nera (conservando `blacklist.bak`), cancellando queste
+  regole insieme ai congelamenti e ai pin.
 
 ---
 

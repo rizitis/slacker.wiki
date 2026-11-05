@@ -3,9 +3,11 @@
 # Liste noire (blacklist)
 
 La liste noire fige les paquets que vous ne voulez pas voir touchés, et masque
-ceux que vous ne voulez pas voir proposés. Les règles vivent dans
+ceux que vous ne voulez pas voir proposés. Le même fichier contient aussi les
+**pins** et les **exclusions de dépendances** (voir plus bas). Les règles vivent dans
 `/etc/slacker/blacklist` (une par ligne, `#` pour les commentaires), ou sont
-ajoutées et retirées pour vous par les commandes `frozen` et `unfrozen`.
+ajoutées et retirées pour vous par les commandes `frozen`/`unfrozen`, `pin`/`unpin`
+et `nodep`/`undep`.
 
 > La liste noire est **différente** de la correspondance de PATTERN en ligne de
 > commande. Les PATTERN sont sous-chaîne + série + exact ; **les règles de liste
@@ -39,6 +41,9 @@ ajoutées et retirées pour vous par les commandes `frozen` et `unfrozen`.
   dépôt candidat ; pour un paquet installé, sa source. Ainsi `@testing xf86-.*` se
   cadre sur le dépôt `testing`, tandis que `@_SBo foo` se cadre sur les paquets
   portant le tag de build `_SBo`.
+  La source d'un paquet installé est le dépôt qui fournit exactement ce build (sinon
+  le même nom avec le même tag de build), la même source sous laquelle `list-repos`
+  le compte.
 
 ### Figé vs masqué
 
@@ -49,6 +54,11 @@ ajoutées et retirées pour vous par les commandes `frozen` et `unfrozen`.
 
 La liste noire est respectée par **toute commande modifiant le système** (y
 compris `reinstall`).
+
+Un paquet figé n'est jamais tiré non plus comme dépendance. Mais un gel s'applique
+à tout paquet qui le requiert ; pour écarter une dépendance d'**un seul** paquet,
+utilisez plutôt une exclusion de dépendance (ci-dessous). Dans les deux cas, le plan
+affiche une ligne `note:` pour la dépendance laissée de côté.
 
 #### Le gel est un repli, pas un épinglage
 
@@ -205,6 +215,63 @@ Pin vs le gel cadré de l'exemple ci-dessus : `@alienbob vlc` *fige* le vlc
 d'alienbob (et laisse d'autres dépôts le mettre à jour selon la priorité) ;
 `@alienbob 100% vlc` *épingle* vlc sur alienbob (et n'autorise aucun autre dépôt à
 le fournir). Ce sont des opposés.
+
+---
+
+## Exclusions de dépendances : écarter une dépendance pour un seul paquet
+
+Il arrive qu'un empaqueteur déclare une dépendance dont vous n'avez pas besoin : un
+outil de build, ou le pilote d'une base de données que vous n'utilisez pas. Une
+**exclusion de dépendance** empêche une dépendance d'être tirée pour un paquet,
+tandis que tout autre paquet qui la requiert l'obtient toujours.
+
+```
+slacker nodep python-sqlalchemy:python-psycopg2   # sqlalchemy sans psycopg2
+slacker nodep '*:cargo-auditable'                 # pour tout paquet (mettez le * entre guillemets)
+slacker nodep blueprint-compiler:xvfb-run python-sqlalchemy:python-mysqlclient
+slacker nodep                                      # (sans argument) les lister
+slacker undep python-sqlalchemy:python-psycopg2   # en retirer une
+```
+
+Chaque règle est une ligne du fichier `blacklist`, précédée d'un `!` :
+
+```
+!python-sqlalchemy:python-psycopg2
+!*:cargo-auditable
+```
+
+Son comportement :
+
+- Quand `python-sqlalchemy` est installé ou mis à niveau, `python-psycopg2` (et tout
+  ce que lui seul aurait tiré, comme `postgresql`) reste à l'écart. Les autres
+  dépendances de `python-sqlalchemy` arrivent toujours, ainsi que celles qu'il gagnera
+  plus tard.
+- Tout **autre** paquet qui requiert `python-psycopg2` (un `pgadmin`, par exemple) le
+  tire toujours, et `install python-psycopg2` fonctionne toujours. C'est la
+  différence avec un gel de la dépendance : un gel s'applique à tous les paquets et
+  bloque aussi l'installation par son nom.
+- Le plan indique ce qui a été écarté :
+  `note: not pulling in 'python-psycopg2' for 'python-sqlalchemy' (!python-sqlalchemy:python-psycopg2)`.
+- `slacker info python-sqlalchemy` montre les dépendances et marque celles qui sont
+  exclues : `requires: python-psycopg2 (not pulled in: !python-sqlalchemy:python-psycopg2), python-greenlet`.
+- Une règle n'agit que sur ce que le paquet requiert **lui-même**. Nommez le paquet qui
+  demande réellement la dépendance (la colonne `for ...` du plan le montre).
+  `ghostty` ne requiert pas `xvfb-run` ; `blueprint-compiler` (une dépendance de
+  `ghostty`) le requiert, donc la règle est `blueprint-compiler:xvfb-run`. Si vous
+  écrivez `ghostty:xvfb-run`, `nodep` avertit que la règle ne fait rien et propose
+  `blueprint-compiler:xvfb-run` (il regarde un niveau plus bas ; le plan montre tous
+  les chemins). La règle est quand même écrite, car un dépôt peut ajouter la
+  dépendance plus tard.
+- **Noms exacts uniquement**, une dépendance par règle, sans espaces : `!a:b,c`,
+  `!a :b` ou `!py*:b` sont refusés (dans le fichier, `status` les signale et ils sont
+  ignorés). Pour deux dépendances d'un même paquet, donnez deux arguments ; chacun
+  devient sa propre ligne, de sorte que `undep` en retire exactement une.
+- `nodep` vérifie tous les arguments avant d'écrire quoi que ce soit et signale tous
+  les problèmes ensemble. Un nom qu'aucun dépôt ne propose est écrit quand même, avec
+  une suggestion en cas de faute de frappe.
+- `frozen` sans argument ne liste pas ces règles ; `nodep` les liste.
+- `upgrade-dist` vide la liste noire (en gardant `blacklist.bak`), ce qui efface ces
+  règles avec les gels et les pins.
 
 ---
 
