@@ -74,8 +74,9 @@ NEWCONFIG_KEEP=/etc/ssh/sshd_config
 - A **glob** in `NEWCONFIG_OVERWRITE` never replaces `/etc/passwd`, `shadow`,
   `group`, `rc.inet1.conf`, `rc.local` or `rc.local_shutdown`; write such a file's
   exact path if you really want it overwritten.
-- The rules apply with or without `--yes`, and in `upgrade-dist` too. `--dry-run`
-  shows what they would do.
+- The rules apply with or without `--yes`; `--dry-run` shows what they would do.
+  They are **not** applied in `upgrade-dist`: like the blacklist, a release jump
+  shows every file.
 - `new-config` reads these keys even when the rest of the configuration is
   broken, like `new-config` itself.
 - A `.new.kept` is no longer a pending `.new`: compare it by hand when you want,
