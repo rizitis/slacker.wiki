@@ -39,8 +39,24 @@ branch only, and it will be released with 16.0.
   dirs, covering changes by any tool. See [[Package History]].
 - Blacklist with **glob or regex** / `series/` / `@repo` scoping, add **and**
   remove (`frozen` / `unfrozen`, exact-literal removal). See [[Blacklist]].
+- **Dependency exclusions** - `nodep package:dependency` stops one dependency
+  from being pulled in for one package (or `'*:dependency'` for any package),
+  without freezing it for everything else; `undep` removes the rule. `info` shows
+  a package's `requires:` line with what is left out and why. See [[Blacklist]].
 - **Parallel downloads** (`MAX_PARALLEL`, best-effort: a failed download is
   skipped, never aborting the batch; a failed GPG/checksum is never installed).
+  On a terminal a live line shows every running download (`↓ llvm 214/612 M ·
+  ...`) and says `no data for Ns` when one stops receiving, so slow and stuck
+  are not the same thing.
+- **Upgrade order as UPGRADE.TXT gives it** - `aaa_glibc-solibs`, `pkgtools`,
+  `tar`, `xz`, `findutils` and `mkinitrd` first, `kernel-generic` last, so the
+  initrd (mkinitrd or dracut) and any DKMS modules are built with everything else
+  already upgraded. Each package is preceded by its place in the run
+  (`[ 37/245 ] upgrading ...`), and `TERSE=on` makes pkgtools print one line per
+  package.
+- **Fast plan building** - the dependency lists of a large upgrade are read in
+  parallel, and the official tree is not asked for `.dep` files it does not
+  ship; `Preparing the plan for N package(s)...` shows while it works.
 - **`revert-pkg`** - roll an official package back to a previous -current version
   from the cumulative archive, GPG-verified, -current-only. See [[Commands]].
 - **Mirror freshness + `find-mirror`** - `status` flags a mirror that has fallen
@@ -57,12 +73,18 @@ branch only, and it will be released with 16.0.
 - **Release-match guard** - normal install/upgrade refuse a package from a repo
   built for a different release than the running system (a foot-gun a signature
   cannot catch); `--yes` overrides, `upgrade-dist` is exempt. See [[Security]].
-- Templates, `clean-system`, `clean-cache`, `new-config`, and the rest of the
-  38 actions. See [[Commands]].
+- **`new-config` with pre-set actions** - `NEWCONFIG_OVERWRITE`,
+  `NEWCONFIG_REMOVE` and `NEWCONFIG_KEEP` in `slacker.conf` decide in advance
+  what happens to some `.new` files (e.g. take every new `rc.*` script); only the
+  rest are asked about. See [[Configuration]].
+- Templates, `clean-system`, `clean-cache`, and the rest of the 40 actions. See
+  [[Commands]].
 - **slacker-gui** - a GTK4/libadwaita front-end shipped in the same package. It
   runs the slacker binary and shows its output; read-only views run as the user,
   changes run as root through polkit (`pkexec`), and slacker's own questions are
-  answered in the window.
+  answered in the window. Frozen rules, pins and dependency exclusions are
+  managed from it too, including a per-package **Dependencies...** window with
+  one switch per dependency.
 
 ---
 

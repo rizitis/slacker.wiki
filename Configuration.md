@@ -9,7 +9,7 @@ already in place.
 ├── slacker.conf   KEY=value global settings
 ├── mirrors        catalogue of official mirrors - uncomment exactly ONE
 ├── repos          repo priorities/names + external repos + tag-priority lines
-├── blacklist      blacklist rules: [@repo] GLOB|REGEX | [@repo] series/
+├── blacklist      freeze rules, pins (@repo 100% name) and dependency exclusions (!package:dependency)
 ├── distro-upgrade.conf   optional: DISTRO_UPGRADE_MIRROR for upgrade-dist
 └── templates/     generated and user-created templates
 ```
@@ -33,11 +33,53 @@ already in place.
 | `MAX_PARALLEL` | `4` | How many packages download concurrently during install/upgrade/download (clamped to 1-16; `1` = serial). A failed download or verification is skipped and reported, never aborting the rest; a package that fails GPG/checksum is never installed. |
 | `REVERT` | `on` | Enables the `revert-pkg` rollback command. Set to `off` to disable it. |
 | `CUMULATIVE_URL` | `https://slackware.uk/cumulative/slackware64-current` | The cumulative -current archive `revert-pkg` fetches superseded official packages from - a **revert-only** source, never consulted by `update`/`upgrade`/`install`/`check-updates`, so its historical packages never enter the priority model. |
+| `TERSE` | `off` | `on` passes `--terse` to `installpkg` and `upgradepkg`, so each package prints a single line - handy for following a mass upgrade. `removepkg` is terse already. |
+| `BANNER` | `on` | The labyrinth header at the top of every command and the SLACKWARE art after an upgrade of the official tree and at `upgrade-dist`. Printed only on a terminal, never into a pipe or a file; `off` hides both. |
+| `NEWCONFIG_OVERWRITE` | *(empty)* | Paths or globs of config files whose `.new` `new-config` installs without asking (your file is saved as `.orig`). See [new-config rules](#new-config-rules) below. |
+| `NEWCONFIG_REMOVE` | *(empty)* | Paths or globs whose `.new` `new-config` deletes without asking, keeping your file. |
+| `NEWCONFIG_KEEP` | *(empty)* | Paths or globs whose `.new` `new-config` renames to `.new.kept` without asking, keeping your file - out of the way, not lost. |
+| `RESOLVE_STOCK` | `no` | Only for a container or minimal install: also pull the stock dependencies an official package needs, from a local dependency database. |
+| `STOCK_DB_URL` | *(empty)* | Where `update` fetches that database from (used only with `RESOLVE_STOCK=yes`). |
 
 > `ADM_DIR` defaults to `/var/adm` rather than `/var/lib/pkgtools` on purpose: on
 > a real box `removed_packages/` lives under `/var/adm/pkgtools/...` and is not
 > exposed by name from `/var/lib/pkgtools`. Only `/var/adm` exposes the whole set
 > that `history` needs.
+
+### new-config rules
+
+The three `NEWCONFIG_*` keys let `slacker new-config` handle some `.new` files on
+its own, so it only asks about the rest. Each takes paths or globs of the
+installed file, **without** the `.new` suffix (`*` and `?` do not cross a `/`).
+A key may be repeated on as many lines as you need; its lines add up (every
+other key keeps only its last line).
+
+```
+# take every new rc script except rc.modules.local,
+# and never bother about the new ntp.conf or sshd_config
+NEWCONFIG_OVERWRITE=/etc/rc.d/rc.*
+NEWCONFIG_REMOVE=/etc/ntp.conf
+NEWCONFIG_KEEP=/etc/rc.d/rc.modules.local
+NEWCONFIG_KEEP=/etc/ssh/sshd_config
+```
+
+| Key | What happens | Left behind |
+|---|---|---|
+| `NEWCONFIG_OVERWRITE` | the `.new` replaces your file | your old file as `.orig` |
+| `NEWCONFIG_REMOVE` | the `.new` is deleted | your file, unchanged |
+| `NEWCONFIG_KEEP` | the `.new` is renamed | your file, unchanged, and the new version as `.new.kept` |
+
+- When a file matches more than one key, the **safer** one wins: KEEP over
+  REMOVE over OVERWRITE.
+- A **glob** in `NEWCONFIG_OVERWRITE` never replaces `/etc/passwd`, `shadow`,
+  `group`, `rc.inet1.conf`, `rc.local` or `rc.local_shutdown`; write such a file's
+  exact path if you really want it overwritten.
+- The rules apply with or without `--yes`, and in `upgrade-dist` too. `--dry-run`
+  shows what they would do.
+- `new-config` reads these keys even when the rest of the configuration is
+  broken, like `new-config` itself.
+- A `.new.kept` is no longer a pending `.new`: compare it by hand when you want,
+  e.g. `diff /etc/ssh/sshd_config /etc/ssh/sshd_config.new.kept`.
 
 ---
 
@@ -88,7 +130,7 @@ subtrees already enabled - note `patches` at the **highest** priority (200), so 
 ```
 
 Third-party repos ship **commented out** below that block, ready to uncomment and
-retune - e.g. `alienbob`, `conraid`, `restricted`, `multilib` on -current/x86_64;
+retune - e.g. `alienbob`, `conraid`, `restricted`, `multilib`, `csb` on -current/x86_64;
 `mate`, `cbs` on 15.0/x86_64; a smaller set on 32-bit. Their URLs are already
 matched to the build's arch and release (see the variants table below).
 
@@ -142,11 +184,18 @@ across all four. You normally never touch this - it is chosen at install time.
 
 ## blacklist
 
-One rule per line, `[@repo] PATTERN`. `PATTERN` is a Slackware series when it ends
-in `/`, otherwise a **glob** *or* an unanchored **regex** matched against the full
-package id `name-version-arch-build` (with no regex syntax it is a glob, so `*` is
-any run of characters and a literal `.` stays literal). Full reference:
-[[Blacklist]].
+One rule per line. Three kinds share the file:
+
+| Rule | Written as | Managed with |
+|---|---|---|
+| freeze | `[@repo] PATTERN` | `frozen` / `unfrozen` |
+| pin | `@repo 100% name` | `pin` / `unpin` |
+| dependency exclusion | `!package:dependency` (or `!*:dependency`) | `nodep` / `undep` |
+
+For a freeze, `PATTERN` is a Slackware series when it ends in `/`, otherwise a
+**glob** *or* an unanchored **regex** matched against the full package id
+`name-version-arch-build` (with no regex syntax it is a glob, so `*` is any run
+of characters and a literal `.` stays literal). Full reference: [[Blacklist]].
 
 ---
 
