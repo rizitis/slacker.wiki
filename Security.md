@@ -202,6 +202,31 @@ Either state is surfaced by `status` (the **Credentials** row) and by
 
 ---
 
+## Downloading through a proxy
+
+A proxy is off by default (`PROXY` in `slacker.conf`, see
+[[Configuration]] (Proxy)). When one is set, these hold:
+
+| Guarantee | How |
+|---|---|
+| The proxy cannot pose as the mirror | https goes through it as a CONNECT tunnel; TLS and the certificate check (rustls, bundled Mozilla roots) run end to end with the mirror. A proxy that re-signs TLS with its own CA is refused, not trusted. |
+| No proxy from the environment unless root says so | the environment's `https_proxy` and friends are read only with `PROXY=env`. Otherwise a variable kept through `sudo` (`env_keep`, `sudo -E`) could route root's downloads through a proxy of the user's choosing. |
+| The proxy password reaches only the proxy | it is sent in the CONNECT for an https mirror, and never as a header on the request itself: such a header would survive a redirect, so a mirror, or anyone on a plaintext-http path, could redirect to a host of its choosing and receive the password inside the tunnel. |
+| Never printed | `status` and every error show it as `***` |
+| No silent fallback | a proxy slacker cannot use (`socks5://`, `https://`) stops the download with an error; it never goes direct instead |
+
+What a proxy **can** do is what any network in the middle can: see the host
+names slacker connects to, and block or delay them. Over plaintext **http** it
+can also alter what it forwards, exactly as a MITM on an http mirror could;
+`VERIFY=all` with the pinned GPG key is what protects you there, and `status`
+already flags http repos on its **Transport** row.
+
+The proxy password is weaker than [repository credentials](#repository-credentials):
+it lives in the `PROXY=` URL of `slacker.conf`, which every user can read. Prefer
+a proxy that needs no password, or one that authenticates by address.
+
+---
+
 ## Confirm it all works: `status`
 
 Verification, key pinning, and quarantine are only worth their *current state on
@@ -213,6 +238,7 @@ it prints (see [[Commands]] for the full report):
 |---|---|
 | **Verify** | every repo verifies packages, or it names the ones where `verify=none` has switched it off |
 | **Transport** | every repo uses `https`/`file`, or it names a plaintext-`http` repo a MITM could tamper with |
+| **Proxy** | shown only when a proxy is in use: which one (password as `***`), from `slacker.conf` or the environment, and the hosts in `NO_PROXY`; red when it is a kind slacker cannot use |
 | **Credentials** | flags any repo carrying `credentials=` over plaintext `http` - red when they are withheld (no `insecure`), yellow when `insecure` forces them onto the wire at your own risk |
 | **Repo release** | every repo targets the running system's Slackware release, or it names a repo built for a different one - a mismatch normal installs **refuse** (a signature proves *who* built a package, not *which release* it targets) |
 | **Repo trust** | which repos are **frozen** - *hard* (failed vetting, needs `trust-repo`) or *soft* (unreachable, auto-retried) - each with its reason |

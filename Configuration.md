@@ -38,6 +38,9 @@ already in place.
 | `NEWCONFIG_OVERWRITE` | *(empty)* | Paths or globs of config files whose `.new` `new-config` installs without asking (your file is saved as `.orig`). See [new-config rules](#new-config-rules) below. |
 | `NEWCONFIG_REMOVE` | *(empty)* | Paths or globs whose `.new` `new-config` deletes without asking, keeping your file. |
 | `NEWCONFIG_KEEP` | *(empty)* | Paths or globs whose `.new` `new-config` renames to `.new.kept` without asking, keeping your file - out of the way, not lost. |
+| `NEWCONFIG_AFTER` | `off` | What a package command does when it leaves new `.new` files: `off` prints the reminder to run `slacker new-config`, `ask` asks to run it now, `run` runs it. Only at a terminal, never with `--yes`. See [new-config after a package command](#new-config-after-a-package-command). |
+| `PROXY` | `off` | A proxy for downloads: `http://host:port`, or `env` to use the environment's proxy variables. Unset or `off`: direct. See [Proxy](#proxy). |
+| `NO_PROXY` | *(empty)* | Hosts reached directly, not through the proxy. Replaces the environment's `no_proxy` when set. |
 | `RESOLVE_STOCK` | `no` | Only for a container or minimal install: also pull the stock dependencies an official package needs, from a local dependency database. |
 | `STOCK_DB_URL` | *(empty)* | Where `update` fetches that database from (used only with `RESOLVE_STOCK=yes`). |
 
@@ -75,12 +78,78 @@ NEWCONFIG_KEEP=/etc/ssh/sshd_config
   `group`, `rc.inet1.conf`, `rc.local` or `rc.local_shutdown`; write such a file's
   exact path if you really want it overwritten.
 - The rules apply with or without `--yes`; `--dry-run` shows what they would do.
-  They are **not** applied in `upgrade-dist`: like the blacklist, a release jump
-  shows every file.
+- In `upgrade-dist` only `NEWCONFIG_KEEP` applies, so a file you keep is never
+  replaced there, not even by "[A]ll new". `NEWCONFIG_OVERWRITE` and
+  `NEWCONFIG_REMOVE` are not applied there: like the blacklist, a release jump
+  shows every other file.
 - `new-config` reads these keys even when the rest of the configuration is
   broken, like `new-config` itself.
 - A `.new.kept` is no longer a pending `.new`: compare it by hand when you want,
   e.g. `diff /etc/ssh/sshd_config /etc/ssh/sshd_config.new.kept`.
+
+### new-config after a package command
+
+`install`, `reinstall`, `upgrade`, `upgrade-all`, `install-new`,
+`install-template` and `revert-pkg` list the `.new` files they leave behind
+(new ones apart from those already pending) and remind you to run
+`slacker new-config`. A file a `NEWCONFIG_*` rule covers is marked with its key:
+
+```
+New configuration files were installed (your current ones were kept):
+  /etc/ssh/sshd_config.new  (NEWCONFIG_KEEP)
+  /etc/ntp.conf.new
+```
+
+`NEWCONFIG_AFTER` decides what comes after that list:
+
+| Value | What happens |
+|---|---|
+| `off` *(default)* | only the reminder, as before |
+| `ask` | `Run new-config now? [Y/n]` - Enter or `y` runs it, `n` leaves the reminder |
+| `run` | new-config runs right away |
+
+`ask` and `run` act only when someone is there to answer: input and output both
+a terminal, no `--yes`, no `--dry-run`, and only when this run left new `.new`
+files (older pending ones do not bring the menu back after every command).
+Otherwise you get the reminder, so cron jobs, scripts, slacker-gui, a Dockerfile
+`RUN ... -y`, `docker run -t` without `-i` and `ssh` without `-t` never have
+`.new` files touched behind their back. Ctrl-D at the question means no. The
+`NEWCONFIG_*` rules above are applied first, as always.
+
+---
+
+## Proxy
+
+slacker connects directly by default and ignores the proxy variables of the
+environment. To download through a proxy, set it in `slacker.conf`:
+
+```
+PROXY=http://proxy.lan:3128
+NO_PROXY=localhost,.lan,192.168.0.0/16
+```
+
+| `PROXY` | Downloads go |
+|---|---|
+| unset or `off` *(default)* | direct |
+| `http://host:port` | through that proxy, for http and https mirrors alike, however slacker is started (sudo, cron and slacker-gui clear the environment, so this is the way for them) |
+| `env` | through `https_proxy`, `http_proxy` or `all_proxy` from the environment, with its `no_proxy`, as wget and curl read them (lowercase first, then uppercase) |
+
+- Only `http://` proxies. https mirrors go through them as a CONNECT tunnel, so
+  TLS and the certificate check still run end to end with the mirror; the proxy
+  sees only the host name. A `socks5://` or `https://` proxy is an error, never
+  a silent direct connection.
+- A password goes in the URL, %-encoded (`%40` for `@`, `%23` for `#`):
+  `PROXY=http://bob:p%40ss@proxy.lan:3128`. It is sent **only to the proxy**, for
+  https mirrors. An http mirror behind a proxy that asks for a password fails
+  (407); use https. `slacker.conf` is readable by every user, so they can read a
+  password written there. See [[Security]].
+- `NO_PROXY` takes names (each also matching its subdomains; a leading `.` is
+  the same), IP addresses and CIDR ranges, each with an optional `:port`,
+  separated by commas, or `*` for every host. Set in `slacker.conf`, it replaces
+  the environment's `no_proxy`.
+- `file://` sources never use a proxy.
+- `slacker status` shows the proxy in use and where it comes from:
+  `· Proxy      http://bob:***@proxy.lan:3128 (slacker.conf), not for: localhost,.lan,192.168.0.0/16`
 
 ---
 
@@ -227,3 +296,4 @@ DISTRO_UPGRADE_MIRROR=file:///mnt/iso/
 | `NO_COLOR` | Disables all coloured output (also auto-disabled when stdout is not a terminal). |
 | `SLACKER_MERGE` | External merge tool for `new-config`'s (M)erge action (default `vimdiff`). |
 | `PAGER` | Pager for long output (`history`, `show-changelog`); defaults to `less -FRX`. |
+| `https_proxy`, `http_proxy`, `all_proxy`, `no_proxy` | Read only with `PROXY=env` in `slacker.conf`; otherwise ignored. See [Proxy](#proxy). |

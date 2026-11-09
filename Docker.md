@@ -85,10 +85,14 @@ Preconfigured in `/etc/slacker/slacker.conf`, `/etc/slacker/mirrors` and
 VERIFY=md5
 RESOLVE_STOCK=yes
 STOCK_DB_URL=https://raw.githubusercontent.com/rizitis/Slackware64-Current-sofiles/main
+PROXY=env
 ```
 
 `VERIFY=md5` is required at first boot: the default `VERIFY=all` refuses to
 work without a gpg binary, and the image ships none - yet.
+
+`PROXY=env` lets the usual Docker proxy settings through (see *Behind a proxy*
+below). Without proxy variables it changes nothing: slacker connects directly.
 
 
 ```
@@ -180,6 +184,29 @@ docker run --rm ghcr.io/rizitis/slackware64-current-ci:slacker-very_mini-testing
 ```
 
 `--dry-run` still works with it if you only want the plan printed.
+
+With `--yes`, or without a terminal, slacker never touches `.new` config files
+on its own: it lists them and reminds you to run `slacker new-config`
+(`NEWCONFIG_AFTER` in [[Configuration]] acts only at a terminal).
+
+### Behind a proxy
+
+With `PROXY=env` in the image, slacker takes the proxy from the container's
+environment:
+
+```sh
+docker run --rm -it -e HTTPS_PROXY=http://proxy.lan:3128 \
+    ghcr.io/rizitis/slackware64-current-ci:slacker-very_mini-testing
+
+docker build --build-arg HTTPS_PROXY=http://proxy.lan:3128 .
+```
+
+The `proxies` section of `~/.docker/config.json` passes the same variables to
+every build and container. `NO_PROXY` lists hosts reached directly. Only
+`http://` proxies: https mirrors go through them as a CONNECT tunnel, so TLS is
+still checked end to end. If the proxy asks for a password, use an https mirror;
+the password is sent only to the proxy. `slacker status` shows the proxy in use.
+See [[Configuration]] (Proxy).
 
 More options and all 39 actions: `slacker --help` - and see [[Commands]] for
 the full reference.
@@ -334,7 +361,7 @@ It will be provided by an additional dependency, install [podkeep](https://forge
 Another alternative image with a somewhat simulating sbopkg commands is available.
 `docker pull rizitis/slackware-slacker:sbopkg-ci_slacker-very_mini-testing`
 
-ΝΟΤΕ: sbopkg-ci_slacker-very_mini-testing image, is [WIP:](https://forge.slackware.nl/rizitis/slacker/src/branch/main/containers/README) in very early testing status it include an mimic version of sbopkg commands under /usr/local/sbin/sbopkg-ci and using "ponce" repo for slackware64-current. Usage: slacker update --yes && slacker install-template sbo_env --yes && sbopkg-ci -r
+NOTE: the sbopkg-ci_slacker-very_mini-testing image is [WIP](https://forge.slackware.nl/rizitis/slacker/src/branch/main/containers/README), in very early testing. It includes a mimic version of the sbopkg commands under /usr/local/sbin/sbopkg-ci and uses the "ponce" repo for slackware64-current. Usage: `slacker update --yes && slacker install-template sbo_env --yes && sbopkg-ci -r`
 
 `ls /etc/slacker/templates/` list all templates, you may create your own templates there too.
 
@@ -413,6 +440,18 @@ Your image predates `util-linux` in the package list (installpkg needs its
 **`show-changelog` dumps everything.**
 No pager found. `slacker install less`, or `PAGER=more slacker show-changelog`
 (`more` ships in util-linux).
+
+**`makepkg` says "gzip (or xz) compression utility not found in $PATH".**
+`makepkg` looks for them with `which`, which the image does not ship.
+`slacker install which`, or any template that includes `base`.
+
+**`slacker update` fails behind a proxy.**
+slacker connects directly unless `PROXY` says otherwise. Images built with
+`PROXY=env` take `HTTPS_PROXY` from the container (`docker run -e ...`, see
+*Behind a proxy*); in an older image, add `PROXY=http://host:port` to
+`/etc/slacker/slacker.conf`. An older slacker without proxy support cannot use
+one at all; with `PROXY` set, one that supports it shows a **Proxy** line in
+`slacker status`.
 
 **Can I skip the bootstrap and stay on md5?**
 Yes - it keeps working. You are trusting HTTPS (rustls pinned roots) plus the
