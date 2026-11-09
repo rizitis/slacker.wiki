@@ -101,7 +101,16 @@ whole sequence for you:
    `/etc/group`, `/etc/rc.d/rc.inet1.conf`, `/etc/rc.d/rc.local`,
    `/etc/rc.d/rc.local_shutdown`) are never replaced and are left for you to
    merge by hand: the five Patrick's script skips, plus `rc.local_shutdown`,
-   slacker's own addition. It then prints a final
+   slacker's own addition.
+
+   Of the `NEWCONFIG_*` rules in `slacker.conf` (see [[Configuration]]), only
+   **`NEWCONFIG_KEEP`** applies here: a file you keep is never replaced, not even
+   by (A)ll new. Its incoming version is set aside as `.new.kept`, so you can
+   compare it after the upgrade. `NEWCONFIG_OVERWRITE` and `NEWCONFIG_REMOVE`
+   are **not** applied: like the blacklist, a release jump shows you every other
+   file (slacker prints a note when such rules exist). With `--yes` there is no
+   menu: kept files go to `.new.kept`, and for every other file your current one
+   stays and its `.new` is removed. It then prints a final
    `status` and ends with a prominent **kernel / initrd / bootloader reminder**,
    following the upgrade HOWTO:
 
@@ -117,6 +126,13 @@ whole sequence for you:
    bootloader and device are yours to know, and a wrong guess leaves an
    unbootable system after an otherwise finished upgrade. Reboot only after
    this, keeping the old kernel as a fallback.
+
+### Through a proxy
+
+`upgrade-dist` re-points `mirrors`, `repos` and the `blacklist`, but never
+touches `PROXY` or `NO_PROXY` in `slacker.conf`, so a proxy set there carries the
+whole upgrade (see [[Configuration]]). With `PROXY=env`, keep the variables
+through `sudo`, or the downloads go direct.
 
 ### Disk-safe by construction
 
@@ -172,7 +188,7 @@ validates it (its release segment matches the requested target, and its
 | Flag | Effect on `upgrade-dist` |
 |---|---|
 | `--dry-run` | Shows the route, the mirror/repos URL transform, and the plan - and writes **nothing**. Always run this first. |
-| `--yes` | Runs non-interactively (skips the prompts, including the point-of-no-return). For automation only - know exactly what it will do. |
+| `--yes` | Runs non-interactively (skips the prompts, including the point-of-no-return). For automation only - know exactly what it will do. In the config phase it keeps your current files and removes their `.new`, except those under `NEWCONFIG_KEEP`, which go to `.new.kept`. |
 
 ```sh
 slacker --dry-run upgrade-dist current     # preview the whole thing, change nothing
@@ -190,5 +206,6 @@ on the new release to confirm everything is green.
   the `subtree` repos it re-points.
 - [[Security]] - verification, key pinning, and the release-match guard
   `upgrade-dist` is exempt from.
-- [[Configuration]] - `distro-upgrade.conf` and the rest of `/etc/slacker`.
+- [[Configuration]] - `distro-upgrade.conf`, the `NEWCONFIG_*` rules, `PROXY`, and
+  the rest of `/etc/slacker`.
 - [[Commands]] - the one-line reference for every action.
