@@ -8,6 +8,7 @@
 
 **Using slacker**
 - [[Commands]]
+- [[Slacker GUI]]
 - [[Common Workflows]]
 - [[Distribution Upgrade]]
 - [[Repositories and Priority]]

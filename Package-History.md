@@ -76,6 +76,18 @@ exactly.
 
 ---
 
+## In the GUI
+
+Two pages of [[Slacker GUI]] show this data:
+
+- **Installed** is `slacker history --installed`: every installed package with
+  its version, install date and source. It can be filtered by name and by
+  source (the repository or build tag in the last column).
+- **History** is `slacker history --last 300`: the most recent changes, newest
+  first, including those made outside slacker.
+
+---
+
 ## Notes
 
 - `history` is **read-only** and needs no root.
