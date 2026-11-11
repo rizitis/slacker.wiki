@@ -129,7 +129,7 @@ Usage: slacker [OPTIONS] <COMMAND>
 
 Commands:
   update             Refresh metadata from every repo. `update gpg` imports repo GPG keys
-  search             Find a package by name (case-insensitive)
+  search             Find a package by exact name; `--partial` lists every name containing it
   file-search        Find which package ships a file (uses MANIFEST)
   info               Show details and per-repo candidates for a package
   list-repos         List configured repositories and their priorities
