@@ -34,6 +34,7 @@ already in place.
 | `REVERT` | `on` | Enables the `revert-pkg` rollback command. Set to `off` to disable it. |
 | `CUMULATIVE_URL` | `https://slackware.uk/cumulative/slackware64-current` | The cumulative -current archive `revert-pkg` fetches superseded official packages from - a **revert-only** source, never consulted by `update`/`upgrade`/`install`/`check-updates`, so its historical packages never enter the priority model. |
 | `TERSE` | `off` | `on` passes `--terse` to `installpkg` and `upgradepkg`, so each package prints a single line - handy for following a mass upgrade. `removepkg` is terse already. |
+| `SEARCH` | `exact` | How `slacker search NAME` matches: `exact` finds the package with exactly that name, `partial` lists every package whose name contains the word. Only package names are searched, never descriptions or files. `slacker search --partial NAME` and `--exact NAME` override it for one run. |
 | `BANNER` | `on` | The labyrinth header at the top of every command and the SLACKWARE art after an upgrade of the official tree and at `upgrade-dist`. Printed only on a terminal, never into a pipe or a file; `off` hides both. |
 | `NEWCONFIG_OVERWRITE` | *(empty)* | Paths or globs of config files whose `.new` `new-config` installs without asking (your file is saved as `.orig`). See [new-config rules](#new-config-rules) below. |
 | `NEWCONFIG_REMOVE` | *(empty)* | Paths or globs whose `.new` `new-config` deletes without asking, keeping your file. |

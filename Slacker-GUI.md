@@ -50,7 +50,7 @@ page title.
 | Page | Shows | Runs | Changes it can make (as root) |
 |---|---|---|---|
 | **Doctor** | whether the setup is healthy, row by row | `slacker status` | - |
-| **Search** | one package by exact name, with its candidates per repo | `slacker search`, `slacker info` | Install, Remove |
+| **Search** | packages by name (exact, or every name containing the word with `SEARCH=partial` in `slacker.conf`), with their candidates per repo | `slacker search`, `slacker info` | Install, Remove |
 | **Updates** | which repositories have updates pending | `slacker check-updates` | Update, Install New, Upgrade All |
 | **Changelog** | the ChangeLog of a repository | `slacker show-changelog` | - |
 | **Installed** | every installed package, with its version, date and source | `slacker history --installed` | Reinstall, Remove, Freeze, Pin |
