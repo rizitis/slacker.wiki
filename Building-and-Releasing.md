@@ -28,13 +28,17 @@ flowchart LR
 
 ---
 
-## The effective MSRV is 1.85.1
+## The MSRV is 1.89
 
-slacker's crate is **edition 2021**, but a transitive dependency - `clap_lex`
-(pulled in by `clap`) - is written in **edition 2024**, which only stabilised in
-**Rust 1.85**. So the effective MSRV is **1.85.1**. Current Slackware ships 1.96,
-which covers it. Find the exact number on your box with `cargo msrv find`
-(requires `rustup`).
+slacker's crate is **edition 2021**, but its dependencies set the floor. The
+highest is `rusqlite` 0.42, which needs **Rust 1.89** (it was taken for the
+SQLite fix in RUSTSEC-2026-0459). Below it, the `icu_*` crates (via `ureq` ->
+`url` -> `idna`) need 1.88 and `clap` 1.85. So `rust-version = "1.89"`. The
+development branch ships 1.96, which covers it. Find the exact number on your
+box with `cargo msrv find` (requires `rustup`).
+
+**slacker-gui** has its own floor: `gtk4` 0.11 and `glib` 0.22 need **Rust
+1.92**, so its `rust-version` is `"1.92"`.
 
 ---
 
@@ -53,10 +57,13 @@ Run this when you finalise a release against the target Slackware's rustc.
    For the freshest compatible set, `cargo update` then re-test.
 3. **Declare the MSRV** in `[package]`:
    ```toml
-   rust-version = "1.85.1"
+   rust-version = "1.89"
    ```
-   This activates the MSRV-aware resolver, so a future `cargo update` refuses a
-   crate that exceeds the floor.
+   With it, building on an older rustc stops with a clear message instead of a
+   compile error. It does **not** by itself stop `cargo update` from taking a
+   crate that needs a newer rustc: for an edition 2021 crate that takes
+   `incompatible-rust-versions = "fallback"` under `[resolver]` in
+   `.cargo/config.toml`. The committed `Cargo.lock` is what really pins the set.
 4. **Lock and verify**:
    ```sh
    cargo build --release --locked
@@ -94,7 +101,7 @@ Run this when you finalise a release against the target Slackware's rustc.
   feature: its C source is vendored with the crate and compiled in, so the build
   needs a C compiler but the shipped binary links **no system `libsqlite3`**.
 - **slacker-gui** is a second crate with its own `Cargo.toml` and `Cargo.lock`
-  (gtk4-rs 0.10, libadwaita-rs 0.8). Freeze and vendor it the same way. Unlike
+  (gtk4-rs 0.11, libadwaita-rs 0.9, Rust 1.92 or newer). Freeze and vendor it the same way. Unlike
   slacker it links system libraries (GTK4, libadwaita), so it builds only
   against the GTK stack of the release it is built for.
 - The danger is one-way: only **newer crates** threaten you, never a newer rustc.

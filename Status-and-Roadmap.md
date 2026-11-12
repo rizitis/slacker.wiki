@@ -12,6 +12,7 @@ branch only, and it will be released with 16.0.
 |---|---|
 | **Development branch (64-bit, x86_64)** | builds and runs - **for testers** |
 | **Development branch (32-bit, i586/i686)** | builds and runs - **for testers** (new in 0.9.0, live-validated) |
+| **Development branch (aarch64, Slackware ARM)** | builds and runs - binaries built and signed by @n4t3r; `upgrade-dist` is not supported there |
 | Slackware 16.0 | the first official release of slacker will be built for it |
 | Slackware 15.0 (any arch) | **not** built for it, and never will be |
 
@@ -62,10 +63,13 @@ branch only, and it will be released with 16.0.
 - **Mirror freshness + `find-mirror`** - `status` flags a mirror that has fallen
   behind the upstream master, and `find-mirror` probes the official mirror list to
   rank the fastest up-to-date mirrors for your location (it runs even before a
-  mirror is configured). See [[Commands]].
+  mirror is configured). x86 only: on aarch64 the freshness check reads "not
+  checked" and `find-mirror` asks you to pick a Slackware ARM mirror yourself.
+  See [[Commands]].
 - **Distribution upgrade (`upgrade-dist`)** - migrate a whole system to a new
   Slackware release, re-pointing the mirror and repos and replacing every
-  package, with a release-guard for normal installs. It is meant for the release
+  package, with a release-guard for normal installs. x86 only: on Slackware ARM
+  (aarch64) it refuses before changing anything. It is meant for the release
   jumps from 16.0 onwards; the allowed routes are added with 16.0. The network
   path has been run end-to-end on a test VM; the **local-source path
   (`DISTRO_UPGRADE_MIRROR`) is implemented but not yet tested**. See
@@ -76,7 +80,17 @@ branch only, and it will be released with 16.0.
 - **`new-config` with pre-set actions** - `NEWCONFIG_OVERWRITE`,
   `NEWCONFIG_REMOVE` and `NEWCONFIG_KEEP` in `slacker.conf` decide in advance
   what happens to some `.new` files (e.g. take every new `rc.*` script); only the
-  rest are asked about. See [[Configuration]].
+  rest are asked about. With `NEWCONFIG_AFTER=ask` or `run`, a command that left
+  new `.new` files at a terminal asks to run `new-config` right away, or runs it.
+  See [[Configuration]].
+- **Proxy** - `PROXY=http://...` or `PROXY=env` (and `NO_PROXY`) in
+  `slacker.conf`; off by default, so slacker connects directly unless you set it.
+  See [[Configuration]].
+- **`search --partial`** - lists every package whose name contains a word
+  (names only, never descriptions); `SEARCH=partial` in `slacker.conf` makes it
+  the default, `--exact` forces the exact match. See [[Commands]].
+- **The fallback kernel is safe** - `clean-system` never lists the kernel that
+  `/boot/make-kernel-backup` saved, whatever `BACKUP_NAME` it was given.
 - Templates, `clean-system`, `clean-cache`, and the rest of the 40 actions. See
   [[Commands]].
 - **slacker-gui** - a GTK4/libadwaita front-end shipped in the same package. It
@@ -84,7 +98,18 @@ branch only, and it will be released with 16.0.
   changes run as root through polkit (`pkexec`), and slacker's own questions are
   answered in the window. Frozen rules, pins and dependency exclusions are
   managed from it too, including a per-package **Dependencies...** window with
-  one switch per dependency.
+  one switch per dependency. The Installed page filters by source (repo or
+  build tag) and shows the whole list with **Show More** / **Show All**, and its
+  windows follow the size of the main window.
+
+---
+
+## Version numbers
+
+On the development branch a release is named like `0.14.1_beta.6`: `0.14.1` is
+the version of slacker-cli, and `_beta.6` refers to slacker-gui (6.x). Once
+slacker is released for a stable Slackware, its version follows that release,
+e.g. `slacker-16.0.0`.
 
 ---
 
