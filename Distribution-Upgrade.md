@@ -26,7 +26,7 @@ wrong default.
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#161b22','primaryBorderColor':'#1f6feb','primaryTextColor':'#e6edf3','lineColor':'#6e7781','fontFamily':'monospace'}}}%%
 flowchart TB
-  A["upgrade-dist TARGET"]:::blue --> G{"direction allowed?<br/>(whitelist gate)"}
+  A["upgrade-dist TARGET"]:::blue --> G{"x86 system and<br/>direction allowed?<br/>(whitelist gate)"}
   G -->|no| X["refused, nothing changed"]:::grey
   G -->|yes| C["typed point-of-no-return<br/>confirmation"]:::blue
   C --> K["escape-kit template +<br/>re-point mirror/repos +<br/>empty blacklist"]:::grey
@@ -60,6 +60,10 @@ release to the development branch, or a stable release to a newer stable. Every
 other direction - already on the development branch, going backward, an unknown
 release - is **refused** with no changes made. The gate decides only the
 *direction*; the work it does is the same for every allowed route.
+
+> **Not on Slackware ARM.** `upgrade-dist` is supported on x86_64 and 32-bit
+> x86 only. On aarch64 it refuses before reading or changing anything; there,
+> keep the development branch up to date with `upgrade-all`.
 
 > **Which binary runs where.** Run the slacker package built for the release you
 > are *on* (e.g. 16.0). An older-glibc binary keeps running on the newer system
