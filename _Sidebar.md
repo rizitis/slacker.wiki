@@ -9,6 +9,7 @@
 **Using slacker**
 - [[Commands]]
 - [[Slacker GUI]]
+- [[Slacker Flatpak]]
 - [[Common Workflows]]
 - [[Distribution Upgrade]]
 - [[Repositories and Priority]]
