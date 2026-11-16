@@ -89,7 +89,7 @@ In italiano: [Avvio rapido](https://forge.slackware.nl/rizitis/slacker/wiki/Quic
 
 Documentazione completa (in inglese): [[Commands]] · [[Configuration]] ·
 [[Common Workflows]] · [[Distribution Upgrade]] · [[Package History]] ·
-[[Dependencies]] · [[Security]] · [[Templates]] · [[Comparison]] ·
+[[Dependencies]] · [[Docker]] · [[Security]] · [[Templates]] · [[Comparison]] ·
 [[Contributing]] · [[Building and Releasing]] · [[Status and Roadmap]].
 
 ---

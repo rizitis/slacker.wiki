@@ -117,6 +117,25 @@ by `list-repos` and `status`.
 
 ---
 
+## Package list and its checksum
+
+`PACKAGES.TXT` is the list slacker plans from, and every repo's `CHECKSUMS.md5`
+(the file the GPG signature covers) lists its md5. When the two do not match,
+they are not from the same moment - a mirror in the middle of a sync, or a stale
+copy kept by a cache on the way - and the versions in that list cannot be
+trusted.
+
+- `update` keeps the repo's previous metadata and reports it as **NOT updated**;
+  the next `update` tries again.
+- While a repo's cached list does not match, installs and upgrades from it are
+  **refused** (exit 1, nothing changed), with no `--yes` override; `status` shows
+  it under **Metadata** and `check-updates` reports the repo as pending.
+
+This is a guard against a mirror's bad moment. A repo whose list never matches
+its own `CHECKSUMS.md5` is broken at the source: remove it from `repos`.
+
+---
+
 ## Repository credentials
 
 Public Slackware mirrors need no login, and slacker fetches them anonymously.
@@ -153,6 +172,13 @@ Two ways to supply a login, both under `/etc/slacker`:
 
 Lookup per repo: the `credentials=NAME` flag first, else the longest matching
 catalogue prefix, else anonymous.
+
+A prefix covers a URL only up to a whole path segment: the URL must equal the
+prefix, or continue after it with a `/`, or the prefix must end in `/`. So
+`[https://lab]` does not cover `https://lab.evil/...`, and
+`[https://host/repo]` does not cover `https://host/repo-other/...`. Write the
+prefix as whole segments (`[https://forge.slackware.nl/rizitis]`, not
+`[.../riz]`); another port on the same host needs its own section.
 
 ### Handling of the secret
 
@@ -275,7 +301,11 @@ flowchart TB
 ```
 
 It flags **world-writable**, **group-writable**, and **not-root-owned** paths, and
-any **unexpected symlink** (slacker creates none under these paths). The walk uses
+any **unexpected symlink** (slacker creates none under these paths). The commands
+that write a config file (`frozen`, `unfrozen`, `pin`, `unpin`, `nodep`, `undep`,
+`add-repo`, `del-repo`, `pri-repo`, `add-tag`, `del-tag`, `generate-template`,
+`upgrade-dist`) refuse to write through a symlink - *"refusing to write through
+symlink X; remove it first"* - and change nothing. The walk uses
 `lstat` and **never follows a symlink**, so a planted link cannot lure the audit
 outside the tree - only the roots themselves are followed. Every finding carries
 the exact `chown`/`chmod` to fix it.

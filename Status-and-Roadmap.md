@@ -77,6 +77,10 @@ branch only, and it will be released with 16.0.
 - **Release-match guard** - normal install/upgrade refuse a package from a repo
   built for a different release than the running system (a foot-gun a signature
   cannot catch); `--yes` overrides, `upgrade-dist` is exempt. See [[Security]].
+- **Package-list check** - `update` keeps a repo's previous metadata when its
+  `PACKAGES.TXT` does not match the md5 in its `CHECKSUMS.md5` (a mirror in the
+  middle of a sync), and installs from a mismatching cached list are refused.
+  See [[Security]].
 - **`new-config` with pre-set actions** - `NEWCONFIG_OVERWRITE`,
   `NEWCONFIG_REMOVE` and `NEWCONFIG_KEEP` in `slacker.conf` decide in advance
   what happens to some `.new` files (e.g. take every new `rc.*` script); only the

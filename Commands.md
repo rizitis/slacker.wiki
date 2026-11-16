@@ -44,7 +44,7 @@ The full reference for all **40 actions**, with the exact descriptions printed b
 | `install PATTERN...` | Install new packages (refuses already-installed ones). |
 | `upgrade PATTERN...` | Upgrade installed packages to the newest available revision. |
 | `reinstall PATTERN...` | Reinstall the currently installed version. |
-| `remove PATTERN...` | Remove installed packages. `remove @repo` removes exactly the packages `list-repos` counts for that repo (a tagless package belongs to the official repo), never every package carrying a tag the repo also ships. |
+| `remove PATTERN...` | Remove installed packages. `remove @repo` removes exactly the packages `list-repos` counts for that repo (a tagless package belongs to the official repo), never every package carrying a tag the repo also ships. `remove SERIES/` (with the trailing `/`, e.g. `remove kde/`) removes the installed official packages of that series of the official tree; a series that does not exist there is an error, and a package carrying another repo's build tag is never part of a series. Without the `/` the word is matched like any other pattern. Frozen packages are skipped. |
 | `download [-o DIR] PATTERN...` | Download package files without installing. Saved to the cache by default, or to a directory given with `-o`/`--output`. |
 | `revert-pkg NAME` | Roll an official package back to a previous **-current** version (rollback). Lists its earlier versions from `removed_packages`, fetches the chosen build from the cumulative archive (GPG-verified against the pinned Slackware key), and downgrades with `upgradepkg --reinstall`. Official packages only and **hard-blocked outside Slackware -current** - the code reads `VERSION_CODENAME` from `/etc/os-release` and refuses (fail-closed) on a stable release, because the cumulative archive holds -current packages that would break it. Requires `REVERT=on`. See [[Common Workflows]]. |
 
@@ -147,7 +147,7 @@ Commands:
   clean-cache        Delete downloaded package files from the cache
   new-config         Handle leftover *.new configuration files
   check-updates      Check every configured repo for pending updates (exit 100 if any)
-  show-changelog     Print a repo's cached ChangeLog
+  show-changelog     Print a repo's ChangeLog, fetched from the repo
   history            Show a chronological log of package changes, newest first
   find-mirror        Find the fastest up-to-date Slackware mirror
   generate-template  Snapshot installed packages into a template
@@ -201,10 +201,16 @@ flowchart LR
 | Code | Meaning |
 |---|---|
 | `0` | success |
-| `1` | an error occurred |
-| `20` | no package found to act on |
+| `1` | an error occurred; also when an argument matches no package (see above), nothing is done |
+| `2` | wrong command line (an unknown command or option); nothing is done |
+| `20` | the command was valid but there was nothing to do: already installed, nothing newer, no match in a search |
 | `50` | slacker upgraded itself and must be re-run |
 | `100` | there are pending updates (from `check-updates`) |
+
+`check-updates` exits `0` when it found no pending updates; a repo that could
+not be checked is shown as **unreachable** in its output, not in the exit code.
+It also exits `100` when a repo's cached `PACKAGES.TXT` does not match its
+`CHECKSUMS.md5` (see [[Security]]): `update` fetches that repo again.
 
 ---
 

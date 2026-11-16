@@ -34,6 +34,7 @@ rimosse per te dai comandi `frozen`/`unfrozen`, `pin`/`unpin` e `nodep`/`undep`.
     si ancora al pacchetto `vlc`, e un semplice `vlc` corrisponde a **qualsiasi**
     identificatore che contenga `vlc`. Ancora con `^...$` per una corrispondenza
     esatta.
+- Solo l'albero ufficiale ha serie. Una regola `series/` colpisce un pacchetto installato solo quando è una build ufficiale (senza tag di build, o `_slackNN`) che il repo ufficiale elenca in quella serie; una build con lo stesso nome da un altro repo (ad esempio `which-..._SBo`) non è nella serie e non viene congelata da essa.
 - Il prefisso opzionale **`@repo`** restringe la regola a un repository — con
   corrispondenza sul **nome** del repo *o* sul **tag** di build: per un pacchetto
   disponibile, il suo repository candidato; per uno installato, la sua sorgente.
@@ -52,6 +53,7 @@ rimosse per te dai comandi `frozen`/`unfrozen`, `pin`/`unpin` e `nodep`/`undep`.
 
 La lista nera è rispettata da **ogni comando che modifica il sistema** (incluso
 `reinstall`).
+Anche `remove` la rispetta e salta un pacchetto congelato. Per una regola `series/` o `@repo` slacker ha bisogno degli elenchi di pacchetti dei repo in cache; `remove` stampa una nota per un repo che non li ha ancora (esegui `slacker update`).
 
 Un pacchetto congelato non viene mai tirato dentro nemmeno come dipendenza. Ma un
 congelamento vale per ogni pacchetto che lo richiede; per tenere fuori una dipendenza
@@ -267,6 +269,7 @@ Come si comporta:
 - `frozen` senza argomento non elenca queste regole; `nodep` sì.
 - `upgrade-dist` svuota la lista nera (conservando `blacklist.bak`), cancellando queste
   regole insieme ai congelamenti e ai pin.
+  Se si ferma prima di installare qualsiasi pacchetto, ripristina la lista nera (vedi [[Distribution Upgrade]]).
 
 ---
 

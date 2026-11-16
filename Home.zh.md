@@ -78,7 +78,7 @@ slacker upgrade-all
 · [徽记](https://forge.slackware.nl/rizitis/slacker/wiki/The-Emblem.zh)
 
 完整参考（英文）：[[Commands]] · [[Configuration]] · [[Common Workflows]] ·
-[[Distribution Upgrade]] · [[Package History]] · [[Dependencies]] · [[Security]] ·
+[[Distribution Upgrade]] · [[Package History]] · [[Dependencies]] · [[Docker]] · [[Security]] ·
 [[Templates]] · [[Comparison]] · [[Contributing]] · [[Building and Releasing]] ·
 [[Status and Roadmap]]。
 

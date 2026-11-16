@@ -23,10 +23,9 @@
 
 ## 从源码构建（面向开发者）
 
-构建需要 **Rust 1.85.1 或更新版本** —— 即*实际*支持的最低 Rust 版本。当前的
-Slackware 附带 Rust 1.96，完全可用。（crate 本身是 edition 2021，但其依赖
-`clap_lex` 用 edition 2024 编写，正是它把下限设在了 1.85.1 —— 而非 slacker 自身的
-代码。）
+构建需要 **Rust 1.89 或更新版本** —— 即*实际*支持的最低 Rust 版本。当前的
+Slackware 附带 Rust 1.96，完全可用。（crate 本身是 edition 2021；下限由其依赖决定，
+其中要求最高的是 `rusqlite` 0.42 —— 见 [[Building and Releasing]]。）
 
 ```sh
 cargo build --release

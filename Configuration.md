@@ -263,7 +263,8 @@ One rule per line. Three kinds share the file:
 | pin | `@repo 100% name` | `pin` / `unpin` |
 | dependency exclusion | `!package:dependency` (or `!*:dependency`) | `nodep` / `undep` |
 
-For a freeze, `PATTERN` is a Slackware series when it ends in `/`, otherwise a
+For a freeze, `PATTERN` is a Slackware series when it ends in `/` (series exist
+only in the official tree, and cover only official builds), otherwise a
 **glob** *or* an unanchored **regex** matched against the full package id
 `name-version-arch-build` (with no regex syntax it is a glob, so `*` is any run
 of characters and a literal `.` stays literal). Full reference: [[Blacklist]].

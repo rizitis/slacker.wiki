@@ -99,9 +99,9 @@ chooser for free. Then update the docs that don't auto-generate: `slacker.8`,
 
 ## Toolchain and dependencies
 
-Edition 2021, but the **effective MSRV is 1.85.1** (a transitive dep, `clap_lex`,
-is edition 2024). Direct crates: `clap`, `ureq`, `md-5`, `regex` -
-think hard before adding a fifth. TLS is `rustls` (via `ureq`'s `tls` feature),
+Edition 2021, but the **effective MSRV is 1.89** (set by `rusqlite` 0.42; see
+[[Building and Releasing]]). Direct crates: `clap`, `ureq`, `md-5`, `regex`,
+`rusqlite` - think hard before adding a sixth. TLS is `rustls` (via `ureq`'s `tls` feature),
 so there is **no system-OpenSSL/`libssl` dependency** - the binary stays portable
 across Slackware releases. When you cut a distributable package, freeze the
 dependency set first: see [[Building and Releasing]].

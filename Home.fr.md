@@ -91,7 +91,7 @@ En français : [Démarrage rapide](https://forge.slackware.nl/rizitis/slacker/wi
 
 Référence complète (en anglais) : [[Commands]] · [[Configuration]] ·
 [[Common Workflows]] · [[Distribution Upgrade]] · [[Package History]] ·
-[[Dependencies]] · [[Security]] · [[Templates]] · [[Comparison]] ·
+[[Dependencies]] · [[Docker]] · [[Security]] · [[Templates]] · [[Comparison]] ·
 [[Contributing]] · [[Building and Releasing]] · [[Status and Roadmap]].
 
 ---

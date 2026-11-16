@@ -208,7 +208,7 @@ still checked end to end. If the proxy asks for a password, use an https mirror;
 the password is sent only to the proxy. `slacker status` shows the proxy in use.
 See [[Configuration]] (Proxy).
 
-More options and all 39 actions: `slacker --help` - and see [[Commands]] for
+More options and all 40 actions: `slacker --help` - and see [[Commands]] for
 the full reference.
 
 ---

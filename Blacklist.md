@@ -22,6 +22,10 @@ comments), or are added and removed for you by the `frozen`/`unfrozen`,
 ```
 
 - **`PATTERN`** is a Slackware **series** when it ends in `/` (e.g. `kde/`).
+  Only the official tree has series. A series rule matches an installed package
+  only when it is an official build (no build tag, or `_slackNN`) that the
+  official repo lists in that series; a build of the same name from another
+  repo (`which-..._SBo`, say) is not in the series and is not frozen by it.
   Otherwise it is a **glob** *or* an **unanchored regex** matched against the full
   id — slacker decides by what you wrote:
   - **No regex syntax → glob.** `*` matches any run of characters, `?` matches
@@ -47,7 +51,10 @@ comments), or are added and removed for you by the `frozen`/`unfrozen`,
 | **installed** | that candidate is **frozen** — treated as if its repo did not offer the package; the package itself is never listed by `clean-system` |
 | **not installed** | **hidden** from `install-new`, upgrades, and `check-updates`, but still shown by `search`/`info` marked `[blacklisted]` |
 
-The blacklist is honoured by **every mutating command** (including `reinstall`).
+The blacklist is honoured by **every mutating command** (including `reinstall`
+and `remove`, which skips a frozen package). For a `series/` or `@repo` rule
+slacker needs the repos' cached package lists; `remove` prints a note for a repo
+that has none yet (run `slacker update`).
 A frozen package is also never pulled in as a dependency. A freeze applies to
 every package that requires it, though, so to keep a dependency out for **one**
 package only, use a dependency exclusion instead (below). Either way the plan
@@ -253,7 +260,8 @@ How it behaves:
   together. A name no repo offers is written anyway, with a typo hint.
 - `frozen` with no argument does not list these rules; `nodep` does.
 - `upgrade-dist` empties the blacklist (keeping `blacklist.bak`), which clears
-  these rules along with freezes and pins.
+  these rules along with freezes and pins. If it stops before installing any
+  package, it puts the blacklist back (see [[Distribution Upgrade]]).
 
 ---
 

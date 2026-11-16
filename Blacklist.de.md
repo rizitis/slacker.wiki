@@ -37,6 +37,7 @@ und entfernt.
     `^vlc-[0-9]` verankert am Paket `vlc`, und ein bloßes `vlc` passt auf
     **jede** Kennung, die `vlc` enthält. Verankere mit `^...$` für einen exakten
     Abgleich.
+- Serien gibt es nur im offiziellen Baum. Eine `series/`-Regel trifft ein installiertes Paket nur, wenn es ein offizieller Build ist (ohne Build-Tag oder mit `_slackNN`), den das offizielle Repo in dieser Serie führt; ein gleichnamiger Build aus einem anderen Repo (etwa `which-..._SBo`) gehört nicht zur Serie und wird von ihr nicht eingefroren.
 - Das optionale **`@repo`**-Präfix grenzt die Regel auf ein Repository ein — passend
   auf den Repo-**Namen** *oder* den Build-**Tag**: für ein verfügbares Paket dessen
   Kandidaten-Repository; für ein installiertes dessen Quelle. So grenzt `@testing
@@ -55,6 +56,7 @@ und entfernt.
 
 Die Sperrliste wird von **jedem das System verändernden Befehl** beachtet
 (einschließlich `reinstall`).
+Auch `remove` beachtet sie und überspringt ein eingefrorenes Paket. Für eine `series/`- oder `@repo`-Regel braucht slacker die zwischengespeicherten Paketlisten der Repos; `remove` gibt einen Hinweis für ein Repo aus, das noch keine hat (`slacker update` ausführen).
 
 Ein eingefrorenes Paket wird auch nie als Abhängigkeit hereingezogen. Ein
 Einfrieren gilt aber für jedes Paket, das es benötigt; um eine Abhängigkeit nur für
@@ -277,6 +279,7 @@ Wie er sich verhält:
 - `frozen` ohne Argument listet diese Regeln nicht auf; `nodep` tut es.
 - `upgrade-dist` leert die Sperrliste (und behält `blacklist.bak`), wodurch diese
   Regeln zusammen mit Einfrierungen und Pins gelöscht werden.
+  Bricht es ab, bevor ein Paket installiert wurde, stellt es die Sperrliste wieder her (siehe [[Distribution Upgrade]]).
 
 ---
 

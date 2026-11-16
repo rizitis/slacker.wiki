@@ -26,11 +26,11 @@ configuration et vous indique la suite), `slacker update gpg`, et
 
 ## Compilation depuis les sources (pour les développeurs)
 
-La compilation requiert **Rust 1.85.1 ou plus récent** — la version minimale de
+La compilation requiert **Rust 1.89 ou plus récent** — la version minimale de
 Rust *effectivement* supportée. Le Slackware current fournit Rust 1.96, ce qui
-convient. (Le crate lui-même est en edition 2021, mais une dépendance,
-`clap_lex`, est écrite en edition 2024, et c'est elle qui fixe le plancher à
-1.85.1 — pas le code de slacker.)
+convient. (Le crate lui-même est en edition 2021 ; ce sont ses dépendances qui
+fixent le plancher, la plus exigeante étant `rusqlite` 0.42 — voir
+[[Building and Releasing]].)
 
 ```sh
 cargo build --release

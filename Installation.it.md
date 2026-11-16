@@ -26,10 +26,10 @@ e ti dice il seguito), `slacker update gpg`, e `slacker update`. Vedi
 
 ## Compilare dai sorgenti (per sviluppatori)
 
-La compilazione richiede **Rust 1.85.1 o più recente** — la versione minima di Rust
+La compilazione richiede **Rust 1.89 o più recente** — la versione minima di Rust
 *effettivamente* supportata. Lo Slackware current fornisce Rust 1.96, che va bene.
-(Il crate in sé è edition 2021, ma una dipendenza, `clap_lex`, è scritta in edition
-2024, ed è questo a fissare la soglia a 1.85.1 — non il codice di slacker.)
+(Il crate in sé è edition 2021; la soglia la fissano le sue dipendenze, la più
+esigente delle quali è `rusqlite` 0.42 — vedi [[Building and Releasing]].)
 
 ```sh
 cargo build --release

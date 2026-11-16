@@ -77,8 +77,10 @@ release - is **refused** with no changes made. The gate decides only the
 Once you confirm the typed point-of-no-return prompt, `upgrade-dist` runs the
 whole sequence for you:
 
-1. **Escape kit.** It first writes a template of your current package set, so you
-   have a record of exactly what was installed before the upgrade began.
+1. **Escape kit.** It first copies `slacker.conf`, `mirrors`, `repos` and
+   `blacklist` into `/etc/slacker/dist-backup-<date>/`, and writes a template of
+   your current package set, so you have a record of exactly what was installed
+   before the upgrade began.
 2. **Re-point the configuration.** It rewrites the active `mirrors` line and
    every `mirror`/`subtree` repo to the target release; comments out any
    third-party repo whose versioned URL it cannot re-point (it tells you which);
@@ -87,6 +89,10 @@ whole sequence for you:
    automatically and stays active on the new release.
 3. **Refresh metadata.** One confirmation ("Connected to the *target*
    repositories. Proceed?", default yes), then it updates every repo silently.
+   The official repo and its `patches` subtree **must** come back with the
+   target's lists; if either cannot be refreshed (network, a checksum mismatch,
+   GPG), the upgrade stops here (see below). Another repo that fails is only
+   reported.
 4. **Upgrade everything - priority bypassed.** For every installed package it
    takes the target distribution's build, **ignoring source priority, the
    blacklist and frozen state on purpose** - a release jump is precisely when
@@ -142,9 +148,25 @@ through `sudo`, or the downloads go direct.
 
 Downloads happen in **batches that are deleted as they install**, so the upgrade
 never needs disk space for a whole release at once, and a disk-space preflight
-stops *before* touching the system if space is short. A core package that fails
-to verify aborts the run before anything is installed, so a broken download can
-never leave a half-upgraded core.
+stops *before* touching the system if space is short. The core packages are
+downloaded and verified all together first; one that fails aborts the run before
+anything is installed, so a broken download can never leave a half-upgraded core.
+
+### A stop before the first install puts your configuration back
+
+Until the first package is installed, every stop - the target's package lists
+cannot be refreshed, the disk preflight, a core package that fails to download or
+verify, answering `n` at "Proceed?" - restores `mirrors`, `repos` and `blacklist`
+from the escape kit (and removes a `blacklist.bak` this run created) and prints
+what it restored. The system is untouched. A failure exits `1`; answering `n`
+exits `0`. When the stop comes after the
+metadata refresh, run `slacker update` before anything else: the cached lists may
+already be the target's.
+
+Once a package has been installed there is no automatic restore: a non-core
+package that fails is reported and the run continues, then ends **INCOMPLETE**
+without `clean-system` or the second pass; re-running `slacker upgrade-dist` is
+safe and resumes.
 
 ---
 

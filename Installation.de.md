@@ -26,11 +26,10 @@ die Einrichtung und sagt dir, was als Nächstes kommt), `slacker update gpg` und
 
 ## Aus den Quellen bauen (für Entwickler)
 
-Das Bauen benötigt **Rust 1.85.1 oder neuer** — die *effektive* minimale
+Das Bauen benötigt **Rust 1.89 oder neuer** — die *effektive* minimale
 unterstützte Rust-Version. Das aktuelle Slackware liefert Rust 1.96, das passt.
-(Der Crate selbst ist edition 2021, aber eine Abhängigkeit, `clap_lex`, ist in
-edition 2024 geschrieben, und das setzt die Untergrenze auf 1.85.1 — nicht
-slackers eigener Code.)
+(Der Crate selbst ist edition 2021; die Untergrenze setzen seine Abhängigkeiten,
+die höchste davon `rusqlite` 0.42 — siehe [[Building and Releasing]].)
 
 ```sh
 cargo build --release

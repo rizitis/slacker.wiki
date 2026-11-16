@@ -24,10 +24,10 @@ next), `slacker update gpg`, and `slacker update`. See [[Quick Start]].
 
 ## Building from source (for developers)
 
-Building needs **Rust 1.85.1 or newer** - the *effective* minimum supported Rust
+Building needs **Rust 1.89 or newer** - the *effective* minimum supported Rust
 version. Current Slackware ships Rust 1.96, which is fine. (The crate itself is
-edition 2021, but a dependency, `clap_lex`, is written in edition 2024, and that
-is what sets the 1.85.1 floor - not slacker's own code.)
+edition 2021; its dependencies set the floor, the highest being `rusqlite` 0.42 -
+see [[Building and Releasing]].)
 
 ```sh
 cargo build --release

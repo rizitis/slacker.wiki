@@ -90,7 +90,7 @@ Auf Deutsch: [Schnellstart](https://forge.slackware.nl/rizitis/slacker/wiki/Quic
 
 Vollständige Referenz (auf Englisch): [[Commands]] · [[Configuration]] ·
 [[Common Workflows]] · [[Distribution Upgrade]] · [[Package History]] ·
-[[Dependencies]] · [[Security]] · [[Templates]] · [[Comparison]] ·
+[[Dependencies]] · [[Docker]] · [[Security]] · [[Templates]] · [[Comparison]] ·
 [[Contributing]] · [[Building and Releasing]] · [[Status and Roadmap]].
 
 ---

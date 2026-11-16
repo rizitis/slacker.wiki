@@ -84,7 +84,7 @@ slacker upgrade-all
 · [प्रतीक](https://forge.slackware.nl/rizitis/slacker/wiki/The-Emblem.hi)
 
 पूरा संदर्भ (अंग्रेज़ी में): [[Commands]] · [[Configuration]] · [[Common Workflows]] ·
-[[Distribution Upgrade]] · [[Package History]] · [[Dependencies]] · [[Security]] ·
+[[Distribution Upgrade]] · [[Package History]] · [[Dependencies]] · [[Docker]] · [[Security]] ·
 [[Templates]] · [[Comparison]] · [[Contributing]] · [[Building and Releasing]] ·
 [[Status and Roadmap]]।
 

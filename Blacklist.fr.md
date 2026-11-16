@@ -36,6 +36,7 @@ et `nodep`/`undep`.
     build 202x, `^vlc-[0-9]` s'ancre sur le paquet `vlc`, et un simple `vlc`
     correspond à **tout** identifiant contenant `vlc`. Ancrez avec `^...$` pour une
     correspondance exacte.
+- Seul l'arbre officiel a des séries. Une règle `series/` ne touche un paquet installé que s'il s'agit d'un build officiel (sans étiquette de build, ou `_slackNN`) que le dépôt officiel range dans cette série ; un build du même nom venant d'un autre dépôt (`which-..._SBo`, par exemple) n'est pas dans la série et n'est pas gelé par elle.
 - Le préfixe optionnel **`@repo`** cadre la règle sur un dépôt — par correspondance
   avec le **nom** du dépôt *ou* le **tag** de build : pour un paquet disponible, son
   dépôt candidat ; pour un paquet installé, sa source. Ainsi `@testing xf86-.*` se
@@ -54,6 +55,7 @@ et `nodep`/`undep`.
 
 La liste noire est respectée par **toute commande modifiant le système** (y
 compris `reinstall`).
+`remove` la respecte aussi et ignore un paquet gelé. Pour une règle `series/` ou `@repo`, slacker a besoin des listes de paquets des dépôts en cache ; `remove` affiche une note pour un dépôt qui n'en a pas encore (lancez `slacker update`).
 
 Un paquet figé n'est jamais tiré non plus comme dépendance. Mais un gel s'applique
 à tout paquet qui le requiert ; pour écarter une dépendance d'**un seul** paquet,
@@ -272,6 +274,7 @@ Son comportement :
 - `frozen` sans argument ne liste pas ces règles ; `nodep` les liste.
 - `upgrade-dist` vide la liste noire (en gardant `blacklist.bak`), ce qui efface ces
   règles avec les gels et les pins.
+  S'il s'arrête avant d'installer le moindre paquet, il remet la liste noire en place (voir [[Distribution Upgrade]]).
 
 ---
 

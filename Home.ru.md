@@ -89,7 +89,7 @@ slacker upgrade-all
 
 Полная справка (на английском): [[Commands]] · [[Configuration]] ·
 [[Common Workflows]] · [[Distribution Upgrade]] · [[Package History]] ·
-[[Dependencies]] · [[Security]] · [[Templates]] · [[Comparison]] ·
+[[Dependencies]] · [[Docker]] · [[Security]] · [[Templates]] · [[Comparison]] ·
 [[Contributing]] · [[Building and Releasing]] · [[Status and Roadmap]].
 
 ---
