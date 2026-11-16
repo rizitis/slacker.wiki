@@ -56,6 +56,8 @@ It needs:
 
 ## The window
 
+![slacker-flatpak](flatpak-window.png)
+
 Three views, switched at the top of the window (at the bottom in a narrow
 window). Remotes and Overview and Checks are in the main menu (☰).
 
