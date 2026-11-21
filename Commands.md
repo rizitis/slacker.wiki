@@ -1,6 +1,6 @@
 # Commands
 
-The full reference for all **41 actions**, with the exact descriptions printed by
+The full reference for all **42 actions**, with the exact descriptions printed by
 `slacker --help`. Run `slacker <command> --help` for a command's options, or
 `man slacker` for the complete manual.
 
@@ -34,7 +34,7 @@ The full reference for all **41 actions**, with the exact descriptions printed b
 | `file-search FILE` | Find which package ships a file (uses MANIFEST). |
 | `info PACKAGE` | Show details and per-repo candidates for a package. For a candidate that declares dependencies, a `requires:` line lists them - read exactly as installing reads them (its `.dep` file, else `PACKAGE REQUIRED`) - and marks each one that is not pulled in, by a `nodep` rule or because it is frozen. A package that **is installed but offered by no repo** (a local or SBo build) is reported as such - with the path of its pkgtools record to `cat` - instead of "no package named ...". |
 | `list-repos` | List configured repositories with priority, verify policy and how many installed packages came from each. An installed package counts for the repo that ships **that build** (else the same name with the same build tag), so a build tag two repos share - Slackware's `extra/` ships alienbob's `slackpkg+` with the `alien` tag - does not move one repo's packages to the other. |
-| `status` | The setup **doctor** - checks the whole setup and says what to do next, and runs even when the config is broken (diagnosing that is its job). Verifies the environment (pkgtools and helper tools on `PATH`, config-file syntax), then mirror (and whether it is up to date with the upstream master, pointing you at `find-mirror` when it is stale), repos, priorities, verification, GPG keys (verified empirically against the keyring), metadata freshness, whether every repo targets the running system's release, blacklist (and pins, flagging any pinned to an inactive repo), an **integrity audit** of slacker's own config + cache + state (root ownership, world-writable paths, stray symlinks), installed-package sources, **build-tag priority coverage** (an installed package whose build tag has no priority line and that no repo ships cannot be ranked, so it is kept and never upgraded - `status` names those packages and the line to add), pending `.new` configs, upgrades `upgradepkg` left unfinished (**Leftovers**, fixed with `fix-upgrade`), and - if online - reachability and pending updates. Ends with the exact commands to run next, in order. |
+| `status` | The setup **doctor** - checks the whole setup and says what to do next, and runs even when the config is broken (diagnosing that is its job). Verifies the environment (pkgtools and helper tools on `PATH`, config-file syntax), then mirror (and whether it is up to date with the upstream master, pointing you at `find-mirror` when it is stale), repos, priorities, verification, GPG keys (verified empirically against the keyring), metadata freshness, whether every repo targets the running system's release, blacklist (and pins, flagging any pinned to an inactive repo), an **integrity audit** of slacker's own config + cache + state (root ownership, world-writable paths, stray symlinks), installed-package sources, **build-tag priority coverage** (an installed package whose build tag has no priority line and that no repo ships cannot be ranked, so it is kept and never upgraded - `status` names those packages and the line to add), pending `.new` configs, upgrades `upgradepkg` left unfinished (**Leftovers**, fixed with `fix-upgrade`), running programs that still use replaced files (**CheckRestart**, as root; listed by `check-restart`), and - if online - reachability and pending updates. Ends with the exact commands to run next, in order. |
 | `find-mirror` | Find the fastest up-to-date mirror for your location: probes the official mirror list, times each one, drops stale mirrors (>48h behind the upstream master), ranks the rest by speed, lists the **7 fastest** and proposes the **3 fastest** - **never** changing your config. Runs **before a mirror is configured**, so it is the natural first command on a fresh install. Works on **-current and stable** (and on 32-bit). |
 
 ## Installing and removing
@@ -48,6 +48,7 @@ The full reference for all **41 actions**, with the exact descriptions printed b
 | `download [-o DIR] PATTERN...` | Download package files without installing. Saved to the cache by default, or to a directory given with `-o`/`--output`. |
 | `revert-pkg NAME` | Roll an official package back to a previous **-current** version (rollback). Lists its earlier versions from `removed_packages`, fetches the chosen build from the cumulative archive (GPG-verified against the pinned Slackware key), and downgrades with `upgradepkg --reinstall`. Official packages only and **hard-blocked outside Slackware -current** - the code reads `VERSION_CODENAME` from `/etc/os-release` and refuses (fail-closed) on a stable release, because the cumulative archive holds -current packages that would break it. Requires `REVERT=on`. See [[Common Workflows]]. |
 | `fix-upgrade` | Finish package upgrades that `upgradepkg` did not finish (a power loss, a crash, a first install pass that failed). `upgradepkg` renames the old record to `NAME-VERSION-ARCH-BUILD-upgraded-DATE,TIME`, installs the new package, removes the renamed record with `removepkg` and installs the new package a second time; a renamed record still in the package DB means it stopped in between (`status` shows it as **Leftovers**). When the installed record of that package is complete and lists every file and symlink of the leftover one (for example a reinstall cut off after its install pass), nothing would be deleted: only the record goes, with `removepkg --skip-douninst`, and no package file is needed. Otherwise slacker runs the steps `upgradepkg` did not finish, in this order: `upgradepkg --install-new --reinstall`, `removepkg` of the leftover record, `upgradepkg --reinstall` (the reinstall first, because the record of an install cut off halfway may have no file list yet). slacker does **not** pick the package: it lists every candidate the repos have, with its priority, whether it is exactly the installed build, and whether it would move the package to a lower-priority source (frozen candidates are not offered), and you choose one or skip (the default). With `--yes` only a candidate that is exactly the installed build is taken. For a package no repo has, or one you skip, it prints the three commands with the package file they need, to run by hand. Asks before changing anything; refuses while `installpkg`, `upgradepkg` or `removepkg` is running. |
+| `check-restart` | List running programs that still use files an upgrade replaced. `installpkg` unpacks over the old files, so a program that was already running keeps the program and shared libraries it had loaded, and `/proc` shows them as deleted. A process is listed when an executable mapping (its program or a shared library) is deleted, its path is in the file list of an installed package (or of a removed one, shown as **removed package**), and what is loaded differs from the file there now, so a reinstall of the same build is not listed. Processes in another mount namespace (containers) are counted, not checked. Each process is shown with its user, the files with their packages, and its command line (cut to the terminal width, whole in a pipe); restarting them, or a reboot, is up to you. Scripts (python, perl, shell) are not seen. Changes nothing, but needs **root** to read every process. Exit **100** when something is found, `0` otherwise. |
 
 > **A dependency left out is always shown.** When a dependency is not pulled in -
 > because it is frozen, or excluded with `nodep` - and is not installed, not asked
@@ -141,6 +142,7 @@ Commands:
   remove             Remove installed packages
   revert-pkg         Revert an official package to a previous -current version (rollback)
   fix-upgrade        Finish upgrades that upgradepkg did not finish (power loss, crash)
+  check-restart      List running programs that still use files an upgrade replaced
   download           Download package files without installing them
   upgrade-all        Upgrade every installed package that has a newer revision
   upgrade-dist       Distribution upgrade: 15.0 to -current or next stable
@@ -194,7 +196,7 @@ flowchart LR
   B["1 error"]:::grey
   C["20 nothing found"]:::grey
   D["50 slacker upgraded itself - re-run"]:::blue
-  E["100 pending updates (check-updates)"]:::blue
+  E["100 pending updates (check-updates), or programs to restart (check-restart)"]:::blue
   classDef grey fill:#0d1117,stroke:#6e7781,color:#8b949e;
   classDef blue fill:#0d1117,stroke:#1f6feb,color:#e6edf3;
   classDef green fill:#0d1117,stroke:#2ea043,color:#e6edf3;
@@ -206,8 +208,8 @@ flowchart LR
 | `1` | an error occurred; also when an argument matches no package (see above), nothing is done |
 | `2` | wrong command line (an unknown command or option); nothing is done |
 | `20` | the command was valid but there was nothing to do: already installed, nothing newer, no match in a search |
-| `50` | slacker upgraded itself and re-run it's a good practice to check it out, but it's not mandatory, just in case... |
-| `100` | there are pending updates (from `check-updates`) |
+| `50` | slacker upgraded itself and must be re-run |
+| `100` | there are pending updates (from `check-updates`), or running programs that still use replaced files (from `check-restart`) |
 
 `check-updates` exits `0` when it found no pending updates; a repo that could
 not be checked is shown as **unreachable** in its output, not in the exit code.
@@ -223,4 +225,4 @@ Read-only commands (`search`, `info`, `file-search`, `list-repos`, `status`,
 user**. Everything that changes the
 system, cache, or config must be run as **root**. Mutating commands take an
 exclusive lock (`/run/slacker.lock`) so only one runs at a time; queries take no
-lock and run freely in parallel.
+lock and run freely in parallel. `check-restart` changes nothing but needs root, to read every running process, and takes the lock.
