@@ -206,7 +206,7 @@ flowchart LR
 | `1` | an error occurred; also when an argument matches no package (see above), nothing is done |
 | `2` | wrong command line (an unknown command or option); nothing is done |
 | `20` | the command was valid but there was nothing to do: already installed, nothing newer, no match in a search |
-| `50` | slacker upgraded itself and must be re-run |
+| `50` | slacker upgraded itself and re-run it's a good practice to check it out, but it's not mandatory, just in case... |
 | `100` | there are pending updates (from `check-updates`) |
 
 `check-updates` exits `0` when it found no pending updates; a repo that could
