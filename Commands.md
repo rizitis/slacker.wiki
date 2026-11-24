@@ -127,7 +127,7 @@ See [[Templates]].
 The authoritative output, verbatim:
 
 ```text
-slackpkg + slackpkg+ in one, minimal Rust tool
+A real Slackware package manager written in Rust
 
 Usage: slacker [OPTIONS] <COMMAND>
 
