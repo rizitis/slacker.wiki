@@ -4,7 +4,7 @@ The full reference for all **42 actions**, with the exact descriptions printed b
 `slacker --help`. Run `slacker <command> --help` for a command's options, or
 `man slacker` for the complete manual.
 
-**Global flags** (any command):
+**Global flags** (any command). They go anywhere on the line, before or after the command: `slacker --dry-run install x`, `slacker install --dry-run x` and `slacker install x --dry-run` are the same. A command's own options, such as `search --exact` or `history --last`, go after the command (before or after its arguments).
 
 | Flag | Effect |
 |---|---|
@@ -140,7 +140,7 @@ Commands:
   status             Health-check the whole setup and report what to do next — the setup doctor
   install            Install new packages (refuses already-installed ones)
   upgrade            Upgrade installed packages to the newest available revision
-  reinstall          Reinstall the currently installed version
+  reinstall          Reinstall installed packages with the version the repo offers now
   remove             Remove installed packages
   revert-pkg         Revert an official package to a previous -current version (rollback)
   fix-upgrade        Finish upgrades and installs the pkgtools did not finish (power loss, crash)
@@ -186,6 +186,8 @@ Global options:
       --dry-run                  Show what would happen without changing the system
       --no-deps                  Do not read .dep files / pull in dependencies for this run
 
+Global options go anywhere on the line, before or after the command;
+a command's own options go after the command.
 Run `slacker <command> --help` for the full description and examples.
 ```
 
