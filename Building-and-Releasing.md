@@ -104,8 +104,9 @@ fixed versions. Then:
   checks the binaries with `cargo audit bin`.
 - **`scripts/slacker-vendor.SlackBuild`** is the offline build from vendored
   sources. `scripts/make_vendor.sh` first makes the vendor tarballs for
-  slacker-cli and slacker-gui into `vendors/`; the SlackBuild then builds with no
-  network. It asks whether the network is on, only to verify the vendored crates
+  slacker-cli, slacker-gui and slacker-flatpak into `vendors/` (and the whole
+  `vendors/` as one tarball with its md5); the SlackBuild then builds all three
+  with no network. It asks whether the network is on, only to verify the vendored crates
   (`scripts/slacker-vendor-verify.py`); off skips that check. See
   `scripts/README`.
 
@@ -140,7 +141,7 @@ Run this when you finalise a release against the target Slackware's rustc.
    git add -f Cargo.lock        # slacker is a binary - commit the lock
    cargo audit
    ```
-5. **Vendor the sources** (`scripts/make_vendor.sh` does this for both crates), or
+5. **Vendor the sources** (`scripts/make_vendor.sh` does this for all three crates), or
    by hand:
    ```sh
    cargo vendor vendor/
