@@ -2,91 +2,80 @@
 
 # Εγκατάσταση
 
-## Ο εύκολος τρόπος: το δυαδικό πακέτο
+## Το δυαδικό πακέτο
 
-Στο Slackware εγκαθιστάς το **δυαδικό πακέτο** που χτίστηκε από το SlackBuild. Σου
-βάζει τα πάντα στη θέση τους:
+Το δυαδικό πακέτο για το **Slackware64-current (x86_64)** βρίσκεται στο repo του **conraid**, μαζί με το slacker και το slacker-gui:
+
+<https://slackers.it/repository/slackware64-current>
+
+Εγκατάστησέ το από εκεί με `installpkg`. Μετά ενεργοποίησε τη γραμμή `conraid` στο `/etc/slacker/repos` (υπάρχει ήδη, σχολιασμένη), και κάθε νέα έκδοση του slacker θα έρχεται με `slacker update` και `slacker upgrade-all`.
+
+Για **aarch64**, τα releases στο <https://forge.slackware.nl/rizitis/slacker/releases> έχουν μερικές φορές και δυαδικά πακέτα.
+
+> ΣΗΜΕΙΩΣΗ: τα πακέτα για aarch64 τα χτίζει και τα υπογράφει ο [@n4t3r](https://forge.slackware.nl/n4t3r), τον οποίο ευχαριστούμε πολύ.
+
+Για το **σταθερό Slackware**, ο slacker θα έχει SlackBuild στο [SlackBuilds.org](https://slackbuilds.org) από το Slackware 16.0 και μετά. **Το Slackware 15.0 δεν υποστηρίζεται.**
+
+## Ή χτίσε το δικό σου πακέτο
+
+Για άλλη αρχιτεκτονική, ή αν προτιμάς να το χτίσεις μόνος σου, κατέβασε ένα source tarball του **τελευταίου release** από το <https://forge.slackware.nl/rizitis/slacker/releases>, μαζί με το `.md5` του:
+
+| Tarball | Χτίζει |
+|---|---|
+| `slacker-cli-VERSION-source.tar.gz` | μόνο τον slacker |
+| `slacker-VERSION-source.tar.gz` | slacker και slacker-gui |
+| `slacker-flatpak-VERSION-source.tar.gz` | slacker, slacker-gui και slacker-flatpak |
+
+**Διάλεξε ένα.** Και τα τρία φτιάχνουν το ίδιο πακέτο `slacker`, οπότε το ένα αντικαθιστά το άλλο· δεν εγκαθίστανται μαζί. Μετά, ως root:
+
+```sh
+md5sum slacker-VERSION-source.tar.gz      # σύγκρινε με το αρχείο .md5
+tar xf slacker-VERSION-source.tar.gz
+cd slacker-VERSION-source
+sh slacker.SlackBuild
+installpkg /tmp/slacker-VERSION-*.txz
+```
+
+Κάθε tarball αποσυμπιέζεται στο `slacker-VERSION-source/`. Το SlackBuild ζητά επιβεβαίωση πριν ξεκινήσει, ελέγχει ότι η Rust σου είναι αρκετά νέα, κατεβάζει τα crates της Rust από το δίκτυο, και χτίζει ό,τι περιέχει το tarball σε ένα πακέτο στο `/tmp`.
+
+Υπάρχει και tarball με τα crates (vendored), για χτίσιμο χωρίς δίκτυο. **Συστήνουμε το χτίσιμο με δίκτυο**: τα crates έρχονται κατευθείαν από το crates.io, ελεγμένα με το `Cargo.lock` του κώδικα.
+
+## Τι εγκαθιστά το πακέτο
 
 - το εκτελέσιμο `slacker` (`/usr/bin/slacker`),
 - τη σελίδα man (`man slacker`),
 - τα αρχεία ρυθμίσεων απλού κειμένου κάτω από το `/etc/slacker/`,
 - τα shell completions για bash, zsh και fish,
-- το **slacker-gui** (`/usr/bin/slacker-gui`), με το desktop entry, τα εικονίδια και
-  το polkit policy που χρησιμοποιεί για να κάνει τις αλλαγές ως root.
+- το **slacker-gui** (`/usr/bin/slacker-gui`), με το desktop entry, τα εικονίδια και το polkit policy που χρησιμοποιεί για να κάνει τις αλλαγές ως root, όταν περιλαμβάνεται,
+- το **slacker-flatpak** (`/usr/bin/slacker-flatpak`), όταν περιλαμβάνεται.
 
-**Δεν αντιγράφεις τίποτα.** Μετά την εγκατάσταση του πακέτου, το μόνο στήσιμο είναι
-να επεξεργαστείς δύο αρχεία — να διαλέξεις mirror στο `mirrors` και να ορίσεις τις
-προτεραιότητες των repo στο `repos` — και μετά να τρέξεις `slacker status` (ελέγχει
-το setup και σου λέει τι ν' ακολουθήσει), `slacker update gpg`, και
-`slacker update`. Δες [[Quick Start]].
+**Δεν αντιγράφεις τίποτα.** Μετά την εγκατάσταση του πακέτου, το μόνο στήσιμο είναι να επεξεργαστείς δύο αρχεία (να διαλέξεις mirror στο `mirrors` και να ορίσεις τις προτεραιότητες των repo στο `repos`) και μετά να τρέξεις `slacker status` (ελέγχει το setup και σου λέει τι ακολουθεί), `slacker update gpg` και `slacker update`. Δες [[Quick Start]].
 
-> Στις αναβαθμίσεις, το Slackware παραδίδει αλλαγμένα αρχεία ρυθμίσεων ως `*.new`
-> ώστε οι αλλαγές σου να μη χάνονται ποτέ· το `slacker new-config` σε βοηθά να τα
-> συμβιβάσεις.
+> Στις αναβαθμίσεις, το Slackware παραδίδει τα αλλαγμένα αρχεία ρυθμίσεων ως `*.new`, ώστε οι αλλαγές σου να μη χάνονται ποτέ· το `slacker new-config` σε βοηθά να τα συμβιβάσεις.
 
-## Χτίσιμο από τον κώδικα (για developers)
+## Τι χρειάζεται ο slacker από το σύστημα
 
-Το χτίσιμο χρειάζεται **Rust 1.89 ή νεότερη**, την *πραγματική* ελάχιστη
-υποστηριζόμενη έκδοση Rust. Το current Slackware φέρνει Rust 1.96, που είναι μια
-χαρά. (Το ίδιο το crate είναι edition 2021· το κατώφλι το ορίζουν οι εξαρτήσεις
-του, με ψηλότερη το `rusqlite` 0.42, δες [[Building and Releasing]].)
+Ο slacker καλεί τα εργαλεία που ήδη έρχονται με το Slackware:
 
-```sh
-cargo build --release
-install -m0755 target/release/slacker /usr/bin/slacker
-install -m0644 man/slacker.8 /usr/man/man8/slacker.8
-mkdir -p /etc/slacker
-for f in slacker.conf distro-upgrade.conf mirrors repos blacklist; do
-  install -m0644 CONF/etc-slacker/current/$(uname -m)/$f /etc/slacker/$f
-done
-```
-
-(Το `/etc/slacker/templates/` το φτιάχνει ο ίδιος ο slacker στο πρώτο
-`generate-template`.)
-
-Δε χρειάζεται root για να χτίσεις ή να τρέξεις τη σουίτα tests· μόνο οι εντολές που
-μεταβάλλουν το σύστημα χρειάζονται root.
-
-```sh
-cargo build
-cargo test            # όλα τα tests περνούν· το build είναι warning-clean
-```
-
-### Εξαρτήσεις
-
-Ο slacker είναι σκόπιμα ελαφρύς σε εξαρτήσεις. Άμεσα crates: `clap`, `ureq`,
-`md-5`, `regex`, `rusqlite`. Κάθε τι βαρύ εκτελείται μέσω των εργαλείων που ήδη έρχονται με το
-Slackware:
-
-- `installpkg` / `upgradepkg` / `removepkg` για τις πραγματικές ενέργειες πακέτων,
+- `installpkg` / `upgradepkg` / `removepkg` για τις πραγματικές ενέργειες στα πακέτα,
 - `gpg2` (ή `gpg` αν λείπει) για την επαλήθευση υπογραφών,
 - `bzip2` για το MANIFEST,
 - `sha256sum` για τα SHA checksums,
 - `diff` για το `new-config`.
 
-Το TLS το χειρίζεται in-process το **rustls** (μέσω του feature `tls` του `ureq`),
-και η SQLite (που τη διαβάζει το `resolve-stock`) μπαίνει μέσα στο binary μέσω του
-feature `bundled` του `rusqlite`, οπότε ο slacker **δεν κάνει link ούτε σε
-system-OpenSSL ούτε σε system-SQLite**. Από το σύστημα χρειάζεται ελάχιστα
-περισσότερα από τη βιβλιοθήκη C.
+Το TLS το χειρίζεται μέσα στη διεργασία το **rustls**, και η SQLite μπαίνει μέσα στο binary, οπότε ο slacker **δεν κάνει link ούτε σε system-OpenSSL ούτε σε system-SQLite**.
 
-### slacker-gui
+Το **slacker-gui** κάνει link σε **GTK4** και **libadwaita (>= 1.5)**, και χρειάζεται **polkit** (`pkexec`) με authentication agent στη συνεδρία για τις ενέργειες που αλλάζουν το σύστημα. Ο ίδιος ο slacker δεν εξαρτάται από αυτό.
 
-Το γραφικό front-end είναι ξεχωριστό από τον slacker και δεν είναι ελαφρύ σε
-εξαρτήσεις: κάνει link σε **GTK4** και **libadwaita (>= 1.5)**, και χρειάζεται
-**polkit** (`pkexec`) με authentication agent στη συνεδρία για τις ενέργειες που
-αλλάζουν το σύστημα. Ο ίδιος ο slacker δεν εξαρτάται από αυτό.
+## Για developers
 
-### Σημειώσεις packaging
-
-Αν χτίζεις διανεμήσιμο πακέτο, πάγωσε πρώτα τις εκδόσεις των εξαρτήσεων ώστε το
-build να παραμένει αναπαραγώγιμο. Δες [[Building and Releasing]].
+Το χτίσιμο, τα tests, η ελάχιστη έκδοση Rust και το πάγωμα των εξαρτήσεων για πακέτο διανομής περιγράφονται στα [[Contributing]] και [[Building and Releasing]].
 
 ## Επιβεβαίωσε ότι δουλεύει
 
 ```sh
 slacker --version
-slacker status        # health-check όλου του setup
+slacker status        # έλεγχος όλου του setup
 ```
 
 Μετά: [[Quick Start]].

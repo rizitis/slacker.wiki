@@ -2,61 +2,60 @@
 
 # Installazione
 
-## Il modo facile: il pacchetto binario
+## Il pacchetto binario
 
-Su Slackware installi il **pacchetto binario** costruito dal SlackBuild. Mette
-tutto al suo posto per te:
+Il pacchetto binario per **Slackware64-current (x86_64)** si trova nel repository di **conraid**, con slacker e slacker-gui:
+
+<https://slackers.it/repository/slackware64-current>
+
+Installalo da lì con `installpkg`. Poi attiva la riga `conraid` in `/etc/slacker/repos` (c'è già, commentata), e ogni nuova versione di slacker arriverà con `slacker update` e `slacker upgrade-all`.
+
+Per **aarch64**, le release su <https://forge.slackware.nl/rizitis/slacker/releases> a volte includono pacchetti binari.
+
+> NOTA: i pacchetti aarch64 sono compilati e firmati da [@n4t3r](https://forge.slackware.nl/n4t3r), che ringraziamo molto.
+
+Per **Slackware stable**, slacker avrà uno SlackBuild su [SlackBuilds.org](https://slackbuilds.org) a partire da Slackware 16.0. **Slackware 15.0 non è supportata.**
+
+## Oppure compila il tuo pacchetto
+
+Per un'altra architettura, o se preferisci compilarlo da te, scarica un tarball sorgente dell'**ultima release** da <https://forge.slackware.nl/rizitis/slacker/releases>, con il suo `.md5`:
+
+| Tarball | Compila |
+|---|---|
+| `slacker-cli-VERSION-source.tar.gz` | solo slacker |
+| `slacker-VERSION-source.tar.gz` | slacker e slacker-gui |
+| `slacker-flatpak-VERSION-source.tar.gz` | slacker, slacker-gui e slacker-flatpak |
+
+**Scegline uno.** Tutti e tre producono lo stesso pacchetto `slacker`, quindi si sostituiscono a vicenda; non si possono installare insieme. Poi, come root:
+
+```sh
+md5sum slacker-VERSION-source.tar.gz      # confronta con il file .md5
+tar xf slacker-VERSION-source.tar.gz
+cd slacker-VERSION-source
+sh slacker.SlackBuild
+installpkg /tmp/slacker-VERSION-*.txz
+```
+
+Ogni tarball si scompatta in `slacker-VERSION-source/`. Lo SlackBuild chiede conferma prima di partire, controlla che il tuo Rust sia abbastanza recente, scarica i crate di Rust dalla rete e compila ciò che il tarball contiene in un unico pacchetto in `/tmp`.
+
+È disponibile anche un tarball con i crate inclusi (vendored), per compilare offline. **Consigliamo la compilazione online**: i crate arrivano direttamente da crates.io, verificati rispetto al `Cargo.lock` del sorgente.
+
+## Cosa installa il pacchetto
 
 - l'eseguibile `slacker` (`/usr/bin/slacker`),
 - la pagina di manuale (`man slacker`),
 - i file di configurazione in testo semplice sotto `/etc/slacker/`,
 - il completamento automatico della shell per bash, zsh e fish,
-- **slacker-gui** (`/usr/bin/slacker-gui`), con la voce del desktop, le icone e la
-  policy polkit che usa per eseguire le modifiche come root.
+- **slacker-gui** (`/usr/bin/slacker-gui`), con la voce del desktop, le icone e la policy polkit che usa per eseguire le modifiche come root, se incluso,
+- **slacker-flatpak** (`/usr/bin/slacker-flatpak`), se incluso.
 
-**Non copi nulla.** Dopo aver installato il pacchetto, l'unica configurazione è
-modificare due file — scegliere un mirror in `mirrors` e impostare le priorità dei
-repository in `repos` — poi eseguire `slacker status` (controlla la configurazione
-e ti dice il seguito), `slacker update gpg`, e `slacker update`. Vedi
-[[Quick Start]].
+**Non copi nulla.** Dopo aver installato il pacchetto, l'unica configurazione è modificare due file (scegliere un mirror in `mirrors` e impostare le priorità dei repository in `repos`), poi eseguire `slacker status` (controlla la configurazione e ti dice il seguito), `slacker update gpg` e `slacker update`. Vedi [[Quick Start]].
 
-> Negli aggiornamenti, Slackware consegna i file di configurazione modificati come
-> `*.new` così che le tue modifiche non vengano mai sovrascritte;
-> `slacker new-config` ti aiuta a riconciliarli.
+> Negli aggiornamenti, Slackware consegna i file di configurazione modificati come `*.new`, così le tue modifiche non vengono mai sovrascritte; `slacker new-config` ti aiuta a riconciliarli.
 
-## Compilare dai sorgenti (per sviluppatori)
+## Cosa serve a slacker dal sistema
 
-La compilazione richiede **Rust 1.89 o più recente** — la versione minima di Rust
-*effettivamente* supportata. Lo Slackware current fornisce Rust 1.96, che va bene.
-(Il crate in sé è edition 2021; la soglia la fissano le sue dipendenze, la più
-esigente delle quali è `rusqlite` 0.42 — vedi [[Building and Releasing]].)
-
-```sh
-cargo build --release
-install -m0755 target/release/slacker /usr/bin/slacker
-install -m0644 man/slacker.8 /usr/man/man8/slacker.8
-mkdir -p /etc/slacker
-for f in slacker.conf distro-upgrade.conf mirrors repos blacklist; do
-  install -m0644 CONF/etc-slacker/current/$(uname -m)/$f /etc/slacker/$f
-done
-```
-
-(`/etc/slacker/templates/` viene creata da slacker stesso al primo
-`generate-template`.)
-
-Non serve root per compilare né per eseguire la suite di test; solo i comandi che
-modificano il sistema richiedono root.
-
-```sh
-cargo build
-cargo test            # tutti i test passano; la compilazione è senza avvisi
-```
-
-### Dipendenze
-
-slacker è deliberatamente leggero in dipendenze. Crate dirette: `clap`, `ureq`,
-`md-5`, `regex`, `rusqlite`. Tutto ciò che è pesante è delegato agli strumenti che Slackware già
-fornisce:
+slacker delega agli strumenti che Slackware già fornisce:
 
 - `installpkg` / `upgradepkg` / `removepkg` per le operazioni sui pacchetti,
 - `gpg2` (o `gpg` se manca) per la verifica delle firme,
@@ -64,23 +63,13 @@ fornisce:
 - `sha256sum` per le somme SHA,
 - `diff` per `new-config`.
 
-Il TLS è gestito nel processo stesso da **rustls** (tramite la feature `tls` di
-`ureq`), e SQLite (letto da `resolve-stock`) è compilato all'interno tramite la
-feature `bundled` di `rusqlite`, perciò slacker **non collega né OpenSSL né SQLite
-di sistema**. Al binario serve dal sistema poco più della libreria C.
+Il TLS è gestito nel processo stesso da **rustls**, e SQLite è compilato all'interno, perciò slacker **non collega né OpenSSL né SQLite di sistema**.
 
-### slacker-gui
+**slacker-gui** collega **GTK4** e **libadwaita (>= 1.5)**, e richiede **polkit** (`pkexec`) con un agente di autenticazione nella sessione per le azioni che modificano il sistema. slacker stesso non dipende da esso.
 
-L'interfaccia grafica è separata da slacker e non è leggera in dipendenze: collega
-**GTK4** e **libadwaita (>= 1.5)**, e richiede **polkit** (`pkexec`) con un agente
-di autenticazione nella sessione per le azioni che modificano il sistema. slacker
-stesso non dipende da essa.
+## Per sviluppatori
 
-### Note di pacchettizzazione
-
-Se costruisci un pacchetto distribuibile, congela prima le versioni delle
-dipendenze così che la compilazione resti riproducibile. Vedi
-[[Building and Releasing]].
+Compilazione, test, versione minima di Rust e congelamento delle dipendenze per un pacchetto di distribuzione sono in [[Contributing]] e [[Building and Releasing]].
 
 ## Verificare che funzioni
 

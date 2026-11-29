@@ -2,17 +2,68 @@
 
 # Installation
 
-## The easy way: the binary package
+## The binary package
 
-On Slackware you install the **binary package** built from the SlackBuild. It
-puts everything in place for you:
+The binary package for **Slackware64-current (x86_64)** is in **conraid's**
+repository, with slacker and slacker-gui:
+
+<https://slackers.it/repository/slackware64-current>
+
+Install it from there with `installpkg`. Then enable the `conraid` line in
+`/etc/slacker/repos` (it is already there, commented out), and every new version
+of slacker comes with `slacker update` and `slacker upgrade-all`.
+
+For **aarch64**, the releases on <https://forge.slackware.nl/rizitis/slacker/releases>
+sometimes include binary packages.
+
+> NOTE: aarch64 packages are built and signed by [@n4t3r](https://forge.slackware.nl/n4t3r),
+> whom we thank very much.
+
+For **Slackware stable**, slacker will have a SlackBuild on
+[SlackBuilds.org](https://slackbuilds.org) from Slackware 16.0 on.
+**Slackware 15.0 is not supported.**
+
+## Or build your own package
+
+For another architecture, or if you prefer to build it yourself, download one
+source tarball of the **latest release** from
+<https://forge.slackware.nl/rizitis/slacker/releases>, with its `.md5`:
+
+| Tarball | Builds |
+|---|---|
+| `slacker-cli-VERSION-source.tar.gz` | slacker only |
+| `slacker-VERSION-source.tar.gz` | slacker and slacker-gui |
+| `slacker-flatpak-VERSION-source.tar.gz` | slacker, slacker-gui and slacker-flatpak |
+
+**Pick one.** All three make the same `slacker` package, so they replace each
+other; they cannot be installed side by side. Then, as root:
+
+```sh
+md5sum slacker-VERSION-source.tar.gz      # compare with the .md5 file
+tar xf slacker-VERSION-source.tar.gz
+cd slacker-VERSION-source
+sh slacker.SlackBuild
+installpkg /tmp/slacker-VERSION-*.txz
+```
+
+Every tarball unpacks to `slacker-VERSION-source/`. The SlackBuild asks you to
+confirm before it starts, checks that your Rust is new enough, fetches the Rust
+crates from the network, and builds what the tarball contains into one package
+in `/tmp`.
+
+A tarball with the crates vendored is also provided, for offline builds. **We
+recommend the online build**: the crates come straight from crates.io, checked
+against the `Cargo.lock` in the source.
+
+## What the package puts in place
 
 - the `slacker` executable (`/usr/bin/slacker`),
 - the man page (`man slacker`),
 - the plain-text config files under `/etc/slacker/`,
 - shell completions for bash, zsh and fish,
 - **slacker-gui** (`/usr/bin/slacker-gui`), its desktop entry, icons and the
-  polkit policy it uses to run changes as root.
+  polkit policy it uses to run changes as root, when it is included,
+- **slacker-flatpak** (`/usr/bin/slacker-flatpak`), when it is included.
 
 **You do not copy anything.** After installing the package, the only setup is to
 edit two files - pick a mirror in `mirrors` and set your repo priorities in
@@ -22,39 +73,9 @@ next), `slacker update gpg`, and `slacker update`. See [[Quick Start]].
 > On upgrades, Slackware delivers changed config files as `*.new` so your edits
 > are never clobbered; `slacker new-config` helps you reconcile them.
 
-## Building from source (for developers)
+## What slacker needs from the system
 
-Building needs **Rust 1.89 or newer** - the *effective* minimum supported Rust
-version. Current Slackware ships Rust 1.96, which is fine. (The crate itself is
-edition 2021; its dependencies set the floor, the highest being `rusqlite` 0.42 -
-see [[Building and Releasing]].)
-
-```sh
-cargo build --release
-install -m0755 target/release/slacker /usr/bin/slacker
-install -m0644 man/slacker.8 /usr/man/man8/slacker.8
-mkdir -p /etc/slacker
-for f in slacker.conf distro-upgrade.conf mirrors repos blacklist; do
-  install -m0644 CONF/etc-slacker/current/$(uname -m)/$f /etc/slacker/$f
-done
-```
-
-(`/etc/slacker/templates/` is created by slacker itself on the first
-`generate-template`.)
-
-No root is needed to build or to run the test suite; only the mutating commands
-need root.
-
-```sh
-cargo build
-cargo test            # all tests pass; the build is warning-clean
-```
-
-### Dependencies
-
-slacker is deliberately dependency-light. Direct crates: `clap`, `ureq`,
-`md-5`, `regex`, `rusqlite`. Everything heavy is shelled out to the tools
-Slackware already ships:
+slacker shells out to the tools Slackware already ships:
 
 - `installpkg` / `upgradepkg` / `removepkg` for the actual package operations,
 - `gpg2` (falling back to `gpg`) for signature verification,
@@ -62,22 +83,17 @@ Slackware already ships:
 - `sha256sum` for SHA checksums,
 - `diff` for `new-config`.
 
-TLS is handled in-process by **rustls** (via `ureq`'s `tls` feature), and SQLite
-(read by `resolve-stock`) is compiled in through `rusqlite`'s `bundled` feature,
-so slacker links **no system OpenSSL and no system SQLite**. The binary needs
-little more from the system than the C library.
+TLS is handled in-process by **rustls**, and SQLite is compiled in, so slacker
+links **no system OpenSSL and no system SQLite**.
 
-### slacker-gui
+**slacker-gui** links **GTK4** and **libadwaita (>= 1.5)**, and needs **polkit**
+(`pkexec`) with an authentication agent in the session for the actions that
+change the system. slacker itself does not depend on it.
 
-The graphical front-end is separate from slacker and not dependency-light: it
-links **GTK4** and **libadwaita (>= 1.5)**, and needs **polkit** (`pkexec`) with
-an authentication agent in the session for the actions that change the system.
-slacker itself does not depend on it.
+## For developers
 
-### Packaging notes
-
-If you build a distributable package, freeze the dependency versions first so the
-build stays reproducible. See [[Building and Releasing]].
+Building, testing, the minimum Rust version and freezing dependencies for a
+distribution package are in [[Contributing]] and [[Building and Releasing]].
 
 ## Verify it works
 

@@ -4,78 +4,74 @@
 
 # التثبيت
 
-## الطريقة السهلة: الحزمة الثنائية
+## الحزمة الثنائية
 
-على Slackware تُثبِّت **الحزمة الثنائية** المبنيّة من SlackBuild. وهي تضع كل شيءٍ
-في موضعه نيابةً عنك:
+الحزمة الثنائية لـ **Slackware64-current (x86_64)** موجودة في مستودع **conraid**، ومعها slacker وslacker-gui:
 
-- الملفُّ التنفيذيُّ `slacker` (`/usr/bin/slacker`)،
+<https://slackers.it/repository/slackware64-current>
+
+ثبِّتها من هناك بـ `installpkg`. ثم فعِّل سطر `conraid` في `/etc/slacker/repos` (موجود فيه أصلًا، مُعلَّقًا)، وستصلك كل نسخة جديدة من slacker عبر `slacker update` و`slacker upgrade-all`.
+
+لمعمارية **aarch64**، تتضمّن الإصدارات على <https://forge.slackware.nl/rizitis/slacker/releases> أحيانًا حزمًا ثنائية.
+
+> ملاحظة: حزم aarch64 يبنيها ويوقّعها [@n4t3r](https://forge.slackware.nl/n4t3r)، ونشكره جزيل الشكر.
+
+لـ **Slackware المستقرّة**، سيكون لـ slacker سكربت SlackBuild على [SlackBuilds.org](https://slackbuilds.org) ابتداءً من Slackware 16.0. **Slackware 15.0 غير مدعومة.**
+
+## أو ابنِ حزمتك بنفسك
+
+لمعمارية أخرى، أو إن كنت تفضّل بناءها بنفسك، نزِّل أرشيف مصدر واحدًا من **أحدث إصدار** من <https://forge.slackware.nl/rizitis/slacker/releases>، مع ملف `.md5` الخاص به:
+
+| Tarball | يبني |
+|---|---|
+| `slacker-cli-VERSION-source.tar.gz` | slacker وحده |
+| `slacker-VERSION-source.tar.gz` | slacker وslacker-gui |
+| `slacker-flatpak-VERSION-source.tar.gz` | slacker وslacker-gui وslacker-flatpak |
+
+**اختر واحدًا.** الثلاثة تُنتج الحزمة نفسها `slacker`، فيحلّ أحدها محلّ الآخر، ولا يمكن تثبيتها معًا. ثم، بصلاحيات root:
+
+```sh
+md5sum slacker-VERSION-source.tar.gz      # قارن مع ملف .md5
+tar xf slacker-VERSION-source.tar.gz
+cd slacker-VERSION-source
+sh slacker.SlackBuild
+installpkg /tmp/slacker-VERSION-*.txz
+```
+
+كل أرشيف يُفَكّ إلى `slacker-VERSION-source/`. يطلب SlackBuild تأكيدك قبل أن يبدأ، ويتحقّق من أن نسخة Rust لديك حديثة بما يكفي، ويجلب crates الخاصة بـ Rust من الشبكة، ويبني محتوى الأرشيف في حزمة واحدة في `/tmp`.
+
+يُوفَّر أيضًا أرشيف يحوي الـ crates (vendored) للبناء دون اتصال. **نوصي بالبناء عبر الشبكة**: تأتي الـ crates مباشرة من crates.io، ويُتحقَّق منها مقابل `Cargo.lock` في المصدر.
+
+## ما تُثبّته الحزمة
+
+- الملفّ التنفيذي `slacker` (`/usr/bin/slacker`)،
 - صفحة الدليل (`man slacker`)،
-- ملفّات الإعداد النصّية الصِّرفة تحت `/etc/slacker/`،
+- ملفّات الإعداد النصّية تحت `/etc/slacker/`،
 - الإكمال التلقائي في الصَّدَفة لـ bash وzsh وfish،
-- ‏**slacker-gui** (`/usr/bin/slacker-gui`)، مع مُدخَل سطح المكتب والأيقونات وسياسة
-  polkit التي يستعملها لتنفيذ التغييرات بصلاحيات root.
+- ‏**slacker-gui** (`/usr/bin/slacker-gui`)، مع مُدخَل سطح المكتب والأيقونات وسياسة polkit التي يستعملها لتنفيذ التغييرات بصلاحيات root، إن كان مُضمَّنًا،
+- ‏**slacker-flatpak** (`/usr/bin/slacker-flatpak`)، إن كان مُضمَّنًا.
 
-**أنت لا تنسخ أيَّ شيء.** بعد تثبيت الحزمة، الإعداد الوحيد هو تحرير ملفّين — اختيار
-مرآةٍ في `mirrors` وضبط أولويات المستودعات في `repos` — ثم تشغيل `slacker status`
-(يفحص الإعداد ويُخبرك بما يلي)، و`slacker update gpg`، و`slacker update`. انظر
-[[Quick Start]].
+**أنت لا تنسخ أيَّ شيء.** بعد تثبيت الحزمة، الإعداد الوحيد هو تحرير ملفّين (اختيار مرآةٍ في `mirrors` وضبط أولويات المستودعات في `repos`)، ثم تشغيل `slacker status` (يفحص الإعداد ويُخبرك بما يلي)، و`slacker update gpg`، و`slacker update`. انظر [[Quick Start]].
 
-> عند الترقيات، تُسلِّم Slackware ملفّات الإعداد المتغيّرة بصيغة `*.new` كي لا
-> تُمحى تعديلاتك أبدًا؛ ويساعدك `slacker new-config` على التوفيق بينها.
+> عند الترقيات، تُسلِّم Slackware ملفّات الإعداد المتغيّرة بصيغة `*.new` كي لا تُمحى تعديلاتك أبدًا؛ ويساعدك `slacker new-config` على التوفيق بينها.
 
-## البناء من المصدر (للمطوِّرين)
+## ما يحتاجه slacker من النظام
 
-يتطلّب البناء **Rust 1.89 أو أحدث** — وهي أدنى نسخة Rust مدعومةٍ *فعليًّا*.
-وتأتي Slackware الحالية بـ Rust 1.96، وهو ملائم. (الـ crate نفسه من edition 2021؛
-وتضع اعتمادياته الحدَّ الأدنى، وأعلاها `rusqlite` 0.42 — انظر [[Building and Releasing]].)
+يستعين slacker بالأدوات التي تأتي بها Slackware أصلًا:
 
-```sh
-cargo build --release
-install -m0755 target/release/slacker /usr/bin/slacker
-install -m0644 man/slacker.8 /usr/man/man8/slacker.8
-mkdir -p /etc/slacker
-for f in slacker.conf distro-upgrade.conf mirrors repos blacklist; do
-  install -m0644 CONF/etc-slacker/current/$(uname -m)/$f /etc/slacker/$f
-done
-```
+- ‏`installpkg` / `upgradepkg` / `removepkg` لعمليات الحزم الفعلية،
+- ‏`gpg2` (أو `gpg` إن لم يوجد) للتحقُّق من التواقيع،
+- ‏`bzip2` لِـ MANIFEST،
+- ‏`sha256sum` لمجاميع SHA الاختبارية،
+- ‏`diff` لِـ `new-config`.
 
-(يُنشئ slacker المجلّد `/etc/slacker/templates/` بنفسه عند أوّل `generate-template`.)
+يُعالَج TLS داخل العملية بواسطة **rustls**، وتُصرَّف SQLite ضمن الملف التنفيذي، فلا يرتبط slacker **لا بـ OpenSSL النظام ولا بـ SQLite النظام**.
 
-لا حاجة إلى root للبناء أو لتشغيل مجموعة الاختبارات؛ فقط الأوامر التي تُعدِّل النظام
-تحتاج إلى root.
+يرتبط **slacker-gui** بـ **GTK4** و**libadwaita (>= 1.5)**، ويحتاج إلى **polkit** (`pkexec`) مع وكيل مصادقة في الجلسة للإجراءات التي تُعدِّل النظام. أمّا slacker نفسه فلا يعتمد عليه.
 
-```sh
-cargo build
-cargo test            # كل الاختبارات تنجح؛ والبناء خالٍ من التحذيرات
-```
+## للمطوِّرين
 
-### الاعتماديات
-
-‏slacker خفيف الاعتماديات عن قصد. الـ crates المباشرة: `clap`، `ureq`، `md-5`،
-‏`regex`، `rusqlite`. وكلُّ ثقيلٍ يُحال إلى الأدوات التي تأتي بها Slackware أصلًا:
-
-- ‏`installpkg` / `upgradepkg` / `removepkg` — لعمليات الحزم الفعلية،
-- ‏`gpg2` (أو `gpg` إن لم يوجد) — للتحقُّق من التواقيع،
-- ‏`bzip2` — لِـ MANIFEST،
-- ‏`sha256sum` — لمجاميع SHA الاختبارية،
-- ‏`diff` — لِـ `new-config`.
-
-يُعالَج TLS داخل العملية بواسطة **rustls** (عبر ميزة `tls` في `ureq`)، وتُصرَّف SQLite
-(التي يقرؤها `resolve-stock`) ضمن الملف التنفيذي عبر ميزة `bundled` في `rusqlite`،
-فلا يرتبط slacker **لا بـ OpenSSL النظام ولا بـ SQLite النظام**. ولا يحتاج الملف
-التنفيذي من النظام إلى أكثر من مكتبة C تقريبًا.
-
-### slacker-gui
-
-الواجهة الرسومية منفصلة عن slacker وليست خفيفة الاعتماديات: فهي ترتبط بـ **GTK4**
-و**libadwaita (>= 1.5)**، وتحتاج إلى **polkit** (`pkexec`) مع وكيل مصادقة في
-الجلسة للإجراءات التي تُعدِّل النظام. أمّا slacker نفسه فلا يعتمد عليها.
-
-### ملاحظات التحزيم
-
-إن كنت تبني حزمةً قابلة للتوزيع، فجمِّد إصدارات الاعتماديات أولًا كي يبقى البناء
-قابلًا لإعادة الإنتاج. انظر [[Building and Releasing]].
+البناء والاختبارات وأدنى نسخة Rust وتجميد الاعتماديات لحزمة توزيع موضَّحة في [[Contributing]] و[[Building and Releasing]].
 
 ## تأكَّد من أنه يعمل
 
