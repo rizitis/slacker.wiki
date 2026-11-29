@@ -190,7 +190,7 @@ them in full, with the settled semantics and the list of rejected ideas.
 ## Working with an AI assistant
 
 You may use one; slacker itself is developed with Anthropic's Claude. How to do
-it well is in **`WORKING-WITH-AI.md`** in the repository: give the assistant the
+it well is in **`slacker-cli/WORKING-WITH-AI.md`** in the repository: give the assistant the
 code and ARCHITECTURE.md, make it propose before it writes, and check everything
 it states.
 
