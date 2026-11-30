@@ -82,6 +82,7 @@ slacker individua automaticamente.
 | `immutable` | Ogni pacchetto attribuito a questo repository è tenuto fuori da `clean-system`. Usalo per `extra`/`testing`/`patches` che tieni installati, invece di mettere in lista nera ciascuno. |
 | `subtree` | Questo URL è un sottoalbero di distribuzione Slackware (`extra`, `patches`, `testing`, `pasture`). Il loro `PACKAGES.TXT` elenca le posizioni relative alla **radice** della distribuzione, quindi i pacchetti e `GPG-KEY` sono scaricati dall'URL padre (radice) mentre i metadati vengono dall'URL stesso. **Senza, quei pacchetti danno 404 con un segmento di percorso raddoppiato.** I quattro sottoalberi devono sempre portare questo flag. |
 | `verify=...` | Override di verifica per repository (vedi [[Security]]). |
+| `key=...` | L'impronta della chiave GPG principale del repository (40 caratteri esadecimali, senza spazi; più impronte separate da virgole), come la fornisce il suo editore. La chiave servita dal repository viene confrontata con essa **prima** di essere fissata e a ogni `update`; una chiave che non corrisponde congela il repository, e una nuova chiave nominata da `key=` sostituisce quella fissata. Senza, la chiave viene fissata al primo contatto. Vedi [[Security]]. |
 
 > **`mirror/extra` + `subtree` vanno in coppia.** `mirror/extra` risolve l'URL;
 > `subtree` corregge come pacchetti e chiave vengono scaricati da esso.
@@ -154,6 +155,16 @@ slacker list-repos          # priorità, verify, flag, numero di installati
 
 `add-repo` valida la riga e, dopo conferma, scarica e **controlla (vets)** il
 repository (vedi [[Security]]).
+
+Il controllo fissa la chiave GPG del repository e ne stampa l'impronta, una sola
+volta: confrontala con quella che dà l'editore, o forniscila in anticipo con `key=`:
+
+```sh
+slacker add-repo  60 myrepo https://example.org/slackware64-current key=<fingerprint>
+```
+
+Con `--dry-run`, `add-repo`, `del-repo`, `pri-repo`, `add-tag` e `del-tag`
+mostrano solo cosa farebbero e non cambiano nulla.
 
 `pri-repo PRIORITY NAME` cambia la priorità di un repository che hai già. Verifica
 che `NAME` sia un repository attivo (suggerendo la corrispondenza più vicina in

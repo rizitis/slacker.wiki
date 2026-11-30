@@ -81,6 +81,7 @@ slacker localiza automáticamente.
 | `immutable` | Todo paquete atribuido a este repositorio queda fuera de `clean-system`. Úsalo para `extra`/`testing`/`patches` que mantengas instalados, en lugar de poner en la lista negra cada uno. |
 | `subtree` | Esta URL es un subárbol de distribución de Slackware (`extra`, `patches`, `testing`, `pasture`). Su `PACKAGES.TXT` lista las ubicaciones relativas a la **raíz** de la distribución, así que los paquetes y `GPG-KEY` se obtienen de la URL padre (raíz) mientras que los metadatos vienen de la URL en sí. **Sin él, esos paquetes dan 404 con un segmento de ruta duplicado.** Los cuatro subárboles deben llevar siempre este flag. |
 | `verify=...` | Anulación de verificación por repositorio (véase [[Security]]). |
+| `key=...` | La huella de la clave GPG principal del repositorio (40 caracteres hexadecimales, sin espacios; varias separadas por comas), tal como la da su editor. La clave que sirve el repositorio se compara con ella **antes** de fijarla y en cada `update`; una clave que no coincide congela el repositorio, y una clave nueva que `key=` nombra sustituye a la fijada. Sin él, la clave se fija en el primer contacto. Véase [[Security]]. |
 
 > **`mirror/extra` + `subtree` van en pareja.** `mirror/extra` resuelve la URL;
 > `subtree` corrige cómo se obtienen los paquetes y la clave de ella.
@@ -153,6 +154,16 @@ slacker list-repos          # prioridad, verify, flags, número de instalados
 
 `add-repo` valida la línea y, tras confirmar, obtiene y **examina (vets)** el
 repositorio (véase [[Security]]).
+
+El examen fija la clave GPG del repositorio e imprime su huella, una sola vez:
+compárala con la que da el editor, o dala de antemano con `key=`:
+
+```sh
+slacker add-repo  60 myrepo https://example.org/slackware64-current key=<fingerprint>
+```
+
+Con `--dry-run`, `add-repo`, `del-repo`, `pri-repo`, `add-tag` y `del-tag` solo
+muestran lo que harían y no cambian nada.
 
 `pri-repo PRIORITY NAME` cambia la prioridad de un repositorio que ya tienes.
 Comprueba que `NAME` sea un repositorio activo (sugiriendo la coincidencia más

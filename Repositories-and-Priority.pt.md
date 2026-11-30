@@ -80,6 +80,7 @@ slacker encontra automaticamente.
 | `immutable` | Todo o pacote atribuído a este repositório é mantido fora do `clean-system`. Usa-a para `extra`/`testing`/`patches` que mantenhas instalados, em vez de pôr cada um na lista negra. |
 | `subtree` | Este URL é uma subárvore da distribuição Slackware (`extra`, `patches`, `testing`, `pasture`). O `PACKAGES.TXT` delas lista localizações relativas à **raiz** da distribuição, por isso os pacotes e a `GPG-KEY` são obtidos do URL pai (raiz) enquanto os metadados vêm do próprio URL. **Sem ela, esses pacotes dão 404 com um segmento de caminho duplicado.** As quatro subárvores têm de levar sempre esta flag. |
 | `verify=...` | Substituição de verificação por repositório (ver [[Security]]). |
+| `key=...` | A impressão digital da chave GPG principal do repositório (40 caracteres hexadecimais, sem espaços; várias separadas por vírgulas), tal como o seu editor a dá. A chave que o repositório serve é comparada com ela **antes** de ser fixada e em cada `update`; uma chave que não coincide congela o repositório, e uma chave nova que `key=` nomeia substitui a fixada. Sem ela, a chave é fixada no primeiro contacto. Ver [[Security]]. |
 
 > **`mirror/extra` + `subtree` andam aos pares.** O `mirror/extra` resolve o URL; o
 > `subtree` corrige como os pacotes e a chave são obtidos a partir dele.
@@ -152,6 +153,16 @@ slacker list-repos          # prioridade, verify, flags, número de instalados
 
 O `add-repo` valida a linha e, após confirmação, obtém e **examina (vets)** o
 repositório (ver [[Security]]).
+
+O exame fixa a chave GPG do repositório e imprime a sua impressão digital, uma só
+vez: compara-a com a que o editor dá, ou dá-a de antemão com `key=`:
+
+```sh
+slacker add-repo  60 myrepo https://example.org/slackware64-current key=<fingerprint>
+```
+
+Com `--dry-run`, `add-repo`, `del-repo`, `pri-repo`, `add-tag` e `del-tag` só
+mostram o que fariam e não alteram nada.
 
 O `pri-repo PRIORITY NAME` altera a prioridade de um repositório que já tens.
 Verifica que `NAME` é um repositório ativo (sugerindo a correspondência mais próxima

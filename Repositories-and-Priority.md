@@ -79,6 +79,7 @@ A URL points at the repo **root** containing `PACKAGES.TXT`; for official mirror
 | `immutable` | Every package attributed to this repo is kept out of `clean-system`. Use it for `extra`/`testing`/`patches` you keep installed, instead of blacklisting each one. |
 | `subtree` | This URL is a Slackware distribution subtree (`extra`, `patches`, `testing`, `pasture`). Their `PACKAGES.TXT` lists package locations relative to the distribution **root**, so packages and `GPG-KEY` are fetched from the parent (root) URL while metadata comes from the URL itself. **Without it, those packages 404 with a doubled path segment.** The four subtrees must always carry this flag. |
 | `verify=...` | Per-repo verification override (see [[Security]]). |
+| `key=...` | The primary fingerprint of the repo's GPG key (40 hex characters, no spaces; several separated by commas), as its publisher gives it. The key the repo serves is checked against it **before** it is pinned and on every `update`; a key that does not match freezes the repo, and a new key that `key=` names replaces the old pin. Without it the key is pinned on first contact. See [[Security]]. |
 
 > **`mirror/extra` + `subtree` are a pair.** `mirror/extra` resolves the URL;
 > `subtree` fixes how packages and the key are fetched from it.
@@ -149,6 +150,16 @@ slacker list-repos          # priority, verify, flags, installed counts
 
 `add-repo` validates the line and, on confirmation, fetches and **vets** the repo
 (see [[Security]]).
+
+The vet pins the repo's GPG key and prints its fingerprint, once: compare it with
+the one the publisher gives, or give it beforehand with `key=`:
+
+```sh
+slacker add-repo  60 myrepo https://example.org/slackware64-current key=<fingerprint>
+```
+
+With `--dry-run`, `add-repo`, `del-repo`, `pri-repo`, `add-tag` and `del-tag`
+only show what they would do and change nothing.
 
 `pri-repo PRIORITY NAME` changes the priority of a repo you already have. It
 checks that `NAME` is an active repo (suggesting the closest match on a typo) and

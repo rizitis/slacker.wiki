@@ -81,6 +81,7 @@ architecture que slacker localise automatiquement.
 | `immutable` | Tout paquet attribué à ce dépôt est tenu à l'écart de `clean-system`. À utiliser pour `extra`/`testing`/`patches` que vous gardez installés, au lieu de les blacklister un par un. |
 | `subtree` | Cette URL est un sous-arbre de distribution Slackware (`extra`, `patches`, `testing`, `pasture`). Leur `PACKAGES.TXT` liste les emplacements relatifs à la **racine** de la distribution ; les paquets et `GPG-KEY` sont donc récupérés depuis l'URL parente (racine) tandis que les métadonnées viennent de l'URL elle-même. **Sans ce flag, ces paquets renvoient 404 avec un segment de chemin dédoublé.** Les quatre sous-arbres doivent toujours porter ce flag. |
 | `verify=...` | Surcharge de vérification par dépôt (voir [[Security]]). |
+| `key=...` | L'empreinte de la clé GPG principale du dépôt (40 caractères hexadécimaux, sans espaces ; plusieurs séparées par des virgules), telle que son éditeur la donne. La clé que sert le dépôt est comparée à elle **avant** d'être épinglée et à chaque `update` ; une clé qui ne correspond pas gèle le dépôt, et une nouvelle clé nommée par `key=` remplace l'ancien épinglage. Sans elle, la clé est épinglée au premier contact. Voir [[Security]]. |
 
 > **`mirror/extra` + `subtree` vont de pair.** `mirror/extra` résout l'URL ;
 > `subtree` corrige la façon dont les paquets et la clé en sont récupérés.
@@ -153,6 +154,16 @@ slacker list-repos          # priorité, verify, flags, nombre d'installés
 
 `add-repo` valide la ligne et, après confirmation, récupère et **contrôle (vets)**
 le dépôt (voir [[Security]]).
+
+Le contrôle épingle la clé GPG du dépôt et affiche son empreinte, une seule fois :
+comparez-la à celle que donne l'éditeur, ou donnez-la à l'avance avec `key=` :
+
+```sh
+slacker add-repo  60 myrepo https://example.org/slackware64-current key=<fingerprint>
+```
+
+Avec `--dry-run`, `add-repo`, `del-repo`, `pri-repo`, `add-tag` et `del-tag`
+montrent seulement ce qu'ils feraient et ne changent rien.
 
 `pri-repo PRIORITY NAME` change la priorité d'un dépôt que vous avez déjà. Il
 vérifie que `NAME` est un dépôt actif (suggérant la correspondance la plus proche

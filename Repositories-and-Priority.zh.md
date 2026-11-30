@@ -74,6 +74,7 @@ URL 指向包含 `PACKAGES.TXT` 的仓库**根**；对官方镜像而言，`MANI
 | `immutable` | 归属此仓库的每个软件包都不被 `clean-system` 触及。对你保持安装的 `extra`/`testing`/`patches`，用它，而不必逐个加入黑名单。 |
 | `subtree` | 此 URL 是一棵 Slackware 发行版子树（`extra`、`patches`、`testing`、`pasture`）。它们的 `PACKAGES.TXT` 列出的是相对发行版**根**的位置，因此软件包与 `GPG-KEY` 从父（根）URL 获取，而元数据来自该 URL 本身。**若不加此 flag，这些软件包会因路径段重复而返回 404。** 四棵子树必须始终带上此 flag。 |
 | `verify=...` | 针对该仓库的校验覆盖（参见 [[Security]]）。 |
+| `key=...` | 仓库 GPG 主密钥的指纹（40 个十六进制字符，不含空格；多个用逗号分隔），以发布者给出的为准。仓库提供的密钥会在**固定之前**以及每次 `update` 时与之比对；不匹配的密钥会冻结该仓库，而 `key=` 中列出的新密钥会替换旧的固定。不设置时，密钥在首次接触时固定。参见 [[Security]]。 |
 
 > **`mirror/extra` + `subtree` 是一对。** `mirror/extra` 解析出 URL；`subtree`
 > 修正软件包与密钥从它获取的方式。
@@ -137,6 +138,16 @@ slacker list-repos          # 优先级、verify、flag、已安装数量
 > 会被拒绝，并建议使用裸名。
 
 `add-repo` 会校验该行，并在确认后获取并**审查（vets）**该仓库（参见 [[Security]]）。
+
+审查会固定该仓库的 GPG 密钥并打印一次其指纹：请与发布者给出的指纹比对，或事先用
+`key=` 给出：
+
+```sh
+slacker add-repo  60 myrepo https://example.org/slackware64-current key=<fingerprint>
+```
+
+使用 `--dry-run` 时，`add-repo`、`del-repo`、`pri-repo`、`add-tag` 与 `del-tag`
+只显示将会做什么，不做任何改动。
 
 `pri-repo PRIORITY NAME` 改变你已有仓库的优先级。它会检查 `NAME` 是否为活动仓库
 （拼写出错时建议最接近的匹配），并拒绝另一个仓库已占用的 `PRIORITY`，指明冲突以便你

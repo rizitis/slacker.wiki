@@ -82,6 +82,7 @@ das slacker automatisch findet.
 | `immutable` | Jedes diesem Repository zugeordnete Paket wird von `clean-system` ferngehalten. Verwende es für `extra`/`testing`/`patches`, die du installiert hältst, statt jedes einzeln auf die Sperrliste zu setzen. |
 | `subtree` | Diese URL ist ein Slackware-Distributions-Unterbaum (`extra`, `patches`, `testing`, `pasture`). Deren `PACKAGES.TXT` listet Speicherorte relativ zur **Wurzel** der Distribution, daher werden Pakete und `GPG-KEY` von der übergeordneten (Wurzel-)URL geholt, während die Metadaten von der URL selbst stammen. **Ohne es liefern diese Pakete 404 mit einem verdoppelten Pfadsegment.** Die vier Unterbäume müssen dieses Flag stets tragen. |
 | `verify=...` | Verifizierungs-Override je Repository (siehe [[Security]]). |
+| `key=...` | Der Fingerabdruck des primären GPG-Schlüssels des Repositorys (40 Hex-Zeichen, ohne Leerzeichen; mehrere durch Kommas getrennt), wie sein Herausgeber ihn angibt. Der Schlüssel, den das Repository ausliefert, wird damit verglichen, **bevor** er festgepinnt wird, und bei jedem `update`; ein nicht passender Schlüssel friert das Repository ein, und ein neuer Schlüssel, den `key=` nennt, ersetzt den alten Pin. Ohne es wird der Schlüssel beim ersten Kontakt festgepinnt. Siehe [[Security]]. |
 
 > **`mirror/extra` + `subtree` gehören zusammen.** `mirror/extra` löst die URL
 > auf; `subtree` korrigiert, wie Pakete und der Schlüssel davon geholt werden.
@@ -156,6 +157,17 @@ slacker list-repos          # Priorität, verify, Flags, Anzahl installierter
 
 `add-repo` validiert die Zeile und holt und **prüft (vets)** das Repository nach
 Bestätigung (siehe [[Security]]).
+
+Die Prüfung pinnt den GPG-Schlüssel des Repositorys fest und gibt seinen
+Fingerabdruck einmal aus: vergleiche ihn mit dem des Herausgebers, oder gib ihn
+vorab mit `key=` an:
+
+```sh
+slacker add-repo  60 myrepo https://example.org/slackware64-current key=<fingerprint>
+```
+
+Mit `--dry-run` zeigen `add-repo`, `del-repo`, `pri-repo`, `add-tag` und `del-tag`
+nur, was sie tun würden, und ändern nichts.
 
 `pri-repo PRIORITY NAME` ändert die Priorität eines Repositorys, das du bereits
 hast. Es prüft, dass `NAME` ein aktives Repository ist (schlägt bei einem Tippfehler
