@@ -363,9 +363,12 @@ it each time; nothing to do. To stop retrying, `slacker del-repo NAME`.
 
 ### 10. Removing a repo and adding it again
 
-`del-repo` removes the line, not the pin in `STATE_DIR/gpg/NAME.fpr`. A repo
-added again **under the same name** keeps the old pin. If its key is still the
-same, nothing shows; if it changed, it is case 3 (`trust-repo` shows both keys).
+`del-repo` removes the line **and** the repo's pinned key and trust state
+(`STATE_DIR/gpg/NAME.fpr`, the copy of its `GPG-KEY`, its trusted/quarantine
+markers). A repo added again under the same name starts afresh: its key is
+pinned on first contact and its fingerprint shown, as in case 1 - so compare it
+again, or add it with `key=`. Its cached metadata and packages stay in the cache
+(`slacker clean-cache` removes the packages).
 
 ---
 
