@@ -113,7 +113,7 @@ The full reference for all **42 actions**, with the exact descriptions printed b
 | Command | What it does |
 |---|---|
 | `vet-repo NAME` | Re-run the safety vetting on a repo on demand (fetches metadata only). Quarantines it if it fails, or clears a prior quarantine if it now passes. |
-| `trust-repo NAME` | Trust a quarantined repo, lifting its freeze so it can be used again. This overrides slacker's safety verdict - at your own responsibility. |
+| `trust-repo NAME` | Trust a quarantined repo, lifting its freeze so it can be used again. This overrides slacker's safety verdict - at your own responsibility. For a repo frozen because its GPG key changed (the publisher moved to a new key), it fetches the key the repo serves now, shows its fingerprint next to the pinned one and asks before pinning it: check the new fingerprint against the publisher's announcement first. A repo with `key=` changes keys through `key=` instead: list the new fingerprint (`key=OLD,NEW` during the change) and `update` replaces the pin, showing old and new. |
 | `distrust-repo NAME` | Manually quarantine (freeze) a repo so it provides no packages until you `trust-repo` it again. |
 
 See [[Security]] for the trust model.
