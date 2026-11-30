@@ -2,7 +2,8 @@
 
 slacker is **fail-closed**: a bad signature or a failed integrity check stops the
 operation, it never warns-and-continues. Verification, key pinning, and a
-quarantine model work together.
+quarantine model work together. Where slacker does go on with less than a GPG
+check (a repo that signs nothing, under the default `VERIFY=all`), it says so.
 
 ---
 
@@ -12,8 +13,9 @@ quarantine model work together.
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#161b22','primaryBorderColor':'#1f6feb','primaryTextColor':'#e6edf3','lineColor':'#6e7781','fontFamily':'monospace'}}}%%
 flowchart TB
   U["slacker update"]:::blue --> G{"CHECKSUMS.md5<br/>vs its .asc signature"}
-  G -->|good| OK["metadata accepted"]:::green
-  G -->|bad / key changed| DROP["metadata discarded,<br/>repo warned, others continue"]:::grey
+  G -->|good, by the pinned key| OK["metadata accepted"]:::green
+  G -->|bad / key changed /<br/>signer not pinned| FRZ["repo FROZEN,<br/>others continue"]:::grey
+  G -->|key expired / revoked /<br/>missing| DROP["repo not used this time,<br/>others continue"]:::grey
   I["install a package"]:::blue --> V{"per-package check<br/>(policy = VERIFY)"}
   V -->|".txz.asc GPG"| VG["verified: gpg"]:::green
   V -->|"md5 / sha"| VM["integrity verified"]:::green
@@ -25,11 +27,21 @@ flowchart TB
 
 ### On `update`
 
-Once a repo's key is imported, slacker verifies its `CHECKSUMS.md5` against the
-detached signature on **every** `update`. If that signature is bad or the key is
-missing, the repo is not aborted wholesale: slacker **warns, discards that repo's
-freshly-fetched metadata** so it is never used unverified, and continues with the
-others - then tells you how to proceed if you trust the repo anyway.
+Once a repo's key is pinned, slacker verifies its `CHECKSUMS.md5` against the
+detached signature on **every** `update`, and the signature must come from the
+pinned key. One repo failing never stops the others:
+
+| What `update` finds | What happens to that repo |
+|---|---|
+| good signature by the pinned key | metadata accepted |
+| **bad** signature, or a signature by a key that is not this repo's pinned one | **frozen** (hard quarantine): "possible tampering" |
+| the repo serves a **different key** than the pinned one | **frozen**; see [A publisher changes keys](#3-a-publisher-changes-keys) |
+| a key that does not match the repo's `key=` | **frozen**; see [A key= that does not match](#2-a-key-that-does-not-match) |
+| signed by the pinned key, but the key **expired** or was **revoked**, or its public key is missing | **not used** this time (its new metadata is discarded), retried on the next `update` |
+| no signature at all, repo **with** a pinned key | used with md5 only, with a **yellow warning** |
+| no signature at all, repo **without** a pinned key | used with md5 only (`VERIFY=all`); refused under `verify=gpg` |
+
+Each case is shown in [Key problems: what you see and what to do](#key-problems-what-you-see-and-what-to-do).
 
 ### On install
 
@@ -37,8 +49,9 @@ Each package is checked according to the repo's policy. Slackware ships a
 per-package `.txz.asc`, so under the default `all` policy slacker also
 **GPG-verifies the package itself** when a signature is present (falling back to
 the md5 from the signature-verified `CHECKSUMS` otherwise), and prints which
-checks passed (e.g. `verified: gpg (signer) + md5`). At least one of gpg/md5/sha
-must pass; if none is available, the install stops.
+checks passed (e.g. `verified: gpg (signer) + md5`). A bad package signature, or
+one by a key that is not pinned, always stops the install. At least one of
+gpg/md5/sha must pass; if none is available, the install stops.
 
 ---
 
@@ -49,7 +62,7 @@ Set globally in `slacker.conf` and overridable per repo with a `verify=` flag in
 
 | Policy | Behaviour |
 |---|---|
-| `all` *(default)* | GPG verified when present (a bad signature always fails); at least one integrity checksum (md5 or sha) must match. If neither is available, install stops. |
+| `all` *(default)* | GPG verified when present (a bad signature always fails); at least one integrity checksum (md5 or sha) must match. If neither is available, install stops. For a repo with a **pinned key**, a signed list that cannot be verified (key expired, revoked or missing) means the repo is not used, as under `gpg`; an unsigned list is used with md5 and a warning. |
 | `gpg,md5,sha` *(a required list)* | Requires every listed method; if one is absent slacker stops and explains how to relax it. |
 | `none` | Disables verification - slacker prints a **warning** after `update` and in `check-updates` naming that repo. Applies to `file://` repos too. |
 
@@ -63,24 +76,285 @@ scope and ChangeLog tracking, never verification.
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#161b22','primaryBorderColor':'#1f6feb','primaryTextColor':'#e6edf3','lineColor':'#6e7781','fontFamily':'monospace'}}}%%
 flowchart LR
-  F["first GPG-KEY import"]:::green --> PIN["fingerprint pinned"]:::blue
-  PIN --> L{"later import:<br/>same fingerprint?"}
+  K{"key= on the<br/>repos line?"} -->|no| F["first GPG-KEY import:<br/>pinned as served (TOFU)"]:::blue
+  K -->|yes| C{"served key<br/>is one key= names?"}
+  C -->|yes| F2["pinned"]:::green
+  C -->|no| X["refused, repo frozen,<br/>nothing pinned"]:::grey
+  F --> L{"later update:<br/>same key?"}
+  F2 --> L
   L -->|yes| OK["accepted"]:::green
-  L -->|no| REJ["refused -<br/>possible key substitution"]:::grey
+  L -->|"no, and key= names it"| RP["pin replaced,<br/>old/new shown"]:::green
+  L -->|"no, no key="| REJ["repo frozen -<br/>trust-repo shows both keys"]:::grey
   classDef grey fill:#0d1117,stroke:#6e7781,color:#8b949e;
   classDef blue fill:#0d1117,stroke:#1f6feb,color:#e6edf3;
   classDef green fill:#0d1117,stroke:#2ea043,color:#e6edf3;
 ```
 
-The first time a repo's `GPG-KEY` is imported, slacker **pins** its fingerprint.
-On every later import the fetched key must match the pinned one; a changed or
-substituted key is **refused as a possible attack** rather than trusted silently.
+The first time a repo's `GPG-KEY` is imported, slacker **pins** its fingerprint
+(every fingerprint in it, subkeys included) in `STATE_DIR/gpg/NAME.fpr`. On every
+later `update` the fetched key must match the pinned one; a changed or
+substituted key is **refused as a possible attack** rather than trusted silently,
+and the repo is frozen. Each repo has its own pin: a key pinned for one repo
+never validates another.
 
 For a `subtree` repo the key is fetched from the **parent/root** URL, where
 Slackware keeps the one key that signs the whole tree - so `extra`/`testing`/
-`patches` pin the same fingerprint as the official repo.
+`patches` each pin the same fingerprint as the official repo.
 
-Run `slacker update gpg` once before trusting a mirror.
+`slacker update gpg` does only the key step, for every repo that is not frozen:
+it pins on first contact and reports a changed key, without fetching metadata.
+
+### The weak spot of trust on first use, and `key=`
+
+Trust on first use trusts whatever key the repo serves **the first time**. If the
+mirror or the network is hostile at that moment, the wrong key is pinned and
+everything after it "verifies". `update` prints the fingerprint it pinned, with
+*"verify this matches the repo's published key"*: comparing it with the
+publisher's own page is what closes the gap.
+
+To check **before** anything is pinned, give the publisher's fingerprint on the
+repo's line with `key=` (the same idea as apt's `signed-by` and
+`pacman-key --lsign-key`):
+
+```text
+100  slackware  mirror          official  key=EC5649DA401E22ABFA6736EF6A4463C040102233
+60   alienbob   https://...     key=<fingerprint from the publisher's page>
+```
+
+- The value is the **primary** key's full fingerprint, 40 hex characters, no
+  spaces (`EC56 49DA ...` as printed on a web page must be written without the
+  spaces). A short key ID (`40102233`, `0x...`) is refused: it is not unique.
+- Several fingerprints are separated by commas (`key=OLD,NEW`), for a key change.
+- Every primary key in the served `GPG-KEY` must be one of those given, before
+  anything is pinned or imported, and again on every `update`. Subkeys are not
+  compared; they are pinned with their primary key as usual.
+- Take the fingerprint from the publisher (web page, announcement, mailing
+  list), **never** from the repo's own `GPG-KEY` - that would check nothing.
+- `key=` has no effect on a repo verified without GPG (`verify=md5`/`none`).
+- Without `key=` everything works as described above. An older slacker refuses
+  a `repos` file that uses `key=` (*unknown flag*); remove it if you go back.
+
+Read a key file's fingerprint with:
+
+```text
+$ gpg --show-keys GPG-KEY
+pub   dsa1024 2003-02-26 [SCA] [expires: 2038-01-19]
+      EC56 49DA 401E 22AB FA67  36EF 6A44 63C0 4010 2233
+uid                      Slackware Linux Project <security@slackware.com>
+sub   elg1024 2003-02-26 [ER] [expires: 2038-01-19]
+```
+
+The line under `pub` is the primary fingerprint; `sub` is a subkey and is not
+written in `key=`. The official Slackware key is the one shown:
+`EC5649DA401E22ABFA6736EF6A4463C040102233`.
+
+---
+
+## Key problems: what you see and what to do
+
+Every case below was run on a test setup; the output is what slacker prints
+(fingerprints shortened). `NAME` is the repo's name in `repos`.
+
+### 1. Adding a repo
+
+**Without `key=`** - the key is pinned on first contact, by `add-repo` (in its
+vet) or, for a repo written into `repos` by hand, by the next `update`. Both
+print the fingerprint:
+
+```text
+# slacker add-repo 60 myrepo https://example.org/slackware64-current
+...
+  GPG: pinned key (first contact)
+    fingerprint: C6B9BB43...9A1C1EE8, EE73C7A3...57327495
+    verify this matches the repo's published key
+```
+
+This is shown **once**: later updates find the key pinned and say nothing. To see
+it again, as root:
+
+```text
+# cat /var/lib/slacker/gpg/myrepo.fpr
+# gpg --show-keys /var/lib/slacker/gpg/myrepo-GPG-KEY
+```
+
+What to do: compare the primary fingerprint (the first one; the line under
+`pub`) with the one the publisher gives. If they differ, do not use the repo:
+`slacker distrust-repo myrepo` or `slacker del-repo myrepo`.
+
+**With `key=`** - checked before pinning:
+
+```text
+# slacker add-repo 60 myrepo https://example.org/slackware64-current key=C6B9BB438273353E04560FDEF4A21C059A1C1EE8
+```
+
+If it matches, the key is pinned and the repo is vetted as usual. If it does not,
+see the next case. The command is one line; to split it in a shell end the first
+line with ` \`.
+
+### 2. A `key=` that does not match
+
+```text
+  GPG: the GPG key served by repo 'myrepo' does not match its key=.
+  key=:    624B00FD3BDA888A0C80BBCC21F2815DB77C2CD7
+  offered: C6B9BB438273353E04560FDEF4A21C059A1C1EE8
+Refusing — nothing was pinned or imported. Check the fingerprint the repo's
+publisher gives and fix key= in the repos file if it is wrong.
+  'myrepo' has been FROZEN.
+  after fixing key=, lift it with `slacker trust-repo myrepo`; the next update checks the key against key= again.
+```
+
+Nothing was pinned or imported. Two possibilities:
+
+- **You made a mistake in `key=`** (a typo, the wrong key): fix the line in
+  `/etc/slacker/repos`, then
+  ```text
+  # slacker trust-repo myrepo
+  # slacker update
+  ```
+  While `key=` still does not match, `trust-repo` refuses (exit 1) and the repo
+  stays frozen.
+- **`key=` is right and the repo serves another key**: someone is serving a key
+  that is not the publisher's. Leave it frozen and tell the publisher.
+
+### 3. A publisher changes keys
+
+Publishers sometimes move to a new key (a stronger one, a lost one). They
+announce it, usually with the new fingerprint.
+
+**Repo without `key=`** - `update` freezes it:
+
+```text
+  GPG: the GPG key for repo 'myrepo' CHANGED.
+  pinned:  C6B9BB43...9A1C1EE8, EE73C7A3...57327495
+  offered: 624B00FD...B77C2CD7, 1A625473...B04E96FF
+Refusing — this can mean the repo was compromised or is being spoofed.
+If the publisher announced a new key, check its fingerprint, then run
+  slacker trust-repo myrepo
+which shows both keys and asks before pinning the new one.
+  'myrepo' has been FROZEN (possible tampering).
+```
+
+1. Find the publisher's announcement and check that the new fingerprint (the
+   first one after `offered:`) is the announced one. **No announcement, no
+   change**: leave the repo frozen.
+2. Run `trust-repo`; it fetches the key the repo serves **now** and shows it:
+   ```text
+   # slacker trust-repo myrepo
+   Repo 'myrepo' was frozen because its GPG key changed.
+     pinned:  C6B9BB43...9A1C1EE8, EE73C7A3...57327495
+     offered: 624B00FD...B77C2CD7, 1A625473...B04E96FF  (fetched now)
+   Only accept it if this is the fingerprint the repo's publisher gives.
+   Pin the new key and trust the repo? [y/N] y
+   Pinned the new key for 'myrepo'. Run `slacker update` to fetch it.
+   ```
+   Enter (or `n`) changes nothing. On `y` exactly the key shown is pinned. With
+   `--yes` the question is answered yes, so look at the fingerprints first;
+   `--dry-run` only says what it would do.
+3. `slacker update` - the repo is used again with the new key.
+
+**Repo with `key=`** - the change goes through `key=`, with no freeze and no
+question:
+
+1. Add the new fingerprint next to the old one, as soon as the publisher
+   announces it:
+   ```text
+   60  myrepo  https://example.org/slackware64-current  key=OLDFINGERPRINT,NEWFINGERPRINT
+   ```
+2. While the repo still serves the old key nothing changes. On the first
+   `update` after it moves to the new key:
+   ```text
+     GPG: key replaced as key= says
+       old: C6B9BB43...9A1C1EE8, EE73C7A3...57327495
+       new: 624B00FD...B77C2CD7, 1A625473...B04E96FF
+     GPG: good signature (...)
+   ```
+3. Remove the old fingerprint from `key=` whenever you like.
+
+If the repo had already been frozen before you changed `key=` (an `update` from
+cron, say): fix `key=`, run `slacker trust-repo myrepo` (it asks, showing both
+keys), then `slacker update`.
+
+### 4. The key expired
+
+Keys can have an expiry date. A list signed by a key that has expired is not
+accepted:
+
+```text
+  GPG: CHECKSUMS.md5 of repo 'myrepo' is signed by a key that has EXPIRED; once the publisher extends it, the next update takes the renewed GPG-KEY — this repo will NOT be used.
+```
+
+The repo is not frozen: it is simply not used for now, and the other repos go on.
+Installing from it fails with *missing metadata* until it is fixed.
+
+- Usually the publisher extends the key (same fingerprint, new date). slacker
+  fetches `GPG-KEY` again on every `update`, so the next `update` after that
+  works by itself - nothing to do.
+- If the publisher moves to a new key instead, it is case 3.
+- To keep using the repo without GPG in the meantime, at your own risk, add
+  `verify=md5` to its line; remove it once the key is extended.
+
+### 5. The key was revoked
+
+```text
+  GPG: CHECKSUMS.md5 of repo 'myrepo' is signed by a key that has been REVOKED; the publisher has to move to a new key (then `slacker trust-repo myrepo`) — this repo will NOT be used.
+```
+
+A revoked key is never accepted again. Wait for the publisher's new key; the
+first `update` after the move reports the changed key, and you go on as in
+case 3.
+
+### 6. A bad signature, or a signature by another key
+
+```text
+  GPG: BAD GPG signature for CHECKSUMS.md5 (repo 'myrepo')
+  'myrepo' has been FROZEN (possible tampering).
+```
+
+or *"signature for CHECKSUMS.md5 (repo 'myrepo') is from an UNPINNED key ...
+possible key-substitution attack"*.
+
+The list does not match its signature, or was signed by someone else. Causes: a
+mirror caught mid-sync or broken, or tampering.
+
+1. Do **not** `trust-repo` it on reflex.
+2. Try again later, or another mirror: change the URL (for the official tree,
+   pick another mirror with `slacker find-mirror` and set it in `mirrors`).
+3. When the repo verifies again, lift the freeze: `slacker trust-repo myrepo`,
+   then `slacker update`.
+4. If it keeps happening on every mirror, tell the publisher.
+
+### 7. A repo with a pinned key stops signing its list
+
+```text
+  GPG: this repo has a pinned key but its list is not signed (no CHECKSUMS.md5.asc) — md5 only
+```
+
+The repo is still used: package signatures (`.txz.asc`) are still checked when
+present, otherwise the md5 from the list. But the list itself is no longer
+authenticated. Ask the publisher whether this is intended; if you do not accept
+it, add `verify=gpg,md5` to the repo's line, and slacker then refuses it while
+the signature is missing.
+
+### 8. The key cannot be fetched
+
+`GPG-KEY` does not download (404, network): `update` prints *"GPG: key
+unavailable (...) — using md5"* and verifies with the key it already has in its
+keyring, if any. Nothing to do unless it persists.
+
+### 9. The repo cannot be reached
+
+```text
+It was only unreachable — the next `slacker update` will retry it automatically.
+```
+
+A soft quarantine: no packages from it until it answers again. `update` retries
+it each time; nothing to do. To stop retrying, `slacker del-repo NAME`.
+
+### 10. Removing a repo and adding it again
+
+`del-repo` removes the line, not the pin in `STATE_DIR/gpg/NAME.fpr`. A repo
+added again **under the same name** keeps the old pin. If its key is still the
+same, nothing shows; if it changed, it is case 3 (`trust-repo` shows both keys).
 
 ---
 
@@ -108,12 +382,18 @@ until you act.
 | Command | What it does |
 |---|---|
 | `vet-repo NAME` | Re-run the safety vetting on demand (quarantine on fail, clear on pass). |
-| `trust-repo NAME` | Lift a quarantine you judge a false positive (overriding the verdict, at your responsibility). |
+| `trust-repo NAME` | Lift a quarantine you judge a false positive (overriding the verdict, at your responsibility). For a repo frozen over its GPG key it shows the key served now next to the pinned one and asks before pinning it (case 3 above). |
 | `distrust-repo NAME` | Manually quarantine (freeze) a repo yourself. |
 
 A freshly added or as-yet-untrusted repo is **light-vetted** on the next
 `update`; `add-repo` and `vet-repo` run a thorough vet. Quarantine state is shown
 by `list-repos` and `status`.
+
+With `--dry-run`, the repository commands (`add-repo`, `del-repo`, `pri-repo`,
+`add-tag`, `del-tag`, `vet-repo`, `trust-repo`, `distrust-repo`) print
+`(dry-run: nothing changed)` and change neither the `repos` file nor the trust
+state. `vet-repo --dry-run` stops before fetching anything, since the vet itself
+writes the cache, the key and its verdict.
 
 ---
 
@@ -270,8 +550,9 @@ it prints (see [[Commands]] for the full report):
 | **Repo trust** | which repos are **frozen** - *hard* (failed vetting, needs `trust-repo`) or *soft* (unreachable, auto-retried) - each with its reason |
 | **GPG keys** | the keyring is actually **exercised**: every repo's cached `CHECKSUMS.md5` signature is re-verified, reporting a **BAD signature** (tampering), `no imported key verifies`, or how many repos verify (`+N via md5`). Root only. |
 
-> A repo verifies under **any** pinned key, so `extra`/`testing`/`patches` show as
-> verified off the single official key they share - exactly as pinning intends.
+> Each repo verifies against its own pin. `extra`/`testing`/`patches` pin the
+> same official key, so they show as verified off the single key they share -
+> exactly as pinning intends.
 
 ### The integrity audit - guarding the trust state itself
 
