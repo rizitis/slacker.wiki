@@ -2,8 +2,10 @@
 
 slacker is **fail-closed**: a bad signature or a failed integrity check stops the
 operation, it never warns-and-continues. Verification, key pinning, and a
-quarantine model work together. Where slacker does go on with less than a GPG
-check (a repo that signs nothing, under the default `VERIFY=all`), it says so.
+quarantine model work together. The one case where slacker goes on with less
+than a GPG check is a repo that has never signed anything (no `GPG-KEY` was ever
+pinned for it), under the default `VERIFY=all`, or one you set to `verify=md5`
+or `verify=none` yourself.
 
 ---
 
@@ -15,7 +17,7 @@ flowchart TB
   U["slacker update"]:::blue --> G{"CHECKSUMS.md5<br/>vs its .asc signature"}
   G -->|good, by the pinned key| OK["metadata accepted"]:::green
   G -->|bad / key changed /<br/>signer not pinned| FRZ["repo FROZEN,<br/>others continue"]:::grey
-  G -->|key expired / revoked /<br/>missing| DROP["repo not used this time,<br/>others continue"]:::grey
+  G -->|key expired / revoked /<br/>missing, or no signature<br/>with a pinned key| DROP["repo not used this time,<br/>others continue"]:::grey
   I["install a package"]:::blue --> V{"per-package check<br/>(policy = VERIFY)"}
   V -->|".txz.asc GPG"| VG["verified: gpg"]:::green
   V -->|"md5 / sha"| VM["integrity verified"]:::green
@@ -38,7 +40,7 @@ pinned key. One repo failing never stops the others:
 | the repo serves a **different key** than the pinned one | **frozen**; see [A publisher changes keys](#3-a-publisher-changes-keys) |
 | a key that does not match the repo's `key=` | **frozen**; see [A key= that does not match](#2-a-key-that-does-not-match) |
 | signed by the pinned key, but the key **expired** or was **revoked**, or its public key is missing | **not used** this time (its new metadata is discarded), retried on the next `update` |
-| no signature at all, repo **with** a pinned key | used with md5 only, with a **yellow warning** |
+| no signature at all, repo **with** a pinned key | **not used** (it signed before, or ships a key: an unsigned list could be anyone's) |
 | no signature at all, repo **without** a pinned key | used with md5 only (`VERIFY=all`); refused under `verify=gpg` |
 
 Each case is shown in [Key problems: what you see and what to do](#key-problems-what-you-see-and-what-to-do).
@@ -62,7 +64,7 @@ Set globally in `slacker.conf` and overridable per repo with a `verify=` flag in
 
 | Policy | Behaviour |
 |---|---|
-| `all` *(default)* | GPG verified when present (a bad signature always fails); at least one integrity checksum (md5 or sha) must match. If neither is available, install stops. For a repo with a **pinned key**, a signed list that cannot be verified (key expired, revoked or missing) means the repo is not used, as under `gpg`; an unsigned list is used with md5 and a warning. |
+| `all` *(default)* | GPG verified when present (a bad signature always fails); at least one integrity checksum (md5 or sha) must match. If neither is available, install stops. For a repo with a **pinned key**, a list that is unsigned, or signed but not verifiable (key expired, revoked or missing), means the repo is not used, as under `gpg`. |
 | `gpg,md5,sha` *(a required list)* | Requires every listed method; if one is absent slacker stops and explains how to relax it. |
 | `none` | Disables verification - slacker prints a **warning** after `update` and in `check-updates` naming that repo. Applies to `file://` repos too. |
 
@@ -326,14 +328,23 @@ mirror caught mid-sync or broken, or tampering.
 ### 7. A repo with a pinned key stops signing its list
 
 ```text
-  GPG: this repo has a pinned key but its list is not signed (no CHECKSUMS.md5.asc) — md5 only
+  GPG: this repo has a pinned key but its list is not signed (no CHECKSUMS.md5.asc) — this repo will NOT be used.
+  if its publisher stopped signing on purpose, add verify=md5 to its line in the repos file (at your own risk)
 ```
 
-The repo is still used: package signatures (`.txz.asc`) are still checked when
-present, otherwise the md5 from the list. But the list itself is no longer
-authenticated. Ask the publisher whether this is intended; if you do not accept
-it, add `verify=gpg,md5` to the repo's line, and slacker then refuses it while
-the signature is missing.
+The repo is not used: its new list is discarded and nothing is installed from
+it. Without its signature the list could come from anyone, with altered
+packages and md5s that match them.
+
+1. Usually a mirror in the middle of a sync, or a broken one: try again later,
+   or change the mirror.
+2. Ask the publisher whether they stopped signing.
+3. Only if they did on purpose and you accept it: add `verify=md5` to the
+   repo's line. slacker then checks packages by md5 only, at your own risk.
+   Remove it if they sign again.
+
+The same message appears on the **first** `update` of a repo that ships a
+`GPG-KEY` but never signs its list; the same choice applies.
 
 ### 8. The key cannot be fetched
 
