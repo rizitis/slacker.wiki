@@ -76,7 +76,7 @@ NEWCONFIG_KEEP=/etc/ssh/sshd_config
 - When a file matches more than one key, the **safer** one wins: KEEP over
   REMOVE over OVERWRITE.
 - A **glob** in `NEWCONFIG_OVERWRITE` never replaces `/etc/passwd`, `shadow`,
-  `group`, `rc.inet1.conf`, `rc.local` or `rc.local_shutdown`; write such a file's
+  `group`, `gshadow`, `rc.inet1.conf`, `rc.local` or `rc.local_shutdown`; write such a file's
   exact path if you really want it overwritten.
 - The rules apply with or without `--yes`; `--dry-run` shows what they would do.
 - In `upgrade-dist` only `NEWCONFIG_KEEP` applies, so a file you keep is never
@@ -295,7 +295,7 @@ DISTRO_UPGRADE_MIRROR=file:///mnt/iso/
 
 | Variable | Effect |
 |---|---|
-| `NO_COLOR` | Disables all coloured output (also auto-disabled when stdout is not a terminal). |
+| `NO_COLOR` | Disables all coloured output (also auto-disabled for output that does not go to a terminal: stdout and stderr are checked separately). |
 | `SLACKER_MERGE` | External merge tool for `new-config`'s (M)erge action (default `vimdiff`). |
 | `PAGER` | Pager for long output (`history`, `show-changelog`); defaults to `less -FRX`. |
 | `https_proxy`, `http_proxy`, `all_proxy`, `no_proxy` | Read only with `PROXY=env` in `slacker.conf`; otherwise ignored. See [Proxy](#proxy). |
