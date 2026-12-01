@@ -201,7 +201,6 @@ slacker status
 - **After the upgrade** a quick check says how many running programs still use
   replaced files; `check-restart` lists them, with the packages they come from.
   Restarting them, or rebooting, is your call.
-- **If slacker upgraded itself**, it stops and exits `50`: run the command again.
 
 ### Config files that are never replaced
 
@@ -308,7 +307,7 @@ commands (`add-repo`, `del-repo`, `pri-repo`, `add-tag`, `del-tag`, `vet-repo`,
 | `1` | an error; also when an argument matches no package (nothing is done) |
 | `2` | wrong command line; nothing is done |
 | `20` | nothing to do: already installed, nothing newer, no match |
-| `50` | slacker upgraded itself; run it again |
+| `50` | `upgrade-all` upgraded slacker itself, together with the rest of the plan |
 | `100` | updates pending (`check-updates`), or programs to restart (`check-restart`) |
 
 ### Locking
@@ -430,7 +429,6 @@ Credentials for a repository that needs a login go in
 | a repo `FROZEN` in `status` or `list-repos` | bad signature, changed or unmatched key, or hostile metadata | read the reason in `status`; see [[Security]] |
 | `update` says the mirror's list is older than yours | the mirror is behind, or you switched to an older one | wait, or pick another mirror with `find-mirror` |
 | installs from one repo refused, list does not match | the mirror served files from different moments | `slacker update` again later; a repo whose list never matches is broken at the source |
-| `slacker upgraded itself; please re-run.` (exit 50) | the new slacker must do the rest | run the same command again |
 | `Leftovers`, `Incomplete` or `Duplicates` in `status` | an upgrade or install was cut off, or another tool left two records | `slacker fix-upgrade` |
 
 `slacker status` is the first command to run in every case: it checks the whole
