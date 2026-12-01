@@ -35,7 +35,7 @@ pinned key. One repo failing never stops the others:
 
 | What `update` finds | What happens to that repo |
 |---|---|
-| good signature by the pinned key | metadata accepted |
+| good signature by the pinned key (on `CHECKSUMS.md5`, or `CHECKSUMS.sha512`) | metadata accepted |
 | **bad** signature, or a signature by a key that is not this repo's pinned one | **frozen** (hard quarantine): "possible tampering" |
 | the repo serves a **different key** than the pinned one | **frozen**; see [A publisher changes keys](#3-a-publisher-changes-keys) |
 | a key that does not match the repo's `key=` | **frozen**; see [A key= that does not match](#2-a-key-that-does-not-match) |
@@ -65,11 +65,31 @@ Set globally in `slacker.conf` and overridable per repo with a `verify=` flag in
 | Policy | Behaviour |
 |---|---|
 | `all` *(default)* | GPG verified when present (a bad signature always fails); at least one integrity checksum (md5 or sha) must match. If neither is available, install stops. For a repo with a **pinned key**, a list that is unsigned, or signed but not verifiable (key expired, revoked or missing), means the repo is not used, as under `gpg`. |
-| `gpg,md5,sha` *(a required list)* | Requires every listed method; if one is absent slacker stops and explains how to relax it. |
+| `gpg,md5,sha` *(a required list)* | Requires every listed method; if one is absent slacker stops and explains how to relax it. `sha` covers SHA-256 (`CHECKSUMS.sha256`) and SHA-512 (`CHECKSUMS.sha512`); `sha256` and `sha512` mean the same. |
 | `none` | Disables verification - slacker prints a **warning** after `update` and in `check-updates` naming that repo. Applies to `file://` repos too. |
 
 The **official repo gets no exemption** - `official` only affects `install-new`
 scope and ChangeLog tracking, never verification.
+
+### SHA-512 lists
+
+No repo ships one yet, but slacker is ready for a repo (the official tree
+included) that ships `CHECKSUMS.sha512` with its signature
+`CHECKSUMS.sha512.asc`, next to `CHECKSUMS.md5` or instead of it:
+
+- `update` fetches it (today every repo shows one more line,
+  `CHECKSUMS.sha512 ... not present`), and its signature when it is there.
+- The list is verified against the repo's pinned key like `CHECKSUMS.md5`; a bad
+  signature freezes the repo. With both lists, one that verifies is enough: the
+  other is dropped with a note (`CHECKSUMS.sha512: not signed — not used`).
+- It also checks `PACKAGES.TXT` (a mismatch reads *PACKAGES.TXT does not match
+  the sha512 in CHECKSUMS.sha512*), `MANIFEST.bz2` when the md5 list does not
+  name it, and every package it lists (`sha512 mismatch for ...` stops the
+  install).
+- A repo with a pinned key that ships only `CHECKSUMS.sha512` and no signature
+  is not used, as in [case 7](#7-a-repo-with-a-pinned-key-stops-signing-its-list);
+  the relaxing flag there is `verify=sha`.
+- `upgrade-dist` does not use it (it is left as it was).
 
 ---
 
