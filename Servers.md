@@ -307,7 +307,7 @@ commands (`add-repo`, `del-repo`, `pri-repo`, `add-tag`, `del-tag`, `vet-repo`,
 | `1` | an error; also when an argument matches no package (nothing is done) |
 | `2` | wrong command line; nothing is done |
 | `20` | nothing to do: already installed, nothing newer, no match |
-| `50` | `upgrade-all` upgraded slacker itself, together with the rest of the plan. Running the command again is optional: nothing is left for it to do today, and the code is kept for a future upgrade that may need a second pass. |
+| `50` | `upgrade-all` upgraded slacker itself, together with the rest of the plan. Running the command again is optional, not mandatory. |
 | `100` | updates pending (`check-updates`), or programs to restart (`check-restart`) |
 
 ### Locking

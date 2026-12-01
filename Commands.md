@@ -210,7 +210,7 @@ flowchart LR
   A["0 success"]:::green
   B["1 error"]:::grey
   C["20 nothing found"]:::grey
-  D["50 slacker upgraded itself - re-run"]:::blue
+  D["50 slacker upgraded itself - re-run optional"]:::blue
   E["100 pending updates (check-updates), or programs to restart (check-restart)"]:::blue
   classDef grey fill:#0d1117,stroke:#6e7781,color:#8b949e;
   classDef blue fill:#0d1117,stroke:#1f6feb,color:#e6edf3;
@@ -223,7 +223,7 @@ flowchart LR
 | `1` | an error occurred; also when an argument matches no package (see above), nothing is done |
 | `2` | wrong command line (an unknown command or option); nothing is done |
 | `20` | the command was valid but there was nothing to do: already installed, nothing newer, no match in a search |
-| `50` | slacker upgraded itself and must be re-run |
+| `50` | slacker upgraded itself together with the rest of the plan; running the command again is optional, not mandatory |
 | `100` | there are pending updates (from `check-updates`), or running programs that still use replaced files (from `check-restart`) |
 
 `check-updates` exits `0` when it found no pending updates; a repo that could
