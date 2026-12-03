@@ -2,7 +2,8 @@
 
 `slacker-flatpak` is a GTK4/libadwaita window for the **Flatpak** applications
 on a Slackware system: browse what your remotes offer, install, open, update
-and remove applications, for your user or system-wide.
+and remove applications, for your user or system-wide, and set up gaming
+without multilib from one place.
 
 > **Experimental.** It is a separate program, next to [[Slacker GUI]], and it
 > changes nothing in slacker or in your Slackware packages. Whether it stays
@@ -58,7 +59,7 @@ It needs:
 
 ![slacker-flatpak](flatpak-window.png)
 
-Three views, switched at the top of the window (at the bottom in a narrow
+Four views, switched at the top of the window (at the bottom in a narrow
 window). Remotes and Overview and Checks are in the main menu (☰).
 
 | View | Shows | Reads | Changes it can make |
@@ -66,6 +67,7 @@ window). Remotes and Overview and Checks are in the main menu (☰).
 | **Explore** | every application your remotes offer, as tiles with their icons, by category | the appstream data flatpak keeps on disk | Install |
 | **Installed** | installed applications, per installation; runtimes behind a switch | `flatpak list`, `flatpak pin` | Open, Uninstall, Remove Unused |
 | **Updates** | updates waiting, per installation (on request) | `flatpak remote-ls --updates` | Update |
+| **Gaming** | gaming remotes, launchers, graphics extensions, a few system checks | `flatpak remotes`, `flatpak list`, the appstream data, `/sys` and `/proc` | Add or enable a remote, Install, Open |
 | **Remotes** (menu) | every remote of both installations, disabled ones too | `flatpak remotes --show-disabled` | enable or disable a remote |
 | **Overview and Checks** (menu) | flatpak version, system helper, installations, counts, warnings | the commands above | - (Check changes nothing) |
 
@@ -117,6 +119,55 @@ network; a remote that cannot be reached hides only its own updates, and its
 message is shown. **Update...** runs `flatpak update` for one installation. The
 Updates view shows how many updates the last check found.
 
+### Gaming
+
+One place to set up gaming on Slackware. The launchers on Flathub bring their
+32-bit libraries as Flatpak runtime extensions, not from Slackware, so they
+need no multilib. Everything on this view goes to **your user's Flatpak**; the
+system-wide one is shown, never changed.
+
+1. **Remotes**: Flathub, Flathub Beta and GeForce NOW (NVIDIA), each with a
+   link to its own page.
+   - **Add...** shows the two commands first and asks, then runs
+     `flatpak remote-add --user --if-not-exists NAME https://....flatpakrepo`
+     and `flatpak update --appstream --user NAME`. The second one downloads
+     the remote's catalog, so its applications show here and in Explore;
+     `remote-add` alone does not.
+   - If flatpak added the remote **without GPG verification** (it does that,
+     without a word, when the `.flatpakrepo` file carries no key), the window
+     stops there, downloads nothing more and shows
+     `flatpak remote-delete --user NAME`. It does not remove the remote itself.
+   - A disabled remote has **Enable** instead. A remote set up only
+     system-wide is tagged so, and can still be added for your user.
+2. **Launchers and tools**: Steam (Flathub's package, not Valve's own),
+   Heroic, Lutris, Bottles, ProtonPlus, ProtonUp-Qt, RetroArch, Prism Launcher,
+   Sober and GeForce NOW (from NVIDIA's remote; its runtime comes from
+   Flathub, so add Flathub too).
+   - **Install...** opens the same install window as Explore; **Open** when it
+     is already installed. A row opens the application's page when the
+     catalog has it.
+   - Without its remote, a row says which remote it needs.
+3. **Graphics**:
+   - With the NVIDIA driver loaded, its version is read from
+     `/sys/module/nvidia/version`, and the matching
+     `org.freedesktop.Platform.GL.nvidia-X-Y-Z` and `GL32` extensions (branch
+     `1.4`) are checked; **Install...** if they are missing. flatpak normally
+     installs the matching one by itself on the next update, so after a driver
+     upgrade run Updates. AMD and Intel use Mesa, which comes with the runtime.
+   - The **MangoHud** and **gamescope** Vulkan layers, for each
+     `org.freedesktop.Platform` branch in your user's Flatpak.
+4. **Your system**, read only. Commands that would change it are shown, not
+   run:
+   - `/dev/uinput`: whether you can write to it (Steam Input makes its virtual
+     controllers there). If not, a link to Valve's
+     [steam-devices](https://github.com/ValveSoftware/steam-devices) udev
+     rules; if it is missing, `modprobe uinput` as root.
+   - `vm.max_map_count`: below 1048576 some games crash; the view shows the
+     `sysctl` command and where to keep the setting (`/etc/sysctl.d/`).
+
+The commands behind the buttons are listed at the bottom of the view, as on
+the other views.
+
 ---
 
 ## Making changes
@@ -160,7 +211,8 @@ When a change ends, every view is read again.
   newer file.
 - **Other remotes you can add** lists Flathub Beta and Fedora Flatpaks as
   commands to copy, with a link to each project's page. The window does not run
-  them: adding and removing remotes is done from a terminal.
+  them here. The only remotes it adds itself are the three on the
+  [Gaming](#gaming) view; removing remotes is done from a terminal.
 
 ---
 
@@ -186,7 +238,10 @@ These stay in the terminal, on purpose:
   deletes what is damaged first and then downloads it again; an application
   installed from a `.flatpak` file cannot be downloaded again and is left
   removed.
-- adding or removing remotes, and changing a remote's other settings
+- removing remotes, adding any remote other than the three on the Gaming view,
+  and changing a remote's other settings
+- changing anything on the Slackware system (sysctl, udev rules, kernel
+  modules): the Gaming view only shows those commands
 - running as root, or anything through pkexec or sudo
 - changing an application's permissions (`flatpak override`)
 - downloading anything for display (screenshots, remote icons)
