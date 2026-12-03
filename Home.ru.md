@@ -94,6 +94,23 @@ slacker upgrade-all
 
 ---
 
+## Чат
+
+У slacker есть комната в Matrix и канал в Discord: вопросы, сообщения об ошибках, идеи.
+
+**Matrix**
+- Комната: `#slacker:slackware.nl`
+- Веб: https://element.slackware.nl/#/room/#slacker:slackware.nl
+- Любой клиент Matrix: https://matrix.to/#/#slacker:slackware.nl
+
+Комната в Matrix открытая, историю можно читать без вступления.
+
+**Discord**
+- Сервер: Slackware Linux Community
+- Приглашение: https://discord.gg/EbzzdxK9mG
+
+---
+
 slacker — свободное ПО под **лицензией Apache 2.0**, автор
 **Ioannis Anagnostakis (rizitis)**. Исходники:
 <https://forge.slackware.nl/rizitis/slacker>.

@@ -84,6 +84,23 @@ slacker upgrade-all
 
 ---
 
+## 交流
+
+slacker 有一个 Matrix 聊天室和一个 Discord 频道：提问、报告错误、交流想法。
+
+**Matrix**
+- 聊天室：`#slacker:slackware.nl`
+- 网页版： https://element.slackware.nl/#/room/#slacker:slackware.nl
+- 任意 Matrix 客户端： https://matrix.to/#/#slacker:slackware.nl
+
+Matrix 聊天室是公开的，无需加入即可阅读历史记录。
+
+**Discord**
+- 服务器：Slackware Linux Community
+- 邀请链接： https://discord.gg/EbzzdxK9mG
+
+---
+
 slacker 是依据 **Apache 2.0 许可证**发布的自由软件，作者
 **Ioannis Anagnostakis (rizitis)**。源代码：
 <https://forge.slackware.nl/rizitis/slacker>。

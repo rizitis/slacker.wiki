@@ -94,6 +94,23 @@ Referencia completa (en inglés): [[Commands]] · [[Configuration]] ·
 
 ---
 
+## Chat
+
+slacker tiene una sala en Matrix y un canal en Discord: preguntas, informes de errores, ideas.
+
+**Matrix**
+- Sala: `#slacker:slackware.nl`
+- Web: https://element.slackware.nl/#/room/#slacker:slackware.nl
+- Cualquier cliente de Matrix: https://matrix.to/#/#slacker:slackware.nl
+
+La sala de Matrix es pública y el historial se puede leer sin unirse.
+
+**Discord**
+- Servidor: Slackware Linux Community
+- Invitación: https://discord.gg/EbzzdxK9mG
+
+---
+
 slacker es software libre bajo la **Licencia Apache 2.0**, por
 **Ioannis Anagnostakis (rizitis)**. Fuentes:
 <https://forge.slackware.nl/rizitis/slacker>.

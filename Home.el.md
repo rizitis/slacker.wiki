@@ -94,6 +94,23 @@ slacker upgrade-all
 
 ---
 
+## Συζήτηση
+
+Ο slacker έχει ένα δωμάτιο στο Matrix και ένα κανάλι στο Discord: ερωτήσεις, αναφορές σφαλμάτων, ιδέες.
+
+**Matrix**
+- Δωμάτιο: `#slacker:slackware.nl`
+- Web: https://element.slackware.nl/#/room/#slacker:slackware.nl
+- Οποιοσδήποτε Matrix client: https://matrix.to/#/#slacker:slackware.nl
+
+Το δωμάτιο στο Matrix είναι δημόσιο και το ιστορικό διαβάζεται χωρίς να μπεις.
+
+**Discord**
+- Server: Slackware Linux Community
+- Πρόσκληση: https://discord.gg/EbzzdxK9mG
+
+---
+
 Ο slacker είναι ελεύθερο λογισμικό υπό την **Apache License 2.0**, από τον
 **Ιωάννη Αναγνωστάκη (rizitis)**. Πηγές:
 <https://forge.slackware.nl/rizitis/slacker>.

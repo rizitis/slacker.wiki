@@ -114,6 +114,23 @@ Full walkthrough: [[Quick Start]].
 
 ---
 
+## Chat
+
+slacker has a Matrix room and a Discord channel: questions, bug reports, ideas.
+
+**Matrix**
+- Room: `#slacker:slackware.nl`
+- Web: https://element.slackware.nl/#/room/#slacker:slackware.nl
+- Any Matrix client: https://matrix.to/#/#slacker:slackware.nl
+
+The Matrix room is public and the history is readable without joining.
+
+**Discord**
+- Server: Slackware Linux Community
+- Invite: https://discord.gg/EbzzdxK9mG
+
+---
+
 slacker is free software under the **Apache License 2.0**, by
 **Ioannis Anagnostakis (rizitis)**. Sources:
 <https://forge.slackware.nl/rizitis/slacker>.

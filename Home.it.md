@@ -94,6 +94,23 @@ Documentazione completa (in inglese): [[Commands]] · [[Configuration]] ·
 
 ---
 
+## Chat
+
+slacker ha una stanza Matrix e un canale Discord: domande, segnalazioni di bug, idee.
+
+**Matrix**
+- Stanza: `#slacker:slackware.nl`
+- Web: https://element.slackware.nl/#/room/#slacker:slackware.nl
+- Qualsiasi client Matrix: https://matrix.to/#/#slacker:slackware.nl
+
+La stanza Matrix è pubblica e la cronologia si legge senza entrare.
+
+**Discord**
+- Server: Slackware Linux Community
+- Invito: https://discord.gg/EbzzdxK9mG
+
+---
+
 slacker è software libero sotto **Licenza Apache 2.0**, di
 **Ioannis Anagnostakis (rizitis)**. Sorgenti:
 <https://forge.slackware.nl/rizitis/slacker>.

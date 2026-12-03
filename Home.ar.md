@@ -92,6 +92,23 @@ slacker upgrade-all
 
 ---
 
+## الدردشة
+
+لدى slacker غرفة على Matrix وقناة على Discord: للأسئلة، والإبلاغ عن الأخطاء، والأفكار.
+
+**Matrix**
+- الغرفة: `#slacker:slackware.nl`
+- الويب: https://element.slackware.nl/#/room/#slacker:slackware.nl
+- أيّ عميل Matrix: https://matrix.to/#/#slacker:slackware.nl
+
+غرفة Matrix عامّة، ويمكن قراءة سجلّها دون الانضمام إليها.
+
+**Discord**
+- الخادم: Slackware Linux Community
+- رابط الدعوة: https://discord.gg/EbzzdxK9mG
+
+---
+
 ‏slacker برمجيةٌ حرّة بموجب **رخصة Apache 2.0**، من تأليف
 **Ioannis Anagnostakis (rizitis)**. المصادر:
 <https://forge.slackware.nl/rizitis/slacker>.

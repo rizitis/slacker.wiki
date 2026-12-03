@@ -90,6 +90,23 @@ slacker upgrade-all
 
 ---
 
+## चैट
+
+slacker का एक Matrix रूम और एक Discord चैनल है: प्रश्न, बग रिपोर्ट, सुझाव।
+
+**Matrix**
+- रूम: `#slacker:slackware.nl`
+- वेब: https://element.slackware.nl/#/room/#slacker:slackware.nl
+- कोई भी Matrix क्लाइंट: https://matrix.to/#/#slacker:slackware.nl
+
+Matrix रूम सार्वजनिक है, और उसका इतिहास जुड़े बिना पढ़ा जा सकता है।
+
+**Discord**
+- सर्वर: Slackware Linux Community
+- आमंत्रण: https://discord.gg/EbzzdxK9mG
+
+---
+
 slacker **Apache लाइसेंस 2.0** के अंतर्गत मुक्त सॉफ़्टवेयर है, रचयिता
 **Ioannis Anagnostakis (rizitis)**। स्रोत:
 <https://forge.slackware.nl/rizitis/slacker>।
