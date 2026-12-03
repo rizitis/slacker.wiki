@@ -65,9 +65,9 @@ window). Remotes and Overview and Checks are in the main menu (☰).
 | View | Shows | Reads | Changes it can make |
 |---|---|---|---|
 | **Explore** | every application your remotes offer, as tiles with their icons, by category | the appstream data flatpak keeps on disk | Install |
-| **Installed** | installed applications, per installation; runtimes behind a switch | `flatpak list`, `flatpak pin` | Open, Uninstall, Remove Unused |
+| **Installed** | installed applications, per installation; runtimes behind a switch | `flatpak list`, `flatpak pin` | Open, Reinstall, Uninstall, Remove Unused |
 | **Updates** | updates waiting, per installation (on request) | `flatpak remote-ls --updates` | Update |
-| **Gaming** | gaming remotes, launchers, graphics extensions, a few system checks | `flatpak remotes`, `flatpak list`, the appstream data, `/sys` and `/proc` | Add or enable a remote, Install, Open |
+| **Gaming** | the next step, gaming remotes, launchers, graphics extensions, a few system checks | `flatpak remotes`, `flatpak list`, the appstream data and metadata files, `/sys` and `/proc` | Add, enable or remove a remote, Install, Open |
 | **Remotes** (menu) | every remote of both installations, disabled ones too | `flatpak remotes --show-disabled` | enable or disable a remote |
 | **Overview and Checks** (menu) | flatpak version, system helper, installations, counts, warnings | the commands above | - (Check changes nothing) |
 
@@ -88,7 +88,8 @@ A tile, or a row on Installed, opens the application's page:
 
 - icon, name, description, ID, branch and the remote it comes from, and a
   **Website** link when its appstream data has one (http and https only);
-- one row per installation it is in, with **Open** and **Uninstall**; or
+- one row per installation it is in, with **Open**, **Reinstall** and
+  **Uninstall**; or
   **Install** when it is not installed;
 - **From a terminal**: the same actions as commands, to copy;
 - what flatpak says about it: `flatpak info` and its permissions when it is
@@ -102,6 +103,13 @@ application asks for before anything starts.
 **Open** runs `flatpak run --user|--system --branch=BRANCH ID`, from the
 installation you chose, with your normal environment. It runs on its own; its
 output is not kept.
+
+**Reinstall** runs `flatpak install --reinstall --user|--system REMOTE ID//BRANCH`
+in the change window, with flatpak's own question. It is offered only when the
+remote it came from is set up and enabled in the same installation, and is
+not the remote of a `.flatpak` file. The data in `~/.var/app` is kept. flatpak
+removes the old copy first: if the install then fails, the application stays
+removed, and **Install** brings it back.
 
 ### Installed
 
@@ -126,6 +134,13 @@ One place to set up gaming on Slackware. The launchers on Flathub bring their
 need no multilib. Everything on this view goes to **your user's Flatpak**; the
 system-wide one is shown, never changed.
 
+**Next step**, at the top, names the one thing still needed to play, in this
+order, with its button where there is one: add Flathub (or enable it), install
+a launcher, install the NVIDIA extension that matches the running driver, and
+its 32-bit one once a Steam or Wine launcher is installed. When nothing needed
+is missing it says **Ready to play**. Each row below is tagged **needed** or
+**optional**, so the extras are easy to leave alone.
+
 1. **Remotes**: Flathub, Flathub Beta and GeForce NOW (NVIDIA), each with a
    link to its own page.
    - **Add...** shows the two commands first and asks, then runs
@@ -139,12 +154,20 @@ system-wide one is shown, never changed.
      `flatpak remote-delete --user NAME`. It does not remove the remote itself.
    - A disabled remote has **Enable** instead. A remote set up only
      system-wide is tagged so, and can still be added for your user.
+   - A remote set up for your user has **Remove...**:
+     `flatpak remote-delete --user NAME`, after a question, in the change
+     window. If something is still installed from it, flatpak lists it and
+     asks whether to remove that too; answering No keeps everything (the
+     remote stays). `--force` is never used.
 2. **Launchers and tools**: Steam (Flathub's package, not Valve's own),
    Heroic, Lutris, Bottles, ProtonPlus, ProtonUp-Qt, RetroArch, Prism Launcher,
    Sober and GeForce NOW (from NVIDIA's remote; its runtime comes from
    Flathub, so add Flathub too).
+   - Each says when to pick it ("Start here if you have a Steam library").
+     ProtonPlus and ProtonUp-Qt are add-ons, tagged optional.
    - **Install...** opens the same install window as Explore; **Open** when it
-     is already installed. A row opens the application's page when the
+     is already installed. A row opens the application's page: always when it
+     is installed (even if its remote has no catalog), otherwise when the
      catalog has it.
    - Without its remote, a row says which remote it needs.
 3. **Graphics**:
@@ -154,8 +177,13 @@ system-wide one is shown, never changed.
      `1.4`) are checked; **Install...** if they are missing. flatpak normally
      installs the matching one by itself on the next update, so after a driver
      upgrade run Updates. AMD and Intel use Mesa, which comes with the runtime.
-   - The **MangoHud** and **gamescope** Vulkan layers, for each
-     `org.freedesktop.Platform` branch in your user's Flatpak.
+   - The **MangoHud** and **gamescope** Vulkan layers (optional), only for the
+     branches your installed launchers take. The view reads it from their
+     metadata files (the application's, then its runtime's
+     `[Extension org.freedesktop.Platform.VulkanLayer]` group). If a file
+     cannot be read, every `org.freedesktop.Platform` branch in your user's
+     Flatpak is offered. Before any launcher is installed, the view says so
+     instead.
 4. **Your system**, read only. Commands that would change it are shown, not
    run:
    - `/dev/uinput`: whether you can write to it (Steam Input makes its virtual
@@ -211,8 +239,8 @@ When a change ends, every view is read again.
   newer file.
 - **Other remotes you can add** lists Flathub Beta and Fedora Flatpaks as
   commands to copy, with a link to each project's page. The window does not run
-  them here. The only remotes it adds itself are the three on the
-  [Gaming](#gaming) view; removing remotes is done from a terminal.
+  them here. The only remotes it adds or removes itself are the three on the
+  [Gaming](#gaming) view, for your user.
 
 ---
 
@@ -238,8 +266,8 @@ These stay in the terminal, on purpose:
   deletes what is damaged first and then downloads it again; an application
   installed from a `.flatpak` file cannot be downloaded again and is left
   removed.
-- removing remotes, adding any remote other than the three on the Gaming view,
-  and changing a remote's other settings
+- adding or removing any remote other than the three on the Gaming view, and
+  changing a remote's other settings
 - changing anything on the Slackware system (sysctl, udev rules, kernel
   modules): the Gaming view only shows those commands
 - running as root, or anything through pkexec or sudo
