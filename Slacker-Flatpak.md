@@ -62,6 +62,8 @@ It needs:
 Four views, switched at the top of the window (at the bottom in a narrow
 window). Remotes and Overview and Checks are in the main menu (☰).
 
+![slacker-flatpak](gaming.png)
+
 | View | Shows | Reads | Changes it can make |
 |---|---|---|---|
 | **Explore** | every application your remotes offer, as tiles with their icons, by category | the appstream data flatpak keeps on disk | Install |
@@ -70,6 +72,8 @@ window). Remotes and Overview and Checks are in the main menu (☰).
 | **Gaming** | the next step, gaming remotes, launchers, graphics extensions, a few system checks | `flatpak remotes`, `flatpak list`, the appstream data and metadata files, `/sys` and `/proc` | Add, enable or remove a remote, Install, Open |
 | **Remotes** (menu) | every remote of both installations, disabled ones too | `flatpak remotes --show-disabled` | enable or disable a remote |
 | **Overview and Checks** (menu) | flatpak version, system helper, installations, counts, warnings | the commands above | - (Check changes nothing) |
+
+![slacker-flatpak](nvidia.png)
 
 ### Explore
 
