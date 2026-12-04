@@ -285,12 +285,69 @@ These stay in the terminal, on purpose:
   system-wide one (`/var/lib/flatpak`) are separate. The window always says
   which one it means, never just "system", so it is not mistaken for the
   Slackware system.
-- **XDG_DATA_DIRS**: flatpak's `/etc/profile.d/flatpak.sh` adds the export
-  folders, but only login shells read it; a session started by a display
-  manager may not have them.
+- **XDG_DATA_DIRS**: see [Applications not in the menu](#applications-not-in-the-menu).
 - The commands each view ran are listed at its bottom, as typed. flatpak runs
   with `FLATPAK_FANCY_OUTPUT=0` and `LC_ALL=C.UTF-8`, so its tables are plain
   and its messages untranslated.
+
+---
+
+## Applications not in the menu
+
+After installing a Flatpak application you may expect it in your desktop's
+menu, to click on. On Slackware it often is not there, and **Overview and
+Checks** says "Not on XDG_DATA_DIRS".
+
+**Why.** The menu finds applications through the `XDG_DATA_DIRS` variable.
+flatpak's `/etc/profile.d/flatpak.sh` adds its two folders to it
+(`~/.local/share/flatpak/exports/share` and `/var/lib/flatpak/exports/share`),
+but only a login shell reads that file, and a desktop session started by a
+display manager or by `startx` may not be one. Distributions with systemd get
+the folders another way; Slackware has no systemd, so every user of a
+Slackware flatpak package can meet this, whoever packaged it.
+
+**Check.** In a terminal opened from the desktop:
+
+```
+echo "$XDG_DATA_DIRS"
+```
+
+Empty, or without the two flatpak folders: the menu does not see Flatpak
+applications.
+
+**The applications still run** without any of the fixes below: **Open** in
+slacker-flatpak, or `flatpak run ID` in a terminal. slacker-flatpak changes
+nothing here itself: it is a setting of your session, not of Flatpak.
+
+Pick one fix, then log out and in again:
+
+1. **Only your user, only Plasma, nothing in `/etc`.** Plasma reads the `*.sh`
+   files in its `env` folder when it starts. As your user:
+
+   ```
+   mkdir -p ~/.config/plasma-workspace/env
+   printf '. /etc/profile.d/flatpak.sh\n' > ~/.config/plasma-workspace/env/flatpak.sh
+   ```
+
+2. **Every user, every desktop. This changes a system setting.** If
+   `pam_env` is in your PAM setup (`grep pam_env /etc/pam.d/system-auth`
+   shows a line, and that line has no `conffile=`), one line in
+   `/etc/security/pam_env.conf` sets the variable at every login. As root:
+
+   ```
+   echo 'XDG_DATA_DIRS DEFAULT=@{HOME}/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share' >> /etc/security/pam_env.conf
+   ```
+
+   `@{HOME}` becomes each user's own home, and `DEFAULT=` applies only when
+   the variable has no value already. It is a change to PAM's configuration
+   and applies to every login of every user, not only to Flatpak; undo it by
+   removing that line.
+
+3. **Other desktops and window managers**: make the script that starts your
+   session read `/etc/profile.d/flatpak.sh` (for `startx`, your `.xinitrc`).
+
+After the fix, `echo "$XDG_DATA_DIRS"` shows the two flatpak folders first,
+and the warning is gone the next time slacker-flatpak starts.
 
 ---
 
