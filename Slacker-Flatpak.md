@@ -62,8 +62,6 @@ It needs:
 Four views, switched at the top of the window (at the bottom in a narrow
 window). Remotes and Overview and Checks are in the main menu (☰).
 
-![slacker-flatpak](gaming.png)
-
 | View | Shows | Reads | Changes it can make |
 |---|---|---|---|
 | **Explore** | every application your remotes offer, as tiles with their icons, by category | the appstream data flatpak keeps on disk | Install |
@@ -72,8 +70,6 @@ window). Remotes and Overview and Checks are in the main menu (☰).
 | **Gaming** | the next step, gaming remotes, launchers, graphics extensions, a few system checks | `flatpak remotes`, `flatpak list`, the appstream data and metadata files, `/sys` and `/proc` | Add, enable or remove a remote, Install, Open |
 | **Remotes** (menu) | every remote of both installations, disabled ones too | `flatpak remotes --show-disabled` | enable or disable a remote |
 | **Overview and Checks** (menu) | flatpak version, system helper, installations, counts, warnings | the commands above | - (Check changes nothing) |
-
-![slacker-flatpak](nvidia.png)
 
 ### Explore
 
@@ -282,6 +278,12 @@ These stay in the terminal, on purpose:
 
 ## Good to know
 
+- **Text size**: **Ctrl** with **+** / **-**, or Ctrl and the mouse wheel,
+  makes the text of slacker-flatpak's windows larger or smaller, in steps of
+  10% (70% to 250%); **Ctrl+0** goes back to the desktop's own size. The size
+  is kept in `~/.config/slacker-flatpak/zoom` (one number). Icons and the
+  tiles in Explore keep their size, so at larger sizes long names on the
+  tiles are cut sooner; the full name is on the application's page.
 - **Pinned runtimes**: flatpak pins a runtime that was installed by name, and
   `flatpak uninstall --unused` never removes a pinned one. Hover the **pinned**
   tag for the command that unpins it.
@@ -298,9 +300,6 @@ These stay in the terminal, on purpose:
 
 ## Applications not in the menu
 
-![slacker-flatpak](1toknow.png)
-
-
 After installing a Flatpak application you may expect it in your desktop's
 menu, to click on. On Slackware it often is not there, and **Overview and
 Checks** says "Not on XDG_DATA_DIRS".
@@ -312,9 +311,6 @@ but only a login shell reads that file, and a desktop session started by a
 display manager or by `startx` may not be one. Distributions with systemd get
 the folders another way; Slackware has no systemd, so every user of a
 Slackware flatpak package can meet this, whoever packaged it.
-
-![slacker-flatpak](1toknow2.png)
-
 
 **Check.** In a terminal opened from the desktop:
 
