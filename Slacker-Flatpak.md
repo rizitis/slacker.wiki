@@ -298,6 +298,9 @@ These stay in the terminal, on purpose:
 
 ## Applications not in the menu
 
+![slacker-flatpak](1toknow.png)
+
+
 After installing a Flatpak application you may expect it in your desktop's
 menu, to click on. On Slackware it often is not there, and **Overview and
 Checks** says "Not on XDG_DATA_DIRS".
@@ -309,6 +312,9 @@ but only a login shell reads that file, and a desktop session started by a
 display manager or by `startx` may not be one. Distributions with systemd get
 the folders another way; Slackware has no systemd, so every user of a
 Slackware flatpak package can meet this, whoever packaged it.
+
+![slacker-flatpak](1toknow2.png)
+
 
 **Check.** In a terminal opened from the desktop:
 
