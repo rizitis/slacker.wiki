@@ -5,10 +5,11 @@ on a Slackware system: browse what your remotes offer, install, open, update
 and remove applications, for your user or system-wide, and set up gaming
 without multilib from one place.
 
-> **Experimental.** It is a separate program, next to [[Slacker GUI]], and it
-> changes nothing in slacker or in your Slackware packages. Whether it stays
-> separate or joins slacker-gui is decided after it has been tested on more
-> systems.
+> A program of its own, next to [[Slacker GUI]]. It is built from
+> `slacker-flatpak-VERSION-source.tar.gz`, which carries slacker and
+> slacker-gui too; the three source tarballs make the same `slacker` package,
+> so install one of them (see [[Installation]]). It changes nothing in slacker
+> or in your Slackware packages.
 
 Like slacker-gui it holds **no Flatpak logic of its own**. Everything on screen
 comes from running the `flatpak` command and reading what it prints, or from

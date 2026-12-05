@@ -90,6 +90,11 @@ links **no system OpenSSL and no system SQLite**.
 (`pkexec`) with an authentication agent in the session for the actions that
 change the system. slacker itself does not depend on it.
 
+**slacker-flatpak** links **GTK4** and **libadwaita (>= 1.5)** and needs
+**flatpak**, which is not part of the package. It runs flatpak as the user,
+never as root; for changes to the system-wide installation flatpak itself asks
+through polkit, so an authentication agent is needed only for those.
+
 ## For developers
 
 Building, testing, the minimum Rust version and freezing dependencies for a

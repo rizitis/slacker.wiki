@@ -67,6 +67,8 @@ TLS 由 **rustls** 在进程内处理，SQLite 则编译进二进制，因此 sl
 
 **slacker-gui** 链接 **GTK4** 和 **libadwaita（>= 1.5）**，并且需要 **polkit**（`pkexec`）以及会话中的认证代理，用于执行会改动系统的操作。slacker 本身不依赖它。
 
+**slacker-flatpak** 链接 **GTK4** 和 **libadwaita（>= 1.5）**，并且需要 **flatpak**，后者不包含在软件包中。它以普通用户身份运行 flatpak，从不以 root 身份运行；对系统级（system-wide）安装的更改由 flatpak 自己通过 polkit 请求授权，因此只有这些操作才需要认证代理。
+
 ## 面向开发者
 
 构建、测试、最低 Rust 版本以及为发行版软件包冻结依赖，见 [[Contributing]] 和 [[Building and Releasing]]。

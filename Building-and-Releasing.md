@@ -36,8 +36,8 @@ SQLite fix in RUSTSEC-2026-0459). Below it, the `icu_*` crates (via `ureq` ->
 `url` -> `idna`) need 1.88 and `clap` 1.85. So `rust-version = "1.89"`. The
 rustc of the development branch is newer, so it is not a concern there.
 
-**slacker-gui** has its own floor: `gtk4` 0.11 and `glib` 0.22 need **Rust
-1.92**, so its `rust-version` is `"1.92"`.
+**slacker-gui** and **slacker-flatpak** have their own floor: `gtk4` 0.11 and
+`glib` 0.22 need **Rust 1.92**, so their `rust-version` is `"1.92"`.
 
 The floor moves when a dependency does. After **every** `cargo update`, run:
 
@@ -175,10 +175,11 @@ Run this when you finalise a release against the target Slackware's rustc.
   needs a C compiler but the shipped binary links **no system `libsqlite3`**.
   `readelf -d` on the binary shows only libc, libm and libgcc_s; check it after a
   dependency change.
-- **slacker-gui** is a second crate with its own `Cargo.toml` and `Cargo.lock`
-  (gtk4-rs 0.11, libadwaita-rs 0.9, Rust 1.92 or newer). Freeze and vendor it the
-  same way. Unlike slacker it links system libraries (GTK4, libadwaita), so it
-  builds only against the GTK stack of the release it is built for.
+- **slacker-gui** and **slacker-flatpak** are separate crates, each with its own
+  `Cargo.toml` and `Cargo.lock` (gtk4-rs 0.11, libadwaita-rs 0.9, Rust 1.92 or
+  newer). Freeze and vendor each the same way. Unlike slacker they link system
+  libraries (GTK4, libadwaita), so they build only against the GTK stack of the
+  release they are built for.
 - The danger is one-way: only **newer crates** threaten you, never a newer rustc.
   Lock + vendor → builds with the same or newer toolchain indefinitely.
 - **Unfreezing** is deliberate: `cargo update` → `cargo vendor` again → re-test →

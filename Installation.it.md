@@ -67,6 +67,8 @@ Il TLS è gestito nel processo stesso da **rustls**, e SQLite è compilato all'i
 
 **slacker-gui** collega **GTK4** e **libadwaita (>= 1.5)**, e richiede **polkit** (`pkexec`) con un agente di autenticazione nella sessione per le azioni che modificano il sistema. slacker stesso non dipende da esso.
 
+**slacker-flatpak** collega **GTK4** e **libadwaita (>= 1.5)** e richiede **flatpak**, che non fa parte del pacchetto. Esegue flatpak come utente, mai come root; per le modifiche all'installazione di sistema (system-wide) è flatpak stesso a chiedere tramite polkit, quindi un agente di autenticazione serve solo per quelle.
+
 ## Per sviluppatori
 
 Compilazione, test, versione minima di Rust e congelamento delle dipendenze per un pacchetto di distribuzione sono in [[Contributing]] e [[Building and Releasing]].

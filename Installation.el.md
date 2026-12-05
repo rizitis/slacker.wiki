@@ -67,6 +67,8 @@ installpkg /tmp/slacker-VERSION-*.txz
 
 Το **slacker-gui** κάνει link σε **GTK4** και **libadwaita (>= 1.5)**, και χρειάζεται **polkit** (`pkexec`) με authentication agent στη συνεδρία για τις ενέργειες που αλλάζουν το σύστημα. Ο ίδιος ο slacker δεν εξαρτάται από αυτό.
 
+Το **slacker-flatpak** κάνει link σε **GTK4** και **libadwaita (>= 1.5)** και χρειάζεται το **flatpak**, που δεν είναι μέρος του πακέτου. Τρέχει το flatpak ως χρήστης, ποτέ ως root· για αλλαγές στην εγκατάσταση όλου του συστήματος (system-wide) ρωτά το ίδιο το flatpak μέσω polkit, οπότε authentication agent χρειάζεται μόνο για αυτές.
+
 ## Για developers
 
 Το χτίσιμο, τα tests, η ελάχιστη έκδοση Rust και το πάγωμα των εξαρτήσεων για πακέτο διανομής περιγράφονται στα [[Contributing]] και [[Building and Releasing]].

@@ -105,6 +105,12 @@ branch only, and it will be released with 16.0.
   one switch per dependency. The Installed page filters by source (repo or
   build tag) and shows the whole list with **Show More** / **Show All**, and its
   windows follow the size of the main window.
+- **slacker-flatpak** - a separate GTK4/libadwaita program for Flatpak, built
+  from `slacker-flatpak-VERSION-source.tar.gz`. It uses only stock `flatpak`
+  commands, runs as the user and shows the exact command it runs. Its
+  **Gaming** view installs launchers, tools and Vulkan layers for the right
+  runtime branch, and checks the system (controller rules, `/dev/ntsync`)
+  without changing it. See [[Slacker Flatpak]].
 
 ---
 
