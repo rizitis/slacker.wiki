@@ -102,7 +102,12 @@ application asks for before anything starts.
 
 **Open** runs `flatpak run --user|--system --branch=BRANCH ID`, from the
 installation you chose, with your normal environment. It runs on its own; its
-output is not kept.
+output is not kept. A message says it is starting; a window can take a while
+to show, and the **first start of Steam** downloads Steam's own update (some
+400 MB) before any window appears. If the application is already running
+(started from here or anywhere else, as `flatpak ps` lists it), Open does not
+start another copy: it says so, with `flatpak ps` to see what runs and
+`flatpak kill ID` to stop it.
 
 **Reinstall** runs `flatpak install --reinstall --user|--system REMOTE ID//BRANCH`
 in the change window, with flatpak's own question. It is offered only when the
@@ -200,6 +205,9 @@ is missing it says **Ready to play**. Each row below is tagged **needed** or
      controllers there). If not, a link to Valve's
      [steam-devices](https://github.com/ValveSoftware/steam-devices) udev
      rules; if it is missing, `modprobe uinput` as root.
+   - **Valve's controller rules** (steam-devices): whether they are installed.
+     Without them PlayStation and Switch controllers work only as plain
+     gamepads in Steam; see [Game controllers](#game-controllers).
    - `vm.max_map_count`: below 1048576 some games crash; the view shows the
      `sysctl` command and where to keep the setting (`/etc/sysctl.d/`).
    - `/dev/ntsync` (optional): whether the kernel's NT synchronization for
@@ -367,6 +375,81 @@ Pick one fix, then log out and in again:
 
 After the fix, `echo "$XDG_DATA_DIRS"` shows the two flatpak folders first,
 and the warning is gone the next time slacker-flatpak starts.
+
+---
+
+## Windows games (Proton)
+
+A game whose Steam page shows only the Windows icon still plays on Linux
+through **Proton**, the compatibility tool built into Steam. The Steam
+Flatpak downloads Proton by itself, and the 32-bit parts it needs come with
+Steam (see [Gaming](#gaming)); nothing more to install.
+
+- Recent Steam turns Proton on for every game. In an older Steam, the
+  switch "Enable Steam Play for all other titles" (Settings, Compatibility)
+  has to be on, or such a game has no Install button.
+- One game, one Proton version: the game's Properties, Compatibility.
+- Before buying or installing, look the game up on
+  [ProtonDB](https://www.protondb.com): players report how it runs on Linux
+  and with which settings.
+- Some online games with anti-cheat do not run, because their publisher has
+  not allowed it on Linux. That cannot be fixed on your side.
+- A game that does not start with Valve's Proton may start with Proton-GE:
+  install ProtonPlus or ProtonUp-Qt from the Gaming view, add Proton-GE with
+  it, and pick it in the game's Compatibility.
+- Wine and Proton run some games better with the kernel's NT
+  synchronization: see [NT synchronization](#nt-synchronization-ntsync).
+
+Steam's menus change from version to version; when this page and Steam
+disagree, Steam is right.
+
+---
+
+## Game controllers
+
+On Slackware, elogind gives the logged-in user access to `/dev/uinput` and to
+gamepads seen as joysticks (`/dev/input/event*`), through its `uaccess`
+rules. So, with nothing more:
+
+- **Xbox controllers** (the `xpad` driver) work in Steam and in games.
+- **PlayStation and Switch controllers** work as plain gamepads, but Steam
+  Input also needs their raw HID device (`/dev/hidraw*`) for gyro, touchpad,
+  lights and its own button mapping, and on Slackware that device stays
+  root's: `crw------- root root`.
+
+Valve's **steam-devices** rules give the logged-in user that access (and to
+Valve's own hardware and VR headsets). They use `uaccess`, which works with
+Slackware's elogind. The Gaming view says whether they are installed; it
+looks for a rules file named `*steam-input*`, or one naming Valve's USB id
+`28de`, in `/etc/udev/rules.d`, `/lib/udev/rules.d` and
+`/usr/lib/udev/rules.d`.
+
+**Install them.** This changes the system, not Flatpak; slacker-flatpak only
+shows the steps. As root:
+
+1. Get `60-steam-input.rules` from
+   [steam-devices](https://github.com/ValveSoftware/steam-devices) (and
+   `60-steam-vr.rules` too if you have a VR headset).
+2. Put it in `/etc/udev/rules.d/`.
+3. Load it:
+
+   ```
+   udevadm control --reload-rules
+   udevadm trigger
+   ```
+
+4. Unplug the controller and plug it in again (or turn it off and on for
+   Bluetooth).
+
+**Check**, with the controller connected:
+
+```
+ls -l /dev/hidraw*
+getfacl /dev/hidraw*
+```
+
+The controller's `hidraw` should now list your user (`user:NAME:rw-`).
+Remove the file from `/etc/udev/rules.d/` to undo it.
 
 ---
 
