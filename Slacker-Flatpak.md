@@ -412,6 +412,24 @@ Steam (see [Gaming](#gaming)); nothing more to install.
 Steam's menus change from version to version; when this page and Steam
 disagree, Steam is right.
 
+### The Steam Flatpak is not Valve's
+
+Flathub's own page for it says so: it is a community package, not
+officially supported by Valve, and bugs go to its issue tracker on Flathub,
+not to Valve. Two things follow from it being a Flatpak:
+
+- A game library on another disk (or anywhere outside your home) needs
+  access first, as Flathub's page says:
+
+  ```
+  flatpak override --user --filesystem=/path/to/your/Steam/Library com.valvesoftware.Steam
+  ```
+
+  or the same with Flatseal (Gaming view, tools). `flatpak info
+  --show-permissions com.valvesoftware.Steam` shows what it can reach now.
+- Valve's own package is the native one, and it needs 32-bit libraries on
+  the system (multilib), which Slackware64 does not ship.
+
 ---
 
 ## Game controllers
