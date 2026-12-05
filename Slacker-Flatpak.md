@@ -420,10 +420,19 @@ gamepads seen as joysticks (`/dev/input/event*`), through its `uaccess`
 rules. So, with nothing more:
 
 - **Xbox controllers** (the `xpad` driver) work in Steam and in games.
-- **PlayStation and Switch controllers** work as plain gamepads, but Steam
-  Input also needs their raw HID device (`/dev/hidraw*`) for gyro, touchpad,
-  lights and its own button mapping, and on Slackware that device stays
-  root's: `crw------- root root`.
+- **PlayStation and Switch controllers**: elogind gives the logged-in user
+  only their joystick device. Their touchpad and motion-sensor devices are
+  `root:input`, so only users in the `input` group can read them
+  (`adduser` suggests `input` among the additional groups for desktop users,
+  but does not add it by default; run `id` to see your groups), and their
+  raw HID device (`/dev/hidraw*`), which Steam Input uses for gyro,
+  touchpad, lights and its own button mapping, stays root's:
+  `crw------- root root`. Tested with a DualShock 4 over USB: for a user in
+  the `input` group, buttons, touchpad and gyro worked in Steam even
+  without the rules below; with the rules, Steam opened the controller's
+  `hidraw` device itself. Rumble worked through the kernel driver, but
+  Steam's own Rumble and Identify Controller tests did nothing; the cause
+  was not found.
 
 Valve's **steam-devices** rules give the logged-in user that access (and to
 Valve's own hardware and VR headsets). They use `uaccess`, which works with
@@ -431,6 +440,11 @@ Slackware's elogind. The Gaming view says whether they are installed; it
 looks for a rules file named `*steam-input*`, or one naming Valve's USB id
 `28de`, in `/etc/udev/rules.d`, `/lib/udev/rules.d` and
 `/usr/lib/udev/rules.d`.
+
+**Do you need them?** Run `id`. If `input` is among your groups, you may
+not: the DualShock 4 above worked in Steam without them (other controllers
+were not tested). If `input` is not there, install them for gyro, touchpad
+and Steam Input.
 
 **Install them.** This changes the system, not Flatpak; slacker-flatpak only
 shows the steps. As root:
