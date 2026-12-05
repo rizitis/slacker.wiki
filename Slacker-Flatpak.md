@@ -202,6 +202,9 @@ is missing it says **Ready to play**. Each row below is tagged **needed** or
      rules; if it is missing, `modprobe uinput` as root.
    - `vm.max_map_count`: below 1048576 some games crash; the view shows the
      `sysctl` command and where to keep the setting (`/etc/sysctl.d/`).
+   - `/dev/ntsync` (optional): whether the kernel's NT synchronization for
+     Wine and Proton is there. On Slackware it is a module that is not loaded
+     by itself; see [NT synchronization](#nt-synchronization-ntsync).
 
 The commands behind the buttons are listed at the bottom of the view, as on
 the other views.
@@ -364,6 +367,48 @@ Pick one fix, then log out and in again:
 
 After the fix, `echo "$XDG_DATA_DIRS"` shows the two flatpak folders first,
 and the warning is gone the next time slacker-flatpak starts.
+
+---
+
+## NT synchronization (ntsync)
+
+Wine and Proton can use the kernel's NT synchronization, through the device
+`/dev/ntsync`, to run Windows games closer to the way Windows does. The Steam
+Flatpak uses it as it is: no permission or override is needed.
+
+Slackware's kernel has it, as a module (`CONFIG_NTSYNC=m`), but the module is
+**not loaded by itself**, so `/dev/ntsync` is missing and the Gaming view
+says "/dev/ntsync is missing". Games still run without it.
+
+**Check:**
+
+```
+ls -l /dev/ntsync
+```
+
+**Load it until the next reboot.** As root:
+
+```
+modprobe ntsync
+```
+
+**Load it at every boot.** Slackware's `rc.modules` reads
+`/etc/modules-load.d/`. As root:
+
+```
+echo ntsync > /etc/modules-load.d/ntsync.conf
+```
+
+Both change the system, not Flatpak; slacker-flatpak only shows the commands.
+Undo the second by removing that file. Once loaded, the device is
+`crw-rw-rw-`, so your user and the Steam Flatpak can open it:
+
+```
+flatpak run --command=sh com.valvesoftware.Steam -c 'ls -l /dev/ntsync'
+```
+
+If it is there but your user cannot open it (an older kernel), the Gaming
+view says so; a udev rule on the system would then have to give access.
 
 ---
 
