@@ -106,8 +106,9 @@ output is not kept. A message says it is starting; a window can take a while
 to show, and the **first start of Steam** downloads Steam's own update (some
 400 MB) before any window appears. If the application is already running
 (started from here or anywhere else, as `flatpak ps` lists it), Open does not
-start another copy: it says so, with `flatpak ps` to see what runs and
-`flatpak kill ID` to stop it.
+start it again at once: it says so, with `flatpak ps` to see what runs and
+`flatpak kill ID` to stop it. **Show it** runs `flatpak run` once more; a
+Steam closed to the tray (its icon in the panel) then shows its window.
 
 **Reinstall** runs `flatpak install --reinstall --user|--system REMOTE ID//BRANCH`
 in the change window, with flatpak's own question. It is offered only when the
