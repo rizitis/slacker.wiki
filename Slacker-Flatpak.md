@@ -212,8 +212,9 @@ is missing it says **Ready to play**. Each row below is tagged **needed** or
      [steam-devices](https://github.com/ValveSoftware/steam-devices) udev
      rules; if it is missing, `modprobe uinput` as root.
    - **Valve's controller rules** (steam-devices): whether they are installed.
-     Without them PlayStation and Switch controllers work only as plain
-     gamepads in Steam; see [Game controllers](#game-controllers).
+     Without them, PlayStation and Switch controllers get gyro and touchpad
+     only for a user in the `input` group; see
+     [Game controllers](#game-controllers).
    - `vm.max_map_count`: below 1048576 some games crash; the view shows the
      `sysctl` command and where to keep the setting (`/etc/sysctl.d/`).
    - `/dev/ntsync` (optional): whether the kernel's NT synchronization for
