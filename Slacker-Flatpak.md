@@ -129,9 +129,13 @@ removed, and **Install** brings it back.
 ### Updates
 
 The check asks each enabled remote, one at a time, over the network. It runs
-by itself when the window opens and after each change, and **Check for
-Updates** runs it again; nothing is updated without **Update...**. A remote
-that cannot be reached hides only its own updates, and its message is shown. **Update...** runs `flatpak update` for one installation. The
+by itself when the window opens, after each change (remotes added, switched
+or removed included) and after **Refresh**, and **Check for Updates** runs it
+again; nothing is updated without **Update...**. A remote that cannot be
+reached hides only its own updates: the installation says "Could not ask:
+NAME" (tagged **not checked**), "No updates found" then reads "from the
+remotes that answered", and flatpak's message is under **Messages from
+flatpak**. **Update...** runs `flatpak update` for one installation. The
 Updates view shows how many updates the last check found.
 
 ### Gaming
@@ -226,7 +230,10 @@ No command the window runs carries `-y`, `--assumeyes`, `--noninteractive` or
 `--delete-data`. A change opens a window with flatpak's **live output**, and
 flatpak asks its own questions there, as on a terminal ("Proceed with these
 changes to the user installation? [Y/n]"); the window shows each one with
-**Yes** and **No**.
+**Yes** and **No**. When the same runtime is in two of your remotes, flatpak
+asks which one to use ("Which do you want to install (0 to abort)? [0-2]");
+the window shows a button for each remote it lists and **None**, which
+answers 0 and stops there. Stop before any Yes answers 0 too.
 
 - You always see flatpak's own list of what it will install, update or remove
   before anything happens, end-of-life runtimes it removes by itself included.
@@ -303,9 +310,8 @@ These stay in the terminal, on purpose:
 - **Text size**: **Ctrl** with **+** / **-**, or Ctrl and the mouse wheel,
   makes the text of slacker-flatpak's windows larger or smaller, in steps of
   10% (70% to 250%); **Ctrl+0** goes back to the desktop's own size. The size
-  is kept in `~/.config/slacker-flatpak/zoom` (one number). Icons and the
-  tiles in Explore keep their size, so at larger sizes long names on the
-  tiles are cut sooner; the full name is on the application's page.
+  is kept in `~/.config/slacker-flatpak/zoom` (one number). The tiles in
+  Explore and their icons grow and shrink with it.
 - **Pinned runtimes**: flatpak pins a runtime that was installed by name, and
   `flatpak uninstall --unused` never removes a pinned one. Hover the **pinned**
   tag for the command that unpins it.
