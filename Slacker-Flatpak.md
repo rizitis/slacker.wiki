@@ -66,7 +66,7 @@ window). Remotes and Overview and Checks are in the main menu (☰).
 |---|---|---|---|
 | **Explore** | every application your remotes offer, as tiles with their icons, by category | the appstream data flatpak keeps on disk | Install |
 | **Installed** | installed applications, per installation; runtimes behind a switch | `flatpak list`, `flatpak pin` | Open, Reinstall, Uninstall, Remove Unused |
-| **Updates** | updates waiting, per installation (on request) | `flatpak remote-ls --updates` | Update |
+| **Updates** | updates waiting, per installation | `flatpak remote-ls --updates` | Update |
 | **Gaming** | the next step, gaming remotes, launchers, graphics extensions, a few system checks | `flatpak remotes`, `flatpak list`, the appstream data and metadata files, `/sys` and `/proc` | Add, enable or remove a remote, Install, Open |
 | **Remotes** (menu) | every remote of both installations, disabled ones too | `flatpak remotes --show-disabled` | enable or disable a remote |
 | **Overview and Checks** (menu) | flatpak version, system helper, installations, counts, warnings | the commands above | - (Check changes nothing) |
@@ -122,9 +122,10 @@ removed, and **Install** brings it back.
 
 ### Updates
 
-**Check for Updates** asks each enabled remote, one at a time, over the
-network; a remote that cannot be reached hides only its own updates, and its
-message is shown. **Update...** runs `flatpak update` for one installation. The
+The check asks each enabled remote, one at a time, over the network. It runs
+by itself when the window opens and after each change, and **Check for
+Updates** runs it again; nothing is updated without **Update...**. A remote
+that cannot be reached hides only its own updates, and its message is shown. **Update...** runs `flatpak update` for one installation. The
 Updates view shows how many updates the last check found.
 
 ### Gaming
@@ -160,11 +161,15 @@ is missing it says **Ready to play**. Each row below is tagged **needed** or
      asks whether to remove that too; answering No keeps everything (the
      remote stays). `--force` is never used.
 2. **Launchers and tools**: Steam (Flathub's package, not Valve's own),
-   Heroic, Lutris, Bottles, ProtonPlus, ProtonUp-Qt, RetroArch, Prism Launcher,
-   Sober and GeForce NOW (from NVIDIA's remote; its runtime comes from
-   Flathub, so add Flathub too).
+   Heroic, Lutris, Bottles, RetroArch, Prism Launcher, Sober and GeForce NOW
+   (from NVIDIA's remote; its runtime comes from Flathub, so add Flathub too);
+   and the tools ProtonPlus, ProtonUp-Qt, Protontricks and Flatseal.
    - Each says when to pick it ("Start here if you have a Steam library").
-     ProtonPlus and ProtonUp-Qt are add-ons, tagged optional.
+     The tools are add-ons, tagged optional. **Protontricks** runs Winetricks
+     in a Steam game's Proton prefix. **Flatseal** changes the permissions of
+     Flatpak applications, for example to give Steam or Protontricks a game
+     library on another disk (slacker-flatpak itself never changes
+     permissions).
    - **Install...** opens the same install window as Explore; **Open** when it
      is already installed. A row opens the application's page: always when it
      is installed (even if its remote has no catalog), otherwise when the
@@ -177,13 +182,18 @@ is missing it says **Ready to play**. Each row below is tagged **needed** or
      `1.4`) are checked; **Install...** if they are missing. flatpak normally
      installs the matching one by itself on the next update, so after a driver
      upgrade run Updates. AMD and Intel use Mesa, which comes with the runtime.
-   - The **MangoHud** and **gamescope** Vulkan layers (optional), only for the
-     branches your installed launchers take. The view reads it from their
-     metadata files (the application's, then its runtime's
+   - The **MangoHud**, **gamescope** and **vkBasalt** Vulkan layers
+     (optional). A layer works only in the launchers whose runtime takes its
+     branch, so each row says whom it is for, for example "MangoHud, for Steam
+     (Platform 26.08)": install the one for the launcher you play with. The
+     view reads the branches from the launchers' metadata files (the
+     application's, then its runtime's
      `[Extension org.freedesktop.Platform.VulkanLayer]` group). If a file
      cannot be read, every `org.freedesktop.Platform` branch in your user's
-     Flatpak is offered. Before any launcher is installed, the view says so
-     instead.
+     Flatpak is offered for that launcher. The tools and GeForce NOW (its
+     games run on NVIDIA's servers) get no layers. Before a launcher is
+     installed, the view says so instead. An installed layer is removed from
+     **Installed** with **Show runtimes**.
 4. **Your system**, read only. Commands that would change it are shown, not
    run:
    - `/dev/uinput`: whether you can write to it (Steam Input makes its virtual
