@@ -45,6 +45,23 @@ Ogni tarball si scompatta in `NOME-VERSION-source/` e contiene `NOME.SlackBuild`
 
 È fornito anche un tarball con i crate inclusi (vendored), per compilare senza rete. **Consigliamo la compilazione con la rete**: i crate arrivano direttamente da crates.io, verificati con il `Cargo.lock` dei sorgenti.
 
+### Verificare la firma (facoltativo)
+
+Dalla 0.14.6 ogni file della pagina di release ha anche una firma minisign, `FILE.minisig2`, fatta con la chiave post-quantistica (SLH-DSA) del manutentore. Per verificarla serve **minisign 2.0 o successivo** (su SlackBuilds.org); minisign 0.12 e precedenti non possono verificare queste firme. Tieni il file `.minisig2` nella stessa directory del file ed esegui:
+
+```sh
+minisign -Vm slacker-cli-VERSION-source.tar.gz -P U0y84xSMkNdks+1lV7wi//V0p19KFUrDO++Fky4uUQP83e3aaRRVtNwP
+```
+
+Un file corretto stampa `Signature and comment signature verified` e un trusted comment con la data della firma. Se stampa altro, o termina con un errore, non usare il file.
+
+La chiave pubblica è pubblicata anche qui:
+
+- <https://f003.backblazeb2.com/file/sbo-src/minisign2.pub>
+- <https://raw.githubusercontent.com/rizitis/my-SLH-DSA/refs/heads/main/README.md>
+- <https://forge.slackware.nl/rizitis/Various-patches-scripts/raw/branch/main/minisign2.pub>
+- <https://codeberg.org/rizitis/my_minisign2_pub_key/raw/branch/main/minisign2.pub>
+
 ### Passare da un pacchetto all'altro
 
 Le tue impostazioni in `/etc/slacker/` restano come sono; `upgradepkg` scambia un pacchetto con l'altro.

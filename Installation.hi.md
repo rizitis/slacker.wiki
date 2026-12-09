@@ -45,6 +45,23 @@ installpkg /tmp/slacker-cli-VERSION-*.txz
 
 ऑफ़लाइन बिल्ड के लिए crates सहित (vendored) एक tarball भी दिया जाता है। **हम नेटवर्क वाले बिल्ड की सलाह देते हैं**: crates सीधे crates.io से आते हैं और स्रोत के `Cargo.lock` से जाँचे जाते हैं।
 
+### हस्ताक्षर जाँचना (वैकल्पिक)
+
+0.14.6 से रिलीज़ पेज की हर फ़ाइल के साथ एक minisign हस्ताक्षर भी है, `फ़ाइल.minisig2`, जो मेंटेनर की post-quantum (SLH-DSA) कुंजी से बना है। इसे जाँचने के लिए **minisign 2.0 या नया** चाहिए (SlackBuilds.org पर उपलब्ध); minisign 0.12 और पुराने संस्करण ये हस्ताक्षर नहीं जाँच सकते। `.minisig2` फ़ाइल को उसी डायरेक्टरी में रखें जिसमें फ़ाइल है, और चलाएँ:
+
+```sh
+minisign -Vm slacker-cli-VERSION-source.tar.gz -P U0y84xSMkNdks+1lV7wi//V0p19KFUrDO++Fky4uUQP83e3aaRRVtNwP
+```
+
+सही फ़ाइल `Signature and comment signature verified` और हस्ताक्षर की तारीख वाला एक trusted comment दिखाती है। अगर कुछ और दिखे, या कमांड त्रुटि के साथ समाप्त हो, तो फ़ाइल का उपयोग न करें।
+
+सार्वजनिक कुंजी यहाँ भी प्रकाशित है:
+
+- <https://f003.backblazeb2.com/file/sbo-src/minisign2.pub>
+- <https://raw.githubusercontent.com/rizitis/my-SLH-DSA/refs/heads/main/README.md>
+- <https://forge.slackware.nl/rizitis/Various-patches-scripts/raw/branch/main/minisign2.pub>
+- <https://codeberg.org/rizitis/my_minisign2_pub_key/raw/branch/main/minisign2.pub>
+
 ### एक पैकेज से दूसरे पर जाना
 
 `/etc/slacker/` में आपकी सेटिंग्स जैसी हैं वैसी रहती हैं; `upgradepkg` एक पैकेज को दूसरे से बदल देता है।

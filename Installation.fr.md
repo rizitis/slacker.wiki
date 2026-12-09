@@ -45,6 +45,23 @@ Chaque archive se décompresse dans `NOM-VERSION-source/` et contient `NOM.Slack
 
 Une archive avec les crates intégrées (vendored) est aussi fournie, pour les constructions hors ligne. **Nous recommandons la construction en ligne** : les crates viennent directement de crates.io, vérifiées par rapport au `Cargo.lock` des sources.
 
+### Vérifier la signature (facultatif)
+
+Depuis 0.14.6, chaque fichier de la page de version a aussi une signature minisign, `FICHIER.minisig2`, faite avec la clé post-quantique (SLH-DSA) du mainteneur. La vérifier demande **minisign 2.0 ou plus récent** (sur SlackBuilds.org) ; minisign 0.12 et antérieurs ne peuvent pas vérifier ces signatures. Gardez le fichier `.minisig2` dans le même répertoire que le fichier et lancez :
+
+```sh
+minisign -Vm slacker-cli-VERSION-source.tar.gz -P U0y84xSMkNdks+1lV7wi//V0p19KFUrDO++Fky4uUQP83e3aaRRVtNwP
+```
+
+Un fichier correct affiche `Signature and comment signature verified` et un trusted comment avec la date de la signature. S'il affiche autre chose, ou se termine par une erreur, n'utilisez pas le fichier.
+
+La clé publique est aussi publiée ici :
+
+- <https://f003.backblazeb2.com/file/sbo-src/minisign2.pub>
+- <https://raw.githubusercontent.com/rizitis/my-SLH-DSA/refs/heads/main/README.md>
+- <https://forge.slackware.nl/rizitis/Various-patches-scripts/raw/branch/main/minisign2.pub>
+- <https://codeberg.org/rizitis/my_minisign2_pub_key/raw/branch/main/minisign2.pub>
+
 ### Passer d'un paquet à l'autre
 
 Vos réglages dans `/etc/slacker/` restent tels quels ; `upgradepkg` remplace un paquet par l'autre.

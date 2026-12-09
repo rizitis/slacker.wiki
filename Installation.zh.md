@@ -45,6 +45,23 @@ installpkg /tmp/slacker-cli-VERSION-*.txz
 
 另外也提供一个包含 crates（vendored）的 tarball，用于离线构建。**我们推荐联网构建**：crates 直接来自 crates.io，并按源码中的 `Cargo.lock` 校验。
 
+### 检查签名（可选）
+
+从 0.14.6 起，发布页面上的每个文件都附带一个 minisign 签名 `文件.minisig2`，由维护者的后量子（SLH-DSA）密钥签署。检查它需要 **minisign 2.0 或更新版本**（SlackBuilds.org 上有）；minisign 0.12 及更早版本无法验证这些签名。把 `.minisig2` 文件放在与该文件相同的目录中，然后运行：
+
+```sh
+minisign -Vm slacker-cli-VERSION-source.tar.gz -P U0y84xSMkNdks+1lV7wi//V0p19KFUrDO++Fky4uUQP83e3aaRRVtNwP
+```
+
+正确的文件会输出 `Signature and comment signature verified`，以及带有签名日期的 trusted comment。如果输出其他内容或以错误退出，请不要使用该文件。
+
+公钥也发布在：
+
+- <https://f003.backblazeb2.com/file/sbo-src/minisign2.pub>
+- <https://raw.githubusercontent.com/rizitis/my-SLH-DSA/refs/heads/main/README.md>
+- <https://forge.slackware.nl/rizitis/Various-patches-scripts/raw/branch/main/minisign2.pub>
+- <https://codeberg.org/rizitis/my_minisign2_pub_key/raw/branch/main/minisign2.pub>
+
 ### 在软件包之间切换
 
 你在 `/etc/slacker/` 中的设置保持不变；`upgradepkg` 会用一个软件包替换另一个。

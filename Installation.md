@@ -69,6 +69,29 @@ A tarball with the crates vendored is also provided, for offline builds. **We
 recommend the online build**: the crates come straight from crates.io, checked
 against the `Cargo.lock` in the source.
 
+### Checking the signature (optional)
+
+From 0.14.6 every file on the release page also has a minisign signature,
+`FILE.minisig2`, made with the maintainer's post-quantum (SLH-DSA) key. Checking
+it needs **minisign 2.0 or later** (on SlackBuilds.org); minisign 0.12 and older
+cannot verify these signatures. Keep the `.minisig2` file in the same directory
+as the file and run:
+
+```sh
+minisign -Vm slacker-cli-VERSION-source.tar.gz -P U0y84xSMkNdks+1lV7wi//V0p19KFUrDO++Fky4uUQP83e3aaRRVtNwP
+```
+
+A good file prints `Signature and comment signature verified` and a trusted
+comment with the date it was signed. If it prints anything else, or exits with
+an error, do not use the file.
+
+The public key is also published at:
+
+- <https://f003.backblazeb2.com/file/sbo-src/minisign2.pub>
+- <https://raw.githubusercontent.com/rizitis/my-SLH-DSA/refs/heads/main/README.md>
+- <https://forge.slackware.nl/rizitis/Various-patches-scripts/raw/branch/main/minisign2.pub>
+- <https://codeberg.org/rizitis/my_minisign2_pub_key/raw/branch/main/minisign2.pub>
+
 ### Moving between the packages
 
 Your settings in `/etc/slacker/` stay as they are; `upgradepkg` swaps one

@@ -45,6 +45,23 @@ Jeder Tarball entpackt sich nach `NAME-VERSION-source/` und enthält `NAME.Slack
 
 Ein Tarball mit vendorten Crates wird ebenfalls bereitgestellt, für Offline-Builds. **Wir empfehlen den Online-Build**: Die Crates kommen direkt von crates.io, geprüft gegen das `Cargo.lock` in den Quellen.
 
+### Die Signatur prüfen (optional)
+
+Ab 0.14.6 hat jede Datei auf der Release-Seite auch eine minisign-Signatur, `DATEI.minisig2`, erstellt mit dem Post-Quanten-Schlüssel (SLH-DSA) des Maintainers. Zum Prüfen braucht es **minisign 2.0 oder neuer** (auf SlackBuilds.org); minisign 0.12 und älter können diese Signaturen nicht prüfen. Lege die `.minisig2`-Datei in dasselbe Verzeichnis wie die Datei und führe aus:
+
+```sh
+minisign -Vm slacker-cli-VERSION-source.tar.gz -P U0y84xSMkNdks+1lV7wi//V0p19KFUrDO++Fky4uUQP83e3aaRRVtNwP
+```
+
+Eine korrekte Datei gibt `Signature and comment signature verified` und einen trusted comment mit dem Datum der Signatur aus. Gibt es etwas anderes aus oder endet es mit einem Fehler, verwende die Datei nicht.
+
+Der öffentliche Schlüssel ist außerdem veröffentlicht unter:
+
+- <https://f003.backblazeb2.com/file/sbo-src/minisign2.pub>
+- <https://raw.githubusercontent.com/rizitis/my-SLH-DSA/refs/heads/main/README.md>
+- <https://forge.slackware.nl/rizitis/Various-patches-scripts/raw/branch/main/minisign2.pub>
+- <https://codeberg.org/rizitis/my_minisign2_pub_key/raw/branch/main/minisign2.pub>
+
 ### Zwischen den Paketen wechseln
 
 Deine Einstellungen in `/etc/slacker/` bleiben, wie sie sind; `upgradepkg` tauscht das eine Paket gegen das andere.

@@ -47,6 +47,23 @@ installpkg /tmp/slacker-cli-VERSION-*.txz
 
 يُوفَّر أيضًا أرشيف فيه crates مضمَّنة (vendored) للبناء دون شبكة. **نوصي بالبناء عبر الشبكة**: تأتي crates مباشرة من crates.io، ويُتحقَّق منها مقابل `Cargo.lock` في المصدر.
 
+### التحقّق من التوقيع (اختياري)
+
+بدءًا من 0.14.6، لكل ملف في صفحة الإصدار توقيع minisign أيضًا، `الملف.minisig2`، مصنوع بمفتاح المُشرف ما بعد الكمّي (SLH-DSA). يتطلّب التحقّق منه **minisign 2.0 أو أحدث** (متوفّر في SlackBuilds.org)؛ لا يستطيع minisign 0.12 وما قبله التحقّق من هذه التواقيع. ضع ملف `.minisig2` في المجلّد نفسه الذي فيه الملف، ثم شغّل:
+
+```sh
+minisign -Vm slacker-cli-VERSION-source.tar.gz -P U0y84xSMkNdks+1lV7wi//V0p19KFUrDO++Fky4uUQP83e3aaRRVtNwP
+```
+
+الملف السليم يطبع `Signature and comment signature verified` وتعليقًا موثوقًا (trusted comment) فيه تاريخ التوقيع. إن طبع أي شيء آخر، أو انتهى بخطأ، فلا تستخدم الملف.
+
+المفتاح العام منشور أيضًا في:
+
+- <https://f003.backblazeb2.com/file/sbo-src/minisign2.pub>
+- <https://raw.githubusercontent.com/rizitis/my-SLH-DSA/refs/heads/main/README.md>
+- <https://forge.slackware.nl/rizitis/Various-patches-scripts/raw/branch/main/minisign2.pub>
+- <https://codeberg.org/rizitis/my_minisign2_pub_key/raw/branch/main/minisign2.pub>
+
 ### الانتقال من حزمة إلى أخرى
 
 تبقى إعداداتك في `/etc/slacker/` كما هي؛ يستبدل `upgradepkg` حزمة بأخرى.

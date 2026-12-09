@@ -567,6 +567,20 @@ a proxy that needs no password, or one that authenticates by address.
 
 ---
 
+## slacker's own release files
+
+From 0.14.6 every file on the release page (source tarballs and their `.md5`)
+has a minisign signature, `FILE.minisig2`, made with the maintainer's
+post-quantum (SLH-DSA) key. You check it yourself with **minisign 2.0 or
+later**; the command, the expected output and where the public key is published
+are in [[Installation]] ("Checking the signature").
+
+slacker itself does not check minisign signatures for repositories: no
+Slackware repository signs its packages with minisign today. Its checks are the
+GPG ones above.
+
+---
+
 ## Confirm it all works: `status`
 
 Verification, key pinning, and quarantine are only worth their *current state on
