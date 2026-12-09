@@ -97,7 +97,8 @@ branch only, and it will be released with 16.0.
   `/boot/make-kernel-backup` saved, whatever `BACKUP_NAME` it was given.
 - Templates, `clean-system`, `clean-cache`, and the rest of the 40 actions. See
   [[Commands]].
-- **slacker-gui** - a GTK4/libadwaita front-end shipped in the same package. It
+- **slacker-gui** - a GTK4/libadwaita front-end, in the `slacker` package or
+  on its own as `slacker-gui` (which requires `slacker-cli`). It
   runs the slacker binary and shows its output; read-only views run as the user,
   changes run as root through polkit (`pkexec`), and slacker's own questions are
   answered in the window. Frozen rules, pins and dependency exclusions are
@@ -105,8 +106,8 @@ branch only, and it will be released with 16.0.
   one switch per dependency. The Installed page filters by source (repo or
   build tag) and shows the whole list with **Show More** / **Show All**, and its
   windows follow the size of the main window.
-- **slacker-flatpak** - a separate GTK4/libadwaita program for Flatpak, built
-  from `slacker-flatpak-VERSION-source.tar.gz`. It uses only stock `flatpak`
+- **slacker-flatpak** - a separate GTK4/libadwaita program for Flatpak, in its
+  own `slacker-flatpak` package that needs only `flatpak`. It uses only stock `flatpak`
   commands, runs as the user and shows the exact command it runs. Its
   **Gaming** view installs launchers, tools and Vulkan layers for the right
   runtime branch, and checks the system (controller rules, `/dev/ntsync`)

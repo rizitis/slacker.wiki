@@ -96,12 +96,25 @@ fixed versions. Then:
 
 ---
 
-## The two SlackBuilds
+## The SlackBuilds
 
-- **`slacker.SlackBuild`** (repository root) is the development build: it fetches
-  crates online and builds with `--locked`, through `cargo auditable` when that is
-  installed (it embeds the dependency list in the binary), runs the tests, and
-  checks the binaries with `cargo audit bin`.
+All of them fetch crates online (except the vendor one) and build with
+`--locked`, through `cargo auditable` when that is installed (it embeds the
+dependency list in the binary), and run the tests.
+
+- **`slacker-master.SlackBuild`** (repository root) is the development build of
+  everything: slacker-cli, slacker-gui and slacker-flatpak in one `slacker`
+  package (`GUI=no` / `FLATPAK=no` leave a part out). It asks before it starts,
+  runs `scripts/check-msrv.sh`, the tests and the three `contrib/` checks, then
+  `sbopkglint`, `cargo audit bin` on the binaries, and signs the package with
+  gpg and minisign as the login user. It is not put in any source tarball.
+- **`slacker.SlackBuild`** (repository root) is the one in
+  `slacker-VERSION-source.tar.gz`: the `slacker` package with slacker-cli and
+  slacker-gui (`GUI=no` leaves the GUI out). It runs the tests and the three
+  `contrib/` checks; no prompt, no audit, no signing.
+- **`scripts/slacker-cli.SlackBuild`**, **`scripts/slacker-gui.SlackBuild`**
+  and **`scripts/slacker-flatpak.SlackBuild`** go into their own tarballs and
+  build the `slacker-cli`, `slacker-gui` and `slacker-flatpak` packages.
 - **`scripts/slacker-vendor.SlackBuild`** is the offline build from vendored
   sources. `scripts/make_vendor.sh` first makes the vendor tarballs for
   slacker-cli, slacker-gui and slacker-flatpak into `vendors/` (and the whole
@@ -109,6 +122,11 @@ fixed versions. Then:
   with no network. It asks whether the network is on, only to verify the vendored crates
   (`scripts/slacker-vendor-verify.py`); off skips that check. See
   `scripts/README`.
+
+The source tarballs come from `scripts/make-source.sh`, run as a normal user:
+it makes `slacker-VERSION-source.tar.gz`, then runs `scripts/split-source.sh`
+for the `slacker-cli`, `slacker-gui` and `slacker-flatpak` ones, each in `/tmp`
+with its `.md5` and minisign signatures.
 
 ---
 

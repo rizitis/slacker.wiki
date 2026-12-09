@@ -92,7 +92,7 @@ Full walkthrough: [[Quick Start]].
 
 | | |
 |---|---|
-| [[Installation]] | binary package (slacker + slacker-gui) and building from source |
+| [[Installation]] | binary package and building from source: slacker-cli, slacker-gui, slacker, slacker-flatpak |
 | [[Quick Start]] | first-time setup, step by step |
 | [[Configuration]] | `slacker.conf`, `mirrors`, `repos`, `blacklist` |
 | [[Repositories and Priority]] | the priority model, `subtree`, pins, `@` selectors |

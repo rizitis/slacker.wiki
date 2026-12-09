@@ -18,36 +18,57 @@
 
 ## Ή χτίσε το δικό σου πακέτο
 
-Για άλλη αρχιτεκτονική, ή αν προτιμάς να το χτίσεις μόνος σου, κατέβασε ένα source tarball του **τελευταίου release** από το <https://forge.slackware.nl/rizitis/slacker/releases>, μαζί με το `.md5` του:
+Για άλλη αρχιτεκτονική, ή αν προτιμάς να το χτίσεις μόνος σου, κατέβασε τα source tarballs που χρειάζεσαι από το **τελευταίο release** στο <https://forge.slackware.nl/rizitis/slacker/releases>, το καθένα με το `.md5` του. Κάθε tarball φτιάχνει ένα πακέτο με το ίδιο όνομα:
 
-| Tarball | Χτίζει |
-|---|---|
-| `slacker-cli-VERSION-source.tar.gz` | μόνο τον slacker |
-| `slacker-VERSION-source.tar.gz` | slacker και slacker-gui |
-| `slacker-flatpak-VERSION-source.tar.gz` | slacker, slacker-gui και slacker-flatpak |
+| Tarball | Πακέτο | Τι είναι |
+|---|---|---|
+| `slacker-cli-VERSION-source.tar.gz` | `slacker-cli` | μόνο το εργαλείο γραμμής εντολών (servers, τερματικά) |
+| `slacker-gui-VERSION-source.tar.gz` | `slacker-gui` | μόνο το GTK4 παράθυρο· **χρειάζεται το `slacker-cli`** |
+| `slacker-VERSION-source.tar.gz` | `slacker` | το εργαλείο γραμμής εντολών και το slacker-gui σε ένα πακέτο |
+| `slacker-flatpak-VERSION-source.tar.gz` | `slacker-flatpak` | το πρόγραμμα για Flatpak· στέκεται μόνο του, **χρειάζεται το `flatpak`** |
 
-**Διάλεξε ένα.** Και τα τρία φτιάχνουν το ίδιο πακέτο `slacker`, οπότε το ένα αντικαθιστά το άλλο· δεν εγκαθίστανται μαζί. Μετά, ως root:
+Κάθε tarball έχει την έκδοση του δικού του προγράμματος, οπότε το `VERSION` δεν είναι ίδιο και στα τέσσερα (τα slacker-gui και slacker-flatpak έχουν δική τους αρίθμηση).
+
+**Διάλεξε `slacker-cli` (και `slacker-gui` αν θέλεις το παράθυρο), ή `slacker`· ποτέ και τα δύο.** Το `slacker` έχει τα ίδια αρχεία με τα `slacker-cli` και `slacker-gui` μαζί, και τα pkgtools δεν ελέγχουν συγκρούσεις, οπότε το `installpkg` δεν θα σε σταματήσει. Το `slacker-flatpak` δεν συγκρούεται με κανένα: βάλ' το δίπλα σε οποιοδήποτε, ή μόνο του.
+
+Μετά, ως root, για κάθε tarball (εδώ το `slacker-cli`· για άλλο άλλαξε το όνομα):
 
 ```sh
-md5sum slacker-VERSION-source.tar.gz      # σύγκρινε με το αρχείο .md5
-tar xf slacker-VERSION-source.tar.gz
-cd slacker-VERSION-source
-sh slacker.SlackBuild
-installpkg /tmp/slacker-VERSION-*.txz
+md5sum slacker-cli-VERSION-source.tar.gz      # σύγκρινε με το αρχείο .md5
+tar xf slacker-cli-VERSION-source.tar.gz
+cd slacker-cli-VERSION-source
+sh slacker-cli.SlackBuild
+installpkg /tmp/slacker-cli-VERSION-*.txz
 ```
 
-Κάθε tarball αποσυμπιέζεται στο `slacker-VERSION-source/`. Το SlackBuild ζητά επιβεβαίωση πριν ξεκινήσει, ελέγχει ότι η Rust σου είναι αρκετά νέα, κατεβάζει τα crates της Rust από το δίκτυο, και χτίζει ό,τι περιέχει το tarball σε ένα πακέτο στο `/tmp`.
+Κάθε tarball αποσυμπιέζεται στο `ΟΝΟΜΑ-VERSION-source/` και έχει μέσα το `ΟΝΟΜΑ.SlackBuild`. Το SlackBuild κατεβάζει τα crates της Rust από το δίκτυο, χτίζει με `--locked` (τα crates που ορίζει το `Cargo.lock` του κώδικα), τρέχει τα tests και αφήνει το πακέτο στο `/tmp`. Χρειάζεται Rust 1.89 ή νεότερη για τον slacker, 1.92 ή νεότερη για τα slacker-gui και slacker-flatpak· με παλιότερη το χτίσιμο σταματά με μήνυμα που λέει ποια έκδοση θέλει. Με το tarball του `slacker`, το `GUI=no sh slacker.SlackBuild` αφήνει έξω το slacker-gui.
 
 Υπάρχει και tarball με τα crates (vendored), για χτίσιμο χωρίς δίκτυο. **Συστήνουμε το χτίσιμο με δίκτυο**: τα crates έρχονται κατευθείαν από το crates.io, ελεγμένα με το `Cargo.lock` του κώδικα.
 
-## Τι εγκαθιστά το πακέτο
+### Αλλαγή από το ένα πακέτο στο άλλο
 
-- το εκτελέσιμο `slacker` (`/usr/bin/slacker`),
-- τη σελίδα man (`man slacker`),
-- τα αρχεία ρυθμίσεων απλού κειμένου κάτω από το `/etc/slacker/`,
-- τα shell completions για bash, zsh και fish,
-- το **slacker-gui** (`/usr/bin/slacker-gui`), με το desktop entry, τα εικονίδια και το polkit policy που χρησιμοποιεί για να κάνει τις αλλαγές ως root, όταν περιλαμβάνεται,
-- το **slacker-flatpak** (`/usr/bin/slacker-flatpak`), όταν περιλαμβάνεται.
+Οι ρυθμίσεις σου στο `/etc/slacker/` μένουν ως έχουν· το `upgradepkg` αλλάζει το ένα πακέτο με το άλλο.
+
+Από το `slacker` στα `slacker-cli` και `slacker-gui`:
+
+```sh
+upgradepkg slacker%slacker-cli-VERSION-ARCH-BUILD_FRG.txz
+installpkg slacker-gui-VERSION-ARCH-BUILD_FRG.txz      # μόνο αν θέλεις το παράθυρο
+```
+
+Από το `slacker-cli` (και το `slacker-gui`) πίσω στο `slacker`:
+
+```sh
+removepkg slacker-gui                                  # αν είναι εγκατεστημένο
+upgradepkg slacker-cli%slacker-VERSION-ARCH-BUILD_FRG.txz
+```
+
+## Τι εγκαθιστούν τα πακέτα
+
+- **slacker-cli**: το εκτελέσιμο `slacker` (`/usr/bin/slacker`), τη σελίδα man (`man slacker`), τα αρχεία ρυθμίσεων απλού κειμένου κάτω από το `/etc/slacker/` και τα shell completions για bash, zsh και fish.
+- **slacker-gui**: το `/usr/bin/slacker-gui`, το desktop entry του, τα εικονίδια και το polkit policy που χρησιμοποιεί για να κάνει τις αλλαγές ως root.
+- **slacker**: όλα όσα έχουν τα slacker-cli και slacker-gui παραπάνω.
+- **slacker-flatpak**: το `/usr/bin/slacker-flatpak`, το desktop entry του, τα εικονίδια και τη σελίδα man του (`man slacker-flatpak`).
 
 **Δεν αντιγράφεις τίποτα.** Μετά την εγκατάσταση του πακέτου, το μόνο στήσιμο είναι να επεξεργαστείς δύο αρχεία (να διαλέξεις mirror στο `mirrors` και να ορίσεις τις προτεραιότητες των repo στο `repos`) και μετά να τρέξεις `slacker status` (ελέγχει το setup και σου λέει τι ακολουθεί), `slacker update gpg` και `slacker update`. Δες [[Quick Start]].
 

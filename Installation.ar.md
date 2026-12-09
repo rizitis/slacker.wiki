@@ -20,36 +20,57 @@
 
 ## أو ابنِ حزمتك بنفسك
 
-لمعمارية أخرى، أو إن كنت تفضّل بناءها بنفسك، نزِّل أرشيف مصدر واحدًا من **أحدث إصدار** من <https://forge.slackware.nl/rizitis/slacker/releases>، مع ملف `.md5` الخاص به:
+لمعمارية أخرى، أو إن كنت تفضّل بناءها بنفسك، نزِّل أرشيفات المصدر التي تحتاجها من **أحدث إصدار** على <https://forge.slackware.nl/rizitis/slacker/releases>، كلٌّ مع ملف `.md5` الخاص به. كل أرشيف يبني حزمة بالاسم نفسه:
 
-| Tarball | يبني |
-|---|---|
-| `slacker-cli-VERSION-source.tar.gz` | slacker وحده |
-| `slacker-VERSION-source.tar.gz` | slacker وslacker-gui |
-| `slacker-flatpak-VERSION-source.tar.gz` | slacker وslacker-gui وslacker-flatpak |
+| الأرشيف | الحزمة | ما هي |
+|---|---|---|
+| `slacker-cli-VERSION-source.tar.gz` | `slacker-cli` | أداة سطر الأوامر وحدها (الخوادم، الطرفيات) |
+| `slacker-gui-VERSION-source.tar.gz` | `slacker-gui` | واجهة GTK4 وحدها؛ **تتطلّب `slacker-cli`** |
+| `slacker-VERSION-source.tar.gz` | `slacker` | أداة سطر الأوامر وslacker-gui في حزمة واحدة |
+| `slacker-flatpak-VERSION-source.tar.gz` | `slacker-flatpak` | برنامج Flatpak؛ مستقلّ، **يتطلّب `flatpak`** |
 
-**اختر واحدًا.** الثلاثة تُنتج الحزمة نفسها `slacker`، فيحلّ أحدها محلّ الآخر، ولا يمكن تثبيتها معًا. ثم، بصلاحيات root:
+كل أرشيف يحمل إصدار برنامجه، لذا فإن `VERSION` ليس نفسه في الأربعة (لـ slacker-gui وslacker-flatpak ترقيمهما الخاص).
+
+**اختر `slacker-cli` (ومعه `slacker-gui` إن أردت النافذة)، أو `slacker`؛ لا الاثنين معًا أبدًا.** تحوي `slacker` الملفات نفسها التي تحويها `slacker-cli` و`slacker-gui` معًا، وأدوات pkgtools لا تتحقّق من التعارض، فلن يوقفك `installpkg`. أما `slacker-flatpak` فلا يتعارض مع أيٍّ منها: ثبّته بجانب أيٍّ منها، أو وحده.
+
+ثم، بصلاحيات root، لكل أرشيف (هنا `slacker-cli`؛ لغيره بدِّل الاسم):
 
 ```sh
-md5sum slacker-VERSION-source.tar.gz      # قارن مع ملف .md5
-tar xf slacker-VERSION-source.tar.gz
-cd slacker-VERSION-source
-sh slacker.SlackBuild
-installpkg /tmp/slacker-VERSION-*.txz
+md5sum slacker-cli-VERSION-source.tar.gz      # قارِن بملف .md5
+tar xf slacker-cli-VERSION-source.tar.gz
+cd slacker-cli-VERSION-source
+sh slacker-cli.SlackBuild
+installpkg /tmp/slacker-cli-VERSION-*.txz
 ```
 
-كل أرشيف يُفَكّ إلى `slacker-VERSION-source/`. يطلب SlackBuild تأكيدك قبل أن يبدأ، ويتحقّق من أن نسخة Rust لديك حديثة بما يكفي، ويجلب crates الخاصة بـ Rust من الشبكة، ويبني محتوى الأرشيف في حزمة واحدة في `/tmp`.
+كل أرشيف يُفَكّ إلى `الاسم-VERSION-source/` وفيه `الاسم.SlackBuild`. يجلب SlackBuild حزم crates الخاصة بـ Rust من الشبكة، ويبني بـ `--locked` (أي crates التي يحدّدها `Cargo.lock` في المصدر)، ويشغّل الاختبارات، ويترك الحزمة في `/tmp`. يلزم Rust 1.89 أو أحدث لـ slacker، و1.92 أو أحدث لـ slacker-gui وslacker-flatpak؛ مع إصدار أقدم يتوقّف البناء برسالة تذكر الإصدار المطلوب. مع أرشيف `slacker`، الأمر `GUI=no sh slacker.SlackBuild` يستثني slacker-gui.
 
-يُوفَّر أيضًا أرشيف يحوي الـ crates (vendored) للبناء دون اتصال. **نوصي بالبناء عبر الشبكة**: تأتي الـ crates مباشرة من crates.io، ويُتحقَّق منها مقابل `Cargo.lock` في المصدر.
+يُوفَّر أيضًا أرشيف فيه crates مضمَّنة (vendored) للبناء دون شبكة. **نوصي بالبناء عبر الشبكة**: تأتي crates مباشرة من crates.io، ويُتحقَّق منها مقابل `Cargo.lock` في المصدر.
 
-## ما تُثبّته الحزمة
+### الانتقال من حزمة إلى أخرى
 
-- الملفّ التنفيذي `slacker` (`/usr/bin/slacker`)،
-- صفحة الدليل (`man slacker`)،
-- ملفّات الإعداد النصّية تحت `/etc/slacker/`،
-- الإكمال التلقائي في الصَّدَفة لـ bash وzsh وfish،
-- ‏**slacker-gui** (`/usr/bin/slacker-gui`)، مع مُدخَل سطح المكتب والأيقونات وسياسة polkit التي يستعملها لتنفيذ التغييرات بصلاحيات root، إن كان مُضمَّنًا،
-- ‏**slacker-flatpak** (`/usr/bin/slacker-flatpak`)، إن كان مُضمَّنًا.
+تبقى إعداداتك في `/etc/slacker/` كما هي؛ يستبدل `upgradepkg` حزمة بأخرى.
+
+من `slacker` إلى `slacker-cli` و`slacker-gui`:
+
+```sh
+upgradepkg slacker%slacker-cli-VERSION-ARCH-BUILD_FRG.txz
+installpkg slacker-gui-VERSION-ARCH-BUILD_FRG.txz      # فقط إن أردت النافذة
+```
+
+من `slacker-cli` (و`slacker-gui`) عودةً إلى `slacker`:
+
+```sh
+removepkg slacker-gui                                  # إن كانت مثبّتة
+upgradepkg slacker-cli%slacker-VERSION-ARCH-BUILD_FRG.txz
+```
+
+## ما تُثبّته الحزم
+
+- **slacker-cli**: الملف التنفيذي `slacker` (`/usr/bin/slacker`)، وصفحة man (`man slacker`)، وملفات الإعداد النصية تحت `/etc/slacker/`، وإكمال الأوامر لـ bash وzsh وfish.
+- **slacker-gui**: `/usr/bin/slacker-gui`، ومدخل سطح المكتب الخاص به، والأيقونات، وسياسة polkit التي يستخدمها لتنفيذ التغييرات بصلاحيات root.
+- **slacker**: كل ما في slacker-cli وslacker-gui أعلاه.
+- **slacker-flatpak**: `/usr/bin/slacker-flatpak`، ومدخل سطح المكتب الخاص به، والأيقونات، وصفحة man الخاصة به (`man slacker-flatpak`).
 
 **أنت لا تنسخ أيَّ شيء.** بعد تثبيت الحزمة، الإعداد الوحيد هو تحرير ملفّين (اختيار مرآةٍ في `mirrors` وضبط أولويات المستودعات في `repos`)، ثم تشغيل `slacker status` (يفحص الإعداد ويُخبرك بما يلي)، و`slacker update gpg`، و`slacker update`. انظر [[Quick Start]].
 

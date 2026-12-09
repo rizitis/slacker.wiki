@@ -12,14 +12,15 @@ mirror.
 
 ## 1. Install slacker-cli
 
-A server needs only the command-line tool. slacker's source comes in three
-archives:
+A server needs only the command-line tool. slacker's source comes in four
+archives, each making one package of the same name:
 
-| Archive | Contains |
+| Archive | Package |
 |---|---|
 | `slacker-cli-VERSION-source.tar.gz` | **slacker-cli**: the command-line tool only. **Use this one on a server.** |
-| `slacker-VERSION-source.tar.gz` | slacker with slacker-gui |
-| `slacker-flatpak-VERSION-source.tar.gz` | slacker with slacker-gui and slacker-flatpak |
+| `slacker-gui-VERSION-source.tar.gz` | slacker-gui: the GTK4 front-end only (requires slacker-cli) |
+| `slacker-VERSION-source.tar.gz` | slacker: the command-line tool and slacker-gui in one package |
+| `slacker-flatpak-VERSION-source.tar.gz` | slacker-flatpak: the Flatpak program (requires flatpak) |
 
 `slacker-gui` and `slacker-flatpak` are desktop programs (GTK 4) and do nothing
 on a machine without a display.
@@ -28,17 +29,18 @@ Build slacker-cli with the SlackBuild inside the archive, as root:
 
 ```sh
 tar xf slacker-cli-VERSION-source.tar.gz
-cd slacker-VERSION-source
-./slacker.SlackBuild
-installpkg /tmp/slacker-VERSION-*.t?z
+cd slacker-cli-VERSION-source
+sh slacker-cli.SlackBuild
+installpkg /tmp/slacker-cli-VERSION-*.txz
 ```
 
-The package it makes is named `slacker` (`slacker-VERSION-ARCH-BUILD_FRG.txz`).
+The package it makes is named `slacker-cli` (`slacker-cli-VERSION-ARCH-BUILD_FRG.txz`).
 It installs `/usr/bin/slacker`, the configuration in `/etc/slacker/`, the man
 page and the shell completions; no desktop file, icon or polkit policy.
 
-From a source tree that also has the GUIs, `GUI=no FLATPAK=no ./slacker.SlackBuild`
-builds the same thing.
+Do not install it next to the `slacker` package: both hold `/usr/bin/slacker`
+and `/etc/slacker/`. To move a server from `slacker` to `slacker-cli`, see
+"Moving between the packages" in [[Installation]].
 
 ## 2. First setup
 

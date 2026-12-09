@@ -6,10 +6,10 @@ and remove applications, for your user or system-wide, and set up gaming
 without multilib from one place.
 
 > A program of its own, next to [[Slacker GUI]]. It is built from
-> `slacker-flatpak-VERSION-source.tar.gz`, which carries slacker and
-> slacker-gui too; the three source tarballs make the same `slacker` package,
-> so install one of them (see [[Installation]]). It changes nothing in slacker
-> or in your Slackware packages.
+> `slacker-flatpak-VERSION-source.tar.gz` into the `slacker-flatpak` package,
+> which needs only `flatpak`: install it alone, or next to `slacker` or
+> `slacker-cli` (see [[Installation]]). It changes nothing in slacker or in
+> your Slackware packages.
 
 Like slacker-gui it holds **no Flatpak logic of its own**. Everything on screen
 comes from running the `flatpak` command and reading what it prints, or from

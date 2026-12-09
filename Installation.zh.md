@@ -18,36 +18,57 @@
 
 ## 或者构建你自己的软件包
 
-对于其他架构，或者如果你更想自己构建，请从 <https://forge.slackware.nl/rizitis/slacker/releases> 下载**最新发布**的一个源码 tarball 及其 `.md5`：
+如果是其他架构，或者你更愿意自己构建，请从 <https://forge.slackware.nl/rizitis/slacker/releases> 的**最新版本**下载你需要的源码 tarball，每个都附带 `.md5`。每个 tarball 构建一个同名的软件包：
 
-| Tarball | 构建内容 |
-|---|---|
-| `slacker-cli-VERSION-source.tar.gz` | 仅 slacker |
-| `slacker-VERSION-source.tar.gz` | slacker 和 slacker-gui |
-| `slacker-flatpak-VERSION-source.tar.gz` | slacker、slacker-gui 和 slacker-flatpak |
+| Tarball | 软件包 | 内容 |
+|---|---|---|
+| `slacker-cli-VERSION-source.tar.gz` | `slacker-cli` | 仅命令行工具（服务器、终端） |
+| `slacker-gui-VERSION-source.tar.gz` | `slacker-gui` | 仅 GTK4 图形界面；**需要 `slacker-cli`** |
+| `slacker-VERSION-source.tar.gz` | `slacker` | 命令行工具和 slacker-gui 合在一个软件包中 |
+| `slacker-flatpak-VERSION-source.tar.gz` | `slacker-flatpak` | Flatpak 程序；独立使用，**需要 `flatpak`** |
 
-**选择其中一个。** 三者都会生成同一个 `slacker` 软件包，因此会互相替换，不能并存安装。然后以 root 身份执行：
+每个 tarball 使用其自身程序的版本号，所以四个 tarball 的 `VERSION` 并不相同（slacker-gui 和 slacker-flatpak 有各自的版本号）。
+
+**选择 `slacker-cli`（如需窗口再加 `slacker-gui`），或者 `slacker`；不要两者都装。** `slacker` 包含的文件与 `slacker-cli` 和 `slacker-gui` 加起来相同，而 pkgtools 不检查冲突，所以 `installpkg` 不会阻止你。`slacker-flatpak` 与它们都不冲突：可以和其中任何一个一起安装，也可以单独安装。
+
+然后以 root 身份，对每个 tarball 执行（这里以 `slacker-cli` 为例；其他的请替换名字）：
 
 ```sh
-md5sum slacker-VERSION-source.tar.gz      # 与 .md5 文件比对
-tar xf slacker-VERSION-source.tar.gz
-cd slacker-VERSION-source
-sh slacker.SlackBuild
-installpkg /tmp/slacker-VERSION-*.txz
+md5sum slacker-cli-VERSION-source.tar.gz      # 与 .md5 文件比较
+tar xf slacker-cli-VERSION-source.tar.gz
+cd slacker-cli-VERSION-source
+sh slacker-cli.SlackBuild
+installpkg /tmp/slacker-cli-VERSION-*.txz
 ```
 
-每个 tarball 都解压到 `slacker-VERSION-source/`。SlackBuild 在开始前会请你确认，检查你的 Rust 是否足够新，从网络获取 Rust crates，并把 tarball 中包含的内容构建成 `/tmp` 下的一个软件包。
+每个 tarball 都解压到 `名称-VERSION-source/`，其中有 `名称.SlackBuild`。SlackBuild 从网络获取 Rust crates，使用 `--locked` 构建（即源码中 `Cargo.lock` 指定的 crates），运行测试，并把软件包放在 `/tmp`。slacker 需要 Rust 1.89 或更新版本，slacker-gui 和 slacker-flatpak 需要 1.92 或更新版本；版本过旧时构建会停止，并提示所需的版本。使用 `slacker` 的 tarball 时，`GUI=no sh slacker.SlackBuild` 会跳过 slacker-gui。
 
-我们也提供包含 crates 的 tarball（vendored），用于离线构建。**我们推荐联网构建**：crates 直接来自 crates.io，并按源码中的 `Cargo.lock` 校验。
+另外也提供一个包含 crates（vendored）的 tarball，用于离线构建。**我们推荐联网构建**：crates 直接来自 crates.io，并按源码中的 `Cargo.lock` 校验。
+
+### 在软件包之间切换
+
+你在 `/etc/slacker/` 中的设置保持不变；`upgradepkg` 会用一个软件包替换另一个。
+
+从 `slacker` 换到 `slacker-cli` 和 `slacker-gui`：
+
+```sh
+upgradepkg slacker%slacker-cli-VERSION-ARCH-BUILD_FRG.txz
+installpkg slacker-gui-VERSION-ARCH-BUILD_FRG.txz      # 仅当你需要窗口时
+```
+
+从 `slacker-cli`（和 `slacker-gui`）换回 `slacker`：
+
+```sh
+removepkg slacker-gui                                  # 如果已安装
+upgradepkg slacker-cli%slacker-VERSION-ARCH-BUILD_FRG.txz
+```
 
 ## 软件包安装的内容
 
-- 可执行文件 `slacker`（`/usr/bin/slacker`），
-- man 手册页（`man slacker`），
-- `/etc/slacker/` 下的纯文本配置文件，
-- bash、zsh 和 fish 的 shell 补全，
-- **slacker-gui**（`/usr/bin/slacker-gui`），以及它的桌面条目、图标和用来以 root 身份执行更改的 polkit 策略（如果包含），
-- **slacker-flatpak**（`/usr/bin/slacker-flatpak`）（如果包含）。
+- **slacker-cli**：可执行文件 `slacker`（`/usr/bin/slacker`）、man 手册（`man slacker`）、`/etc/slacker/` 下的纯文本配置文件，以及 bash、zsh 和 fish 的 shell 补全。
+- **slacker-gui**：`/usr/bin/slacker-gui`、它的桌面项、图标，以及它以 root 身份执行更改时使用的 polkit 策略。
+- **slacker**：上面 slacker-cli 和 slacker-gui 的全部内容。
+- **slacker-flatpak**：`/usr/bin/slacker-flatpak`、它的桌面项、图标和它的 man 手册（`man slacker-flatpak`）。
 
 **你无需复制任何东西。** 安装软件包之后，唯一的配置就是编辑两个文件（在 `mirrors` 中选一个镜像，在 `repos` 中设定仓库优先级），然后运行 `slacker status`（它会检查配置并告诉你接下来该做什么）、`slacker update gpg` 和 `slacker update`。参见 [[Quick Start]]。
 

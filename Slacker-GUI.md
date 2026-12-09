@@ -32,8 +32,9 @@ window would then run privileged. Only the single command that changes the
 system runs as root, after polkit asks for the password.
 
 It needs a polkit authentication agent in the session (every full desktop has
-one) and the `slacker` package itself. `slacker-gui` always ships together with
-`slacker`, so the two never differ in version.
+one) and slacker itself. It comes in the `slacker` package, together with the
+command-line tool, or as the `slacker-gui` package, which requires
+`slacker-cli`; see [[Installation]].
 
 The GUI looks for slacker in `/usr/bin`, `/usr/sbin`, `/usr/local/bin` and
 `/usr/local/sbin`, in that order, and shows the path it uses at the bottom of
