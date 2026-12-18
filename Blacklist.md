@@ -37,6 +37,13 @@ comments), or are added and removed for you by the `frozen`/`unfrozen`,
     verbatim. So `xf86-.*-202.*` catches a 202x build, `^vlc-[0-9]` anchors to
     the `vlc` package, and a bare `vlc` matches **any** id containing `vlc`.
     Anchor with `^...$` for an exact match.
+  - **`frozen NAME` writes the exact rule for you.** A plain package name given
+    to the `frozen` command (letters, digits, `.`, `_`, `+`, `-`, nothing else)
+    is written to the file as `^NAME-[^-]+-[^-]+-[^-]+$`: that package only, in
+    any version. `frozen slacker` freezes `slacker`, not `slacker-cli` or
+    `slacker-flatpak`. A plain word you write into the file **by hand** keeps
+    the meaning above (any id containing it), as it always had, so blacklists
+    written before this change behave as before.
 - The optional **`@repo`** prefix scopes the rule to one repository — matched by
   repo **name** *or* build **tag**: for an available package, its candidate repo;
   for an installed one, its source - the repo that ships that build (else the
@@ -87,6 +94,8 @@ that is both pinned and frozen is held.
 `frozen` validates rules and appends them to the blacklist for you.
 
 ```sh
+slacker frozen vlc                        # the package vlc only, any version
+slacker frozen "@alienbob vlc"            # the same, scoped to alienbob
 slacker frozen "@alienbob vlc-[0-9]"     # freeze only alienbob's vlc (regex)
 slacker frozen "vlc-*"                     # a glob: anything starting "vlc-"
 slacker frozen "webkit2gtk6.0*"           # a glob; the dot is literal
@@ -102,6 +111,10 @@ slacker frozen "@conraid ^ffmpeg-"        # exact-ish, scoped to conraid
   forgotten `@` or a quoting slip) - and asks whether to declare it anyway.
 - It prints what each rule will freeze and asks for confirmation. `--yes` skips
   the prompts. Rules already present are skipped.
+- For a package name it prints the rule it writes, e.g.
+  `"vlc" → the package 'vlc' only, any version, in all repos` and
+  `written as: ^vlc-[^-]+-[^-]+-[^-]+$`. That is the text `frozen` and
+  `unfrozen` list afterwards.
 
 ---
 
@@ -111,7 +124,7 @@ slacker frozen "@conraid ^ffmpeg-"        # exact-ish, scoped to conraid
 
 ```sh
 slacker unfrozen                          # list the current rules (no root needed to read)
-slacker unfrozen emacs                     # remove the rule "emacs"
+slacker unfrozen emacs                     # remove the rule "emacs", or the one `frozen emacs` wrote
 slacker unfrozen "@alienbob vlc-[0-9]"     # remove a scoped rule (quote it)
 slacker unfrozen "xf86-.*-202.*"           # special characters matched literally
 ```
@@ -127,6 +140,10 @@ line.
 
 - Run it with **no argument** to print the current rules, so you can copy the
   exact text to remove.
+- A plain package name also removes the rule `frozen` wrote for it
+  (`^NAME-[^-]+-[^-]+-[^-]+$`), when the file has no rule written exactly as
+  that name. A rule `emacs` written by hand is removed by `unfrozen emacs` as
+  before.
 - Comment lines, blank lines, and any rule you did not name are preserved
   verbatim; a rule that is not found is reported, and nothing is written unless at
   least one rule actually matched.
@@ -143,16 +160,15 @@ line.
 Say you keep `vlc` from `alienbob` and never want it replaced or removed:
 
 ```sh
-slacker frozen "@alienbob vlc-[0-9]"
+slacker frozen "@alienbob vlc"
 ```
 
-Why `vlc-[0-9]` and not just `vlc`? The rule is matched **unanchored** over the
-full id. `vlc` alone would also match `vlc-plugin-foo` or anything containing the
-letters; `vlc-[0-9]` anchors to the version boundary so it matches the `vlc`
-package itself. For a strict match you could write `^vlc-[0-9]`. (The glob
-`vlc-*` is also accepted — it compiles to `vlc-.*` and freezes the whole `vlc-`
-family, plugins included; use the `^vlc-[0-9]` regex when you want *only* the
-`vlc` package.)
+`frozen` writes it as `@alienbob ^vlc-[^-]+-[^-]+-[^-]+$`: the `vlc` package
+only, any version, and not `vlc-plugin-foo`. Written by hand in the file, a bare
+`vlc` is matched **unanchored** over the full id and would also match
+`vlc-plugin-foo` or anything containing the letters. (The glob `vlc-*` is also
+accepted - it compiles to `vlc-.*` and freezes the whole `vlc-` family, plugins
+included.)
 
 ---
 

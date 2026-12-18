@@ -4,12 +4,12 @@
 
 ## The binary package
 
-The binary package for **Slackware64-current (x86_64)** is in **conraid's**
-repository: the `slacker` package, with the command-line tool and slacker-gui:
+The binary packages for **Slackware64-current (x86_64)** are in **conraid's**
+repository: the `slacker-cli` package (the command-line tool) and slacker-gui:
 
 <https://slackers.it/repository/slackware64-current>
 
-Install it from there with `installpkg`. Then enable the `conraid` line in
+Install them from there with `installpkg`. Then enable the `conraid` line in
 `/etc/slacker/repos` (it is already there, commented out), and every new version
 of slacker comes with `slacker update` and `slacker upgrade-all`.
 
