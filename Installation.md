@@ -5,7 +5,7 @@
 ## The binary package
 
 The binary packages for **Slackware64-current (x86_64)** are in **conraid's**
-repository: the `slacker-cli` package (the command-line tool) and slacker-gui:
+repository: the `slacker-cli` package (the command-line tool) and `slacker-gui`:
 
 <https://slackers.it/repository/slackware64-current>
 
